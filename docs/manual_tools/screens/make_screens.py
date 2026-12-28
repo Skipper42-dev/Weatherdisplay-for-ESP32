@@ -17,7 +17,7 @@
     built by lv_host.py)
   - guests in that sky ("guests", from data/guests), the examples of the appendix (EXAMPLES, from
     guests and data/guests), the sky with its coordinates ("guest_axes"), the elements of a guest file
-    ("guest_elements"), the editor of tools/guest_sim ("guest_editor", German in both languages) and
+    ("guest_elements"), the editor of tools/guest_sim ("guest_editor") and
     the card of the status page ("guest_card", its list from the firmware's store, guest_test.cpp)
   - the weather page with that band and an arrow to its window, one figure ("warning")
   - the page Air & pollen: src/page_air.cpp, drawn by the firmware's LVGL (lv_host.py)
@@ -443,17 +443,19 @@ def elements_figure(tmp):
 
 
 def editor_figure(tmp):
-    """The page tools/guest_sim/build.py makes, with the template open; the list of guests is left out."""
+    """The page tools/guest_sim/build.py makes, with the template open and its balloon in the sky; the list of guests is left out."""
     page = os.path.join(tmp, "editor.html")
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "guest_sim", "build.py"), page], check=True, stdout=subprocess.DEVNULL)
-    with open(page, "a", encoding="utf-8") as f:
-        f.write("<style>#plugs{display:none}</style><script>setTimeout(()=>{document.querySelectorAll('#sky button')[1].click();"
-                "document.getElementById('new').click();},300);</script>")
-    png = os.path.join(tmp, "editor.png")
-    photograph("file:///" + page.replace("\\", "/"), png, (1100, 1500), 1.5, os.path.join(tmp, "profile_editor"))
-    im = written(png)
+    with open(page, encoding="utf-8") as f:
+        text = f.read()
     for lang in ("de", "en"):
-        save(im, "fig_guest_editor_%s.png" % lang)
+        page, png = (os.path.join(tmp, "editor_%s.%s" % (lang, e)) for e in ("html", "png"))
+        with open(page, "w", encoding="utf-8") as f:
+            f.write(text + "<style>#plugs{display:none}</style><script>setTimeout(()=>{speak('%s');document.querySelectorAll('#sky button')[1].click();"
+                           "document.getElementById('new').click();},300);"
+                           "setTimeout(()=>{rnd=()=>.2;show(kid(chosen));guest.step(8);render(0);ui();busy=true;},1500);</script>" % lang)  # the balloon beside the clock
+        photograph("file:///" + page.replace("\\", "/"), png, (1100, 1500), 1.5, os.path.join(tmp, "profile_editor_" + lang))
+        save(written(png), "fig_guest_editor_%s.png" % lang)
 
 
 def overview_figure(tmp):

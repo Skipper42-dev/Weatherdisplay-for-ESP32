@@ -28,10 +28,10 @@ first.
 
 What a guest looks like and how it moves can be seen on the PC as well, without a display:
 
-1. Download the editor: [Himmel_Gaeste_Editor.html](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest/download/Himmel_Gaeste_Editor.html) (8 MB). It is a single page that runs without
-   installation and without the internet. Its buttons are in German only so far; the ones you need are named here.
+1. Download the editor: [Himmel_Gaeste_Editor.html](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest/download/Himmel_Gaeste_Editor.html) (7 MB). It is a single page that runs without
+   installation and without the internet. English or German is chosen at the top.
 2. Open the file in a browser and drag one or more `.json` files onto the page. The guest comes at once, and again with
-   "Zeigen" (show) in the list.
+   "Show" in the list.
 3. Choose the sky above the picture, and temperature, wind, time and date further down. The list says whether the guest would come
    in this weather, or what keeps it away.
 
@@ -59,7 +59,7 @@ Take a file from here, change it, load it, look at it. The display checks each f
 mistake. Everything a file can contain is in [docs/GUEST_FILES.md](../docs/GUEST_FILES.md); the user manual has the same with pictures.
 
 The easiest way is the editor [on the PC](#seeing-one-on-the-pc): it shows every change at once and names the place of a mistake.
-"Neuer Gast aus Vorlage" starts a new guest from a template, "Als Datei speichern" saves the result. To build the editor from the
+"New guest from template" gives you a start, "Save as a file" stores the result. To build the editor from the
 source, run `python tools/guest_sim/build.py`; it needs Python with Pillow, g++, and one build of the firmware.
 
 ## Adding yours to this folder

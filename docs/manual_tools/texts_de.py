@@ -1905,10 +1905,10 @@ DOC = [
           "Mehrere Gäste auf einmal. Das Zip darf Ordner enthalten; andere Dateien darin werden übergangen."]],
         [70, 411.9]),
     P("Zum Schreiben genügt jeder Texteditor. Bequemer ist der Editor, der zum Projekt gehört: eine einzelne Seite für "
-      "den Browser, ohne Installation und ohne Internet. Er zeigt Gäste auch ganz ohne Display."),
+      "den Browser, ohne Installation und ohne Internet. Er zeigt Gäste auch ganz ohne Display. Oben wählen Sie Deutsch oder Englisch."),
     P("Zum Herunterladen liegt er auf GitHub beim neuesten Release. Öffnen Sie "
       "<a href=\"https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest\"><b>github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest</b></a> "
-      "und klicken Sie unter „Assets“ auf `Himmel_Gaeste_Editor.html` (8 MB), dann öffnen Sie die Datei im Browser. "
+      "und klicken Sie unter „Assets“ auf `Himmel_Gaeste_Editor.html` (7 MB), dann öffnen Sie die Datei im Browser. "
       "Aus dem Quelltext baut ihn der Befehl `python tools/guest_sim/build.py` in den Ordner `.pio/release`."),
     FIG("guest_editor", width=215, cap="Der Editor mit der Vorlage (Ausschnitt). Änderungen sind sofort im Bild zu sehen, Fehler "
         "werden mit ihrer Stelle genannt."),

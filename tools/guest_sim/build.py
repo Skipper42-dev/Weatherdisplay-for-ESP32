@@ -3,7 +3,8 @@
     python build.py [out.html]      (.pio/release/Himmel_Gaeste_Editor.html if not said)
 
 It holds the weather pages of both sizes in nineteen weathers, drawn by the firmware's own code on this
-PC (docs/manual_tools/screens/guest_sky.cpp), the files of data/guests, and the player (player.js).
+PC (docs/manual_tools/screens/guest_sky.cpp), in German and English, the files of data/guests, and the
+player (player.js). It starts in the language of the browser: German, or English for all others.
 In it a guest can be written, tried out and saved as a file for the display; what is in such a file
 is described in docs/GUEST_FILES.md. All values on the pages are made up.
 
@@ -20,7 +21,7 @@ import subprocess
 import sys
 import tempfile
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -55,12 +56,13 @@ def margins():
 
 def uri(im, how, **k):
     b = io.BytesIO()
-    im.save(b, how, **k)
+    im.save(b, how, **(k or dict(lossless=True, quality=100)))
     return "data:image/%s;base64,%s" % (how.lower(), base64.b64encode(b.getvalue()).decode())
 
 
 def layers(tmp, key):
-    """{key + sky: the page and the three layers of its sky}, for one panel."""
+    """{key + sky: the page and the three layers of its sky}, for one panel; "en" holds the English page
+    and what of the layers is not as in German: the date below the clock."""
     js = glob.glob(os.path.join(ROOT, ".pio", "libdeps", "*", "ArduinoJson", "src"))[0]
     sgp = os.path.join(ROOT, "lib", "Sgp4", "src")
     sgps = [os.path.join(sgp, f) for f in sorted(os.listdir(sgp)) if f.endswith(".cpp")]
@@ -70,12 +72,20 @@ def layers(tmp, key):
                              ["-DAURORA_HOST_TEST", "-DNINA_HOST_TEST", "-I" + js, "-I" + sgp, *sgps, os.path.join(SCREENS, "guest_layers.cpp")])
 
     def one(name):
-        pre = os.path.join(d, name)
-        subprocess.run([exe, name, "de", pre], check=True, env=env, cwd=d, capture_output=True)
-        sky, mul, top, page = (Image.open("%s_%s.ppm" % (pre, w)).convert("RGB") for w in ("sky", "mul", "top", "page"))
-        page.paste((0, 0, 0), (0, 0, *mul.size))
-        return key + name, dict(sky=uri(sky, "JPEG", quality=94, subsampling=0), mul=uri(mul, "PNG", optimize=True),
-                                top=uri(top, "PNG", optimize=True), page=uri(page, "PNG", optimize=True))
+        def drawn(lang):
+            pre = os.path.join(d, name + "_" + lang)
+            subprocess.run([exe, name, lang, pre], check=True, env=env, cwd=d, capture_output=True)
+            sky, mul, top, page = (Image.open("%s_%s.ppm" % (pre, w)).convert("RGB") for w in ("sky", "mul", "top", "page"))
+            page.paste((0, 0, 0), (0, 0, *mul.size))
+            return sky, mul, top, page
+        (sky, *de), (same, *en) = drawn("de"), drawn("en")
+        if sky.tobytes() != same.tobytes():
+            raise SystemExit(name + ": the sky depends on the language")
+        boxes = [ImageChops.difference(a, b).getbbox() or (0, 0, 1, 1) for a, b in zip(de[:2], en[:2])]
+        box = tuple(f(q) for f, q in zip((min, min, max, max), zip(*boxes)))
+        mul, top, page = (uri(im, "WEBP") for im in de)
+        return key + name, dict(sky=uri(sky, "JPEG", quality=94, subsampling=0), mul=mul, top=top, page=page,
+                                en=dict(at=box[:2], mul=uri(en[0].crop(box), "WEBP"), top=uri(en[1].crop(box), "WEBP"), page=uri(en[2], "WEBP")))
     with concurrent.futures.ThreadPoolExecutor(6) as ex:
         return dict(ex.map(one, SKIES))
 

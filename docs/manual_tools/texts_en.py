@@ -1803,21 +1803,21 @@ DOC = [
           "Several guests at once. The zip may contain folders; other files in it are skipped."]],
         [70, 411.9]),
     P("Any text editor will do for writing. The editor that belongs to the project is more convenient: a single page for the "
-      "browser, without installation and without internet. It can also just show guests, without any display. Its buttons are "
-      "in German; the translation is given below."),
+      "browser, without installation and without internet. It can also just show guests, without any display. At the top "
+      "you choose English or German."),
     P("It can be downloaded from the latest release on GitHub. Open "
       "<a href=\"https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest\"><b>github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest</b></a> "
-      "and click `Himmel_Gaeste_Editor.html` (8 MB) under “Assets”, then open the file in the browser. From the source, the "
+      "and click `Himmel_Gaeste_Editor.html` (7 MB) under “Assets”, then open the file in the browser. From the source, the "
       "command `python tools/guest_sim/build.py` builds it into the folder `.pio/release`."),
     FIG("guest_editor", width=215, cap="The editor with the template, a toy balloon (detail). Every change shows in the "
         "picture at once; an error is named with its place."),
     STEPS([
-        "In the editor click “Neuer Gast aus Vorlage” (new guest from template), or drag the file of an existing guest onto "
-        "the page; “Datei laden …” (load file) does the same. The guest comes at once, and again with “Zeigen” (show). Choose the sky at the top; temperature, wind, time and date for the triggers are at the "
+        "In the editor click “New guest from template”, or drag the file of an existing guest onto "
+        "the page; “Load a file …” does the same. The guest comes at once, and again with “Show”. Choose the sky at the top; temperature, wind, time and date for the conditions are at the "
         "bottom.",
-        "Change the text. Below the field it says “In Ordnung” (all right) with the size and the length of the visit, or the "
+        "Change the text. Below the field it says “All right” with the size and the length of the visit, or the "
         "reason why the file does not work.",
-        "“Als Datei speichern” (save as file) stores the file on your device.",
+        "“Save as a file” stores the file on your device.",
         "Load it on the display's status page, section “Guests in the sky”, with “Load guests”. Then click “Show” beside your "
         "guest: it comes to the weather page at once."]),
     P("A file with the same `id` replaces the previous one, even that of a guest that came with the display. When you delete "

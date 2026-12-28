@@ -29,8 +29,8 @@ Display aktualisieren.
 
 Wie ein Gast aussieht und sich bewegt, zeigt auch der PC, ganz ohne Display:
 
-1. Laden Sie den Editor herunter: [Himmel_Gaeste_Editor.html](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest/download/Himmel_Gaeste_Editor.html) (8 MB). Das ist eine einzelne Seite, die
-   ohne Installation und ohne Internet läuft.
+1. Laden Sie den Editor herunter: [Himmel_Gaeste_Editor.html](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest/download/Himmel_Gaeste_Editor.html) (7 MB). Das ist eine einzelne Seite, die
+   ohne Installation und ohne Internet läuft. Oben wählen Sie Deutsch oder Englisch.
 2. Öffnen Sie die Datei im Browser und ziehen Sie eine oder mehrere `.json`-Dateien auf die Seite. Der Gast kommt sofort,
    mit „Zeigen“ in der Liste noch einmal.
 3. Über dem Bild wählen Sie den Himmel, weiter unten Temperatur, Wind, Uhrzeit und Datum. In der Liste steht, ob der Gast bei
