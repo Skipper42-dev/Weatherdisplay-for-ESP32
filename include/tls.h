@@ -123,10 +123,13 @@ static inline bool tls_is_https(const char *url)
  *      int code = h.GET();
  *      probe.result(code, &tls);
  */
+inline int tls_running = 0;                /* fetches under way: what can wait leaves the memory to them */
+
 class TlsProbe {
 public:
   TlsProbe(const char *name, bool https = true)
   {
+    __atomic_add_fetch(&tls_running, 1, __ATOMIC_RELAXED);
 #if TLS_PROBE
     name_  = name;
     https_ = https;
@@ -157,6 +160,7 @@ public:
 
   ~TlsProbe()
   {
+    __atomic_sub_fetch(&tls_running, 1, __ATOMIC_RELAXED);
 #if TLS_PROBE
     const uint32_t ms   = millis() - t0_;
     uint32_t       dmin = d0_, pmin = p0_;

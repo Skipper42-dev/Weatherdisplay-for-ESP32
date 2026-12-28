@@ -32,7 +32,7 @@ body:
     attributes:
       label: Version
       description: Statusseite, Bereich „System“, Zeile „Firmware“ / status page, section "System", line "Firmware"
-      placeholder: "3.10"
+      placeholder: "3.10.1"
     validations:
       required: true
   - type: textarea
@@ -55,8 +55,8 @@ body:
     attributes:
       label: Protokoll / Log
       description: |
-        Die Zeilen rund um den Fehler, von der Statusseite, Bereich „Protokoll“. Bei Version 3.10 bitte nicht das ganze: Nach einem Start stehen darin Ihr WLAN-Name, IP-Adressen und die Koordinaten Ihrer Wohnung (Zeilen mit `[wifi]`, `IP address`, `mqtt:`, `position:` und `Lat … Lon`).
-        The lines around the fault, from the status page, section "Log". With version 3.10 please not all of it: after a start it contains your WiFi name, IP addresses and the coordinates of your home (lines with `[wifi]`, `IP address`, `mqtt:`, `position:` and `Lat … Lon`).
+        Die Zeilen rund um den Fehler, von der Statusseite, Bereich „Protokoll“. Vor Version 3.10.1 bitte nicht das ganze: Nach einem Start stehen darin Ihr WLAN-Name, IP-Adressen und die Koordinaten Ihrer Wohnung (Zeilen mit `[wifi]`, `IP address`, `mqtt:`, `position:` und `Lat … Lon`).
+        The lines around the fault, from the status page, section "Log". Before version 3.10.1 please not all of it: after a start it contains your WiFi name, IP addresses and the coordinates of your home (lines with `[wifi]`, `IP address`, `mqtt:`, `position:` and `Lat … Lon`).
       render: text
   - type: checkboxes
     id: private

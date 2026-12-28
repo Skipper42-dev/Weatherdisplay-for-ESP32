@@ -77,6 +77,7 @@
 #include "flights.h"
 #include "nina.h"
 #include "aurora.h"
+#include "weather_sky.h"
 #include "satellites.h"
 #include "mqtt.h"
 #include "wifi_portal.h"
@@ -918,6 +919,9 @@ void setup()
     Log.println("Flash FS mounted");
     boot_status(1, asset_resolve_dir() ? "OK" : "NO IMAGES");
     clim_begin();
+#if PANEL_SKY
+    wsky_begin();
+#endif
 
     /*  Two of the images, into the cache (lv_assets.cpp) and their sizes into the log. */
     const lv_image_dsc_t *d = lvp_img_cached("/weather/symb01");

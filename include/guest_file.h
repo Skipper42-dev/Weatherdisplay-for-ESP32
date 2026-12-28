@@ -79,6 +79,8 @@ typedef struct { int lasts, shapes, points, steps; } guest_needs_t;
 /*  Reads a file; NULL with `why` in the page's language if something is wrong with it. Needs up to
  *  10 kB of stack and, for a moment, 150 kB of PSRAM. */
 guest_file_t       *guest_read(const char *text, size_t len, char *why, size_t cap);
+/*  Set when it failed for want of free memory: nothing is wrong with the file, so try again later. */
+inline volatile bool guest_starved = false;
 const guest_head_t &guest_head(const guest_file_t *f);
 void                guest_free(guest_file_t *f);
 /*  Four visits in the wind it may come with: they must end, show something, and keep within the limits of

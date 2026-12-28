@@ -10,9 +10,9 @@ in. German or English, both are fine.
 Open an [issue](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/issues/new/choose) with the form "Report a fault".
 What helps most is the board, the version (status page, section "System", line "Firmware") and a photo.
 
-**Mind your data, issues are public.** In version 3.10 the display's log contains your WiFi name, IP addresses and the
-coordinates of your home after every start. So please send only the lines around the fault, not the whole log, and no photos of
-pages with keys or addresses.
+**Mind your data, issues are public.** Please send no photos of pages with keys or addresses. Of the log, the lines around the
+fault are enough. Before version 3.10.1 it contains your WiFi name, IP addresses and the coordinates of your home after every
+start, since then it does not.
 
 ## Showing an idea or your project
 

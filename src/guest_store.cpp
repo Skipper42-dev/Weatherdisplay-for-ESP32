@@ -21,6 +21,7 @@
 #include "esp_heap_caps.h"
 #include "logring.h"
 #include "settings.h"
+#include "tls.h"
 
 #define SHIPPED "/guests"
 #define OWN     "/plugins"
@@ -47,7 +48,12 @@ static struct { guest_t g; guest_file_t *f; bool show; uint32_t ms; } ready = {}
 
 static void lock(void)   { if (mux) xSemaphoreTake(mux, portMAX_DELAY); }
 static void unlock(void) { if (mux) xSemaphoreGive(mux); }
-static void *psram(size_t n) { return heap_caps_calloc(1, n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
+static void *psram(size_t n)
+{
+  void *p = heap_caps_calloc(1, n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!p) guest_starved = true;
+  return p;
+}
 
 /*----- those of the firmware ---------------------------------------------------------------*/
 
@@ -117,6 +123,7 @@ static guest_file_t *read_text(const char *text, size_t len, guest_needs_t *need
         vTaskSuspend(NULL);
       }, "Guest", READ_STACK, &r, uxTaskPriorityGet(NULL), &h, xPortGetCoreID(), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) {
     if (r.done) vSemaphoreDelete(r.done);
+    guest_starved = true;
     strlcpy(why, L("kein Speicher frei", "no memory left"), cap);
     return NULL;
   }
@@ -147,6 +154,7 @@ static guest_file_t *load(const char *id, int from, size_t *len, char *why, size
 {
   char path[48];
   path_of(id, from, path, sizeof(path));
+  guest_starved = false;
   char *b = read_file(path, len);
   if (!b) { strlcpy(why, *len > GUEST_BYTES ? L("die Datei ist zu groß", "the file is too large") : L("die Datei lässt sich nicht lesen", "the file cannot be read"), cap); return NULL; }
   guest_file_t *f = read_text(b, *len, NULL, why, cap);
@@ -270,6 +278,7 @@ static void read_wanted(void)
     size_t n;
     if (!e) return;
     f = load(id, e->from, &n, why, sizeof(why));
+    if (!f && guest_starved) { Log.printf("sky: guest %s has to wait: no memory left\n", id); return; }
     if (!f) { set_error(e, why); return; }
   }
   lock();
@@ -279,10 +288,24 @@ static void read_wanted(void)
   guest_free(was);
 }
 
+/*  A file needs up to 150 kB while it is read. Together with a reply on its way or a sky in work
+ *  that is more than the boards of 8 MB have left, and the guests are what can wait. */
+static bool crowded(void)
+{
+#ifdef ESP_PLATFORM
+  return tls_running > 0 || heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < 176 * 1024;
+#else
+  return false;
+#endif
+}
+
 void guest_store_poll(void)
 {
   if (!list || ota_active) return;
-  if (*want.id) { read_wanted(); return; }
+  if (*want.id) {
+    if (!crowded() || millis() - want.ms > 15000) read_wanted();
+    return;
+  }
   if (ready.g != G_NONE && millis() - ready.ms > KEEP_MS) {
     lock();
     guest_file_t *f = ready.f;
@@ -291,16 +314,22 @@ void guest_store_poll(void)
     guest_free(f);
   }
 
-  /*  At the start one file after the other, with room for the requests in between. */
-  static uint32_t last = 0;
-  if (millis() - last < 30) return;
+  /*  At the start one file after the other, with room for the requests in between; what has not found
+   *  a quiet moment after a minute comes all the same. */
+  static uint32_t last = 0, wait = 30;
+  if (millis() - last < wait) return;
   last = millis();
+  wait = 30;
+  if (last < 60000 && crowded()) return;
   for (int i = 0; i < count; i++) {
     entry_t &e = list[i];
     if (!e.unread) continue;
     char          why[160] = "";
     size_t        n;
     guest_file_t *f = load(e.head.id, e.from, &n, why, sizeof(why));
+    static uint8_t tries = 0;
+    if (!f && guest_starved && ++tries < 30) { wait = 1000; return; }
+    tries = 0;
     lock();
     if (f) e.head = guest_head(f);
     e.unread = false;

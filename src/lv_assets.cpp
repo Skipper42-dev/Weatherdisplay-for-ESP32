@@ -9,7 +9,10 @@
  *====================================================================================*/
 #include "lv_port.h"
 
-/*  An image file whole into LVGL's heap; NULL if it is missing or damaged. */
+static void *img_take(size_t n);
+static void  img_drop(void *p);
+
+/*  An image file whole into the cache's memory; NULL if it is missing or damaged. */
 static const lv_image_dsc_t *img_load(const char *name)
 {
   char         path[64];
@@ -29,14 +32,14 @@ static const lv_image_dsc_t *img_load(const char *name)
     const uint32_t size = end - (uint32_t)sizeof(h);
     /*  The descriptor and the pixels in one block; the descriptor's size keeps the
      *  pixels 4-byte aligned. */
-    d = (lv_image_dsc_t *)lv_malloc(sizeof(lv_image_dsc_t) + size);
+    d = (lv_image_dsc_t *)img_take(sizeof(lv_image_dsc_t) + size);
     if (d) {
       lv_memzero(d, sizeof(*d));
       d->header    = h;
       d->data_size = size;
       d->data      = (const uint8_t *)(d + 1);
       if (lv_fs_read(&f, (void *)d->data, size, &n) != LV_FS_RES_OK || n != size) {
-        lv_free(d);
+        img_drop(d);
         d = NULL;
       }
     }
@@ -49,8 +52,18 @@ static const lv_image_dsc_t *img_load(const char *name)
 /*----- the image cache ----------------------------------------------------------------------
  *  LVP_IMG_CACHE_BYTES of LVGL's heap (PSRAM) at most; past that the image unused longest
  *  goes. The weather page needs about 80 kB of it at 800 x 480: four symbols, the moon,
- *  eight icons, the wind arrow. */
+ *  eight icons, the wind arrow.
+ *
+ *  Where PSRAM is short (SKY_LEAN) they have a room of their own, taken at the start. Coming one by
+ *  one into the free memory, 14 kB each and in between the replies of the servers, they cut it into
+ *  pieces that were too small for the next reply. */
+#if SKY_LEAN
+#define LVP_IMG_ROOM          1
+#define LVP_IMG_CACHE_BYTES   (96 * 1024)
+#else
+#define LVP_IMG_ROOM          0
 #define LVP_IMG_CACHE_BYTES   (160 * 1024)
+#endif
 #define LVP_IMG_CACHE_N       32
 
 typedef struct {
@@ -61,6 +74,46 @@ typedef struct {
 
 static img_slot_t *img_cache = NULL;       /* LVP_IMG_CACHE_N slots, on LVGL's heap */
 static uint32_t    img_calls = 0, img_bytes = 0;
+static uint8_t    *img_room  = NULL;       /* LVP_IMG_CACHE_BYTES, if LVP_IMG_ROOM        */
+
+static uint32_t img_size(const lv_image_dsc_t *d) { return (uint32_t)sizeof(*d) + d->data_size; }
+
+/*  The least recently used goes; false if there is none. */
+static bool img_evict(void)
+{
+  int lru = -1;
+  for (int i = 0; i < LVP_IMG_CACHE_N; i++)
+    if (img_cache[i].d && (lru < 0 || img_cache[i].used < img_cache[lru].used)) lru = i;
+  if (lru < 0) return false;
+  img_bytes -= img_cache[lru].d->data_size;
+  img_drop((void *)img_cache[lru].d);
+  img_cache[lru].d = NULL;
+  return true;
+}
+
+/*  Memory for an image: in the room the first gap that is large enough, and until there is one the
+ *  least recently used go. What is drawn is drawn at once (LV_USE_OS 0), so none is still needed. */
+static void *img_take(size_t n)
+{
+  if (!img_room) return lv_malloc(n);
+  n = (n + 7) & ~(size_t)7;
+  if (n > LVP_IMG_CACHE_BYTES) return NULL;
+  for (;;) {
+    size_t at = 0;
+    for (int i = 0; i < LVP_IMG_CACHE_N; i++) {
+      if (!img_cache[i].d) continue;
+      const size_t from = (size_t)((const uint8_t *)img_cache[i].d - img_room), to = (from + img_size(img_cache[i].d) + 7) & ~(size_t)7;
+      if (at < to && from < at + n) { at = to; i = -1; }                    /* in the way: behind it, and look again */
+    }
+    if (at + n <= LVP_IMG_CACHE_BYTES) return img_room + at;
+    if (!img_evict()) return NULL;
+  }
+}
+
+static void img_drop(void *p)
+{
+  if (!img_room) lv_free(p);
+}
 
 /*  The images not found, by a hash of their name: looked for once only. The filesystem
  *  does not change under a running firmware (a new image restarts it), and a page with
@@ -83,16 +136,14 @@ const lv_image_dsc_t *lvp_img_cached(const char *name)
   if (!img_cache) {
     img_cache = (img_slot_t *)lv_malloc_zeroed(LVP_IMG_CACHE_N * sizeof(img_slot_t));
     if (!img_cache) return NULL;
+    if (LVP_IMG_ROOM) img_room = (uint8_t *)lv_malloc(LVP_IMG_CACHE_BYTES);
   }
   img_calls++;
-  int free_slot = -1;
-  for (int i = 0; i < LVP_IMG_CACHE_N; i++) {
+  for (int i = 0; i < LVP_IMG_CACHE_N; i++)
     if (img_cache[i].d && lv_strcmp(img_cache[i].name, name) == 0) {
       img_cache[i].used = img_calls;
       return img_cache[i].d;
     }
-    if (!img_cache[i].d && free_slot < 0) free_slot = i;
-  }
 
   const uint32_t h = img_hash(name);
   for (int i = 0; i < img_missing_n; i++)
@@ -105,16 +156,11 @@ const lv_image_dsc_t *lvp_img_cached(const char *name)
   }
   img_bytes += d->data_size;
 
-  /*  Room: the least recently used go until it fits and a slot is free. */
-  while (img_bytes > LVP_IMG_CACHE_BYTES || free_slot < 0) {
-    int lru = -1;
-    for (int i = 0; i < LVP_IMG_CACHE_N; i++)
-      if (img_cache[i].d && (lru < 0 || img_cache[i].used < img_cache[lru].used)) lru = i;
-    if (lru < 0) break;
-    img_bytes -= img_cache[lru].d->data_size;
-    lv_free((void *)img_cache[lru].d);
-    img_cache[lru].d = NULL;
-    if (free_slot < 0) free_slot = lru;
+  /*  The least recently used go until it fits and a slot is free. */
+  int free_slot;
+  for (;;) {
+    for (free_slot = 0; free_slot < LVP_IMG_CACHE_N && img_cache[free_slot].d; free_slot++) {}
+    if ((free_slot < LVP_IMG_CACHE_N && img_bytes <= LVP_IMG_CACHE_BYTES) || !img_evict()) break;
   }
   lv_strlcpy(img_cache[free_slot].name, name, sizeof(img_cache[free_slot].name));
   img_cache[free_slot].d    = d;

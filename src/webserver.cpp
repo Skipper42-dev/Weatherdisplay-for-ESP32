@@ -990,6 +990,7 @@ static void web_screen_bmp(void)
  *      ?wifi=V    loses the network (drop, mute, radio): wifi_watch.h
  *      ?sky=N     a made-up weather for the sky (1..18), 0 the real one: weather_sky.cpp
  *      ?guest=ID  this guest of the sky again and again (guest_store.h), empty: as they come
+ *      ?map=1     what lies where in the PSRAM, into the log
  *  so that every page, view and popup can be reached and photographed (/api/screen.bmp)
  *  without anyone at the panel. Test builds only ([env:rgb800c_lvgl]); changes no more than
  *  the picture, and the network for some seconds, so it asks for no password. */
@@ -1017,6 +1018,7 @@ static void web_lvtest(void)
   }
   else if (web.hasArg("sky")) lv_sky_req = (int8_t)constrain(web.arg("sky").toInt(), 0L, 100L);
   else if (web.hasArg("guest")) { strlcpy(lv_guest_id, web.arg("guest").c_str(), 25); lv_guest_req = true; }
+  else if (web.hasArg("map")) lvt_map();
   else if (web.hasArg("pop")) {
     const String v = web.arg("pop");
     if      (v == "aurora") lv_pop_req = 1;
@@ -1052,7 +1054,7 @@ static void web_lvtest(void)
     ui_test_tap((int)x, (int)y);
   }
   else {
-    web.send(400, "text/plain", "sheet=N, page=N, tap=x,y, swipe=D, nina=, radar=, pop=, sky=N or wifi=\n");
+    web.send(400, "text/plain", "sheet=N, page=N, tap=x,y, swipe=D, nina=, radar=, pop=, sky=N, map=1 or wifi=\n");
     return;
   }
   web.send(200, "text/plain", "ok\n");

@@ -4,7 +4,7 @@ from book import *
 META = {
     "title": "Wetterdisplay",
     "subtitle": "Bedienungsanleitung",
-    "version": "3.10",
+    "version": "3.10.1",
     "issued": "Ausgabe vom 28. Dezember 2026",
     "author": "Wetterdisplay",
     "footer": "Wetterdisplay · Bedienungsanleitung · Version %s",
@@ -1375,7 +1375,9 @@ DOC = [
     P("Die Bereiche „Sensorkorrektur BME280“ und „Protokoll“ weiter unten brauchen Sie im Alltag "
       "nicht; sie dienen dem Abgleich des Sensors und der Fehlersuche. Das Protokoll reicht je nach "
       "Ausführung etwa 45 Minuten bis zehn Stunden zurück und beginnt nach einem Neustart neu; "
-      "„Ganzes Protokoll“ öffnet alles, was noch da ist."),
+      "„Ganzes Protokoll“ öffnet alles, was noch da ist. WLAN-Name, IP-Adressen, Koordinaten und Schlüssel stehen "
+      "nicht darin, Sie können es also bei einer Frage weitergeben. Nur die Gegend lässt sich daraus ablesen, etwa an "
+      "der Pegelstation."),
     BOX("Passwortabfrage",
         "Fragt der Browser beim Speichern nach Benutzername und Passwort, ist das Display geschützt. "
         "Der Benutzername lautet <b>admin</b>; das Passwort wurde im Bereich „Zugangsdaten“ "
@@ -1867,7 +1869,12 @@ DOC = [
           "Das Display lässt sich im Browser ansehen und bedienen, auch in einem Dashboard von Home Assistant (6.3). Die "
           "Regentropfen im Symbol eines Tages richten sich nach der Menge darunter (4.1). Ein U-Boot als weiterer Gast (4.8), "
           "die Regenstärke `rain` in Gastdateien (A.3) und eine Sammlung mit weiteren Gästen im Projekt (A.8). Für die neuen "
-          "Symbole und das U-Boot braucht es auch die Datei littlefs.bin (7.1)."]],
+          "Symbole und das U-Boot braucht es auch die Datei littlefs.bin (7.1)."],
+         ["3.10.1",
+          "28. Dezember 2026",
+          "Im Protokoll der Statusseite stehen keine WLAN-Namen, IP-Adressen und Koordinaten mehr (6.2). Auf den Waveshare-Displays "
+          "mit 5 und 7 Zoll bleibt die Uhr nicht mehr stehen, wenn der Speicher knapp ist. Auf dem CrowPanel mit ESP32-P4 zieht der "
+          "Punkt auf dem Nachtbogen keine Spur mehr. Wer 3.10 hat, braucht nur die Firmware."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

@@ -67,6 +67,8 @@ static bool begin(void)
   return ok;
 }
 
+void guests_begin(void) { begin(); }
+
 /*  Smooth noise along a line, 0 .. 1. */
 static float noise(float v)
 {

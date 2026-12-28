@@ -111,7 +111,12 @@ struct guest_run {
   float       px[PATH_MAX_PTS], py[PATH_MAX_PTS], qx[PATH_MAX_PTS], qy[PATH_MAX_PTS], z[MAX_SORTED];
 };
 
-static void *psram0(size_t n) { return heap_caps_calloc(1, n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
+static void *psram0(size_t n)
+{
+  void *p = heap_caps_calloc(1, n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!p) guest_starved = true;
+  return p;
+}
 
 /*  The same numbers here and in the browser. */
 static float hash(float v)
@@ -461,7 +466,8 @@ struct reader_t {
     if (more || !ok) {
       const size_t size = max(n, (size_t)4096);
       chunk_t     *c = ok ? (chunk_t *)psram0(sizeof(chunk_t) + size) : NULL;
-      if (!c) { FAIL("zu viel für den Speicher", "too much for the memory"); return NULL; }
+      if (!ok) { FAIL("zu viel für den Speicher", "too much for the memory"); return NULL; }
+      if (!c)  { FAIL("kein Speicher frei", "no memory left"); return NULL; }
       c->next = f->mem;
       c->size = size;
       f->mem = c;

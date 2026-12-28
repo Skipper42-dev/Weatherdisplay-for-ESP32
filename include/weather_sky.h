@@ -28,6 +28,9 @@ typedef struct {
   uint32_t key;                           /* anything else that paint() shows            */
 } wsky_arc_t;
 
+/*  Once at the start, before the network: takes the memory that the sky keeps, in one place. */
+void wsky_begin(void);
+
 /*  Before the page is drawn, and once a minute: makes ready what wsky_draw() shows. `paint` draws
  *  what stands before the sky, the arc and the clock. False if there is no sky to show. */
 bool wsky_prepare(const wsky_arc_t &a, void (*paint)(LvPaint &));

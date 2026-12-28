@@ -441,11 +441,13 @@ bool download_owdata(void)
                 (unsigned)(uxTaskGetStackHighWaterMark(ui_handle) * sizeof(StackType_t)),
                 (unsigned)(uxTaskGetStackHighWaterMark(NULL) * sizeof(StackType_t)),
                 (unsigned)UI_STACK, (unsigned)NET_STACK);
-  /*  PSRAM at its lowest since boot - what the borrowers (radar round, water level,
-   *  aircraft) leave on the 8 MB boards - and what LVGL holds of it, the image cache
-   *  (lv_assets.cpp) included. Read without a lock: two counters of ui_task's. */
-  Log.printf("psram: %lu free, lowest %lu; LVGL %u kB, of it images %u kB\n",
+  /*  PSRAM with the largest piece of it, at its lowest since boot - what the borrowers
+   *  (radar round, water level, aircraft) leave on the 8 MB boards - and what LVGL holds
+   *  of it, the image cache (lv_assets.cpp) included. Read without a lock: two counters
+   *  of ui_task's. */
+  Log.printf("psram: %lu free, largest %lu, lowest %lu; LVGL %u kB, of it images %u kB\n",
                 (unsigned long)ESP.getFreePsram(),
+                (unsigned long)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM),
                 (unsigned long)psram_low(),
                 (unsigned)(lvp_heap_used() / 1024), (unsigned)(lvp_img_cache_bytes() / 1024));
   return committed;

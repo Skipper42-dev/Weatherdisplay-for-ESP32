@@ -66,6 +66,47 @@ static void mem_line(const char *what)
 #endif
 }
 
+#ifndef LV_HOST
+/*  GET /api/lvtest?map=1: the PSRAM from its beginning to its end into the log, each gap of 2 kB and more
+ *  and what lies between two of them, the blocks of 512 B and more in their order. For finding out what
+ *  has cut the memory into pieces. */
+void lvt_map(void)
+{
+  typedef struct { uint32_t at, size; bool used; } rec_t;
+  typedef struct { rec_t *r; int n, all, small; uint32_t small_b; intptr_t from; } map_t;
+  static const int MOST = 700;
+  map_t m = {};
+  m.r = (rec_t *)heap_caps_malloc(MOST * sizeof(rec_t), MALLOC_CAP_SPIRAM);
+  if (!m.r) { Log.println("map: no memory"); return; }
+  heap_caps_walk(MALLOC_CAP_SPIRAM, [](walker_heap_into_t h, walker_block_info_t b, void *p) {
+    map_t *o = (map_t *)p;
+    if (!o->from) o->from = h.start;
+    o->all++;
+    if (b.size < 512) { o->small++; o->small_b += b.size; }
+    else if (o->n < MOST) o->r[o->n++] = { (uint32_t)((intptr_t)b.ptr - o->from), (uint32_t)b.size, b.used };
+    return true;
+  }, &m);
+  Log.printf("map: %d blocks, %d of them below 512 B with %u B; %u free, largest %u, lowest %u\n", m.all, m.small, (unsigned)m.small_b,
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM), (unsigned)psram_low());
+  char     line[220];
+  int      n = 0, k = 0;
+  uint32_t sum = 0;
+  auto put = [&]() { if (n) Log.printf("map:   used %7u in %3d:%s\n", (unsigned)sum, n, line); n = k = 0; sum = 0; *line = '\0'; };
+  *line = '\0';
+  for (int i = 0; i < m.n; i++) {
+    const rec_t &r = m.r[i];
+    if (r.used) {
+      sum += r.size;
+      n++;
+      if (k < (int)sizeof(line) - 10) k += snprintf(line + k, sizeof(line) - k, " %u", (unsigned)r.size);
+    }
+    else if (r.size >= 2048) { put(); Log.printf("map: FREE %7u at %7u\n", (unsigned)r.size, (unsigned)r.at); }
+  }
+  put();
+  heap_caps_free(m.r);
+}
+#endif
+
 static lv_obj_t *label(lv_obj_t *parent, const lv_font_t *f, uint16_t col, int x, int y,
                        const char *text)
 {

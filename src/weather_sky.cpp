@@ -61,7 +61,7 @@
 #endif
 
 static const int   W = ARC_W, H = ARC_HZ;
-static const float K = SCREEN_H / 480.0f, PW = W / K, PH = H / K;         /* PW x PH on the page  */
+static constexpr float K = SCREEN_H / 480.0f, PW = W / K, PH = H / K;         /* PW x PH on the page  */
 
 /*  The pictures' size, as tools/sky/make_skies.py makes them. */
 static const int   IW = SKY_IMG_W, TREE_H = SKY_TREE_H;
@@ -248,7 +248,7 @@ static float  (*bank)[NY][NX];             /* two layers of noise: the banks of 
 static const rect_t ALL = { 0, 0, W, H };
 /*  The clock and the date, with room for their shadow. */
 static const rect_t CLOCK = { (int16_t)(145 * K), (int16_t)(98 * K), (int16_t)(385 * K), (int16_t)(198 * K) };
-static const rect_t TEXT = { (int16_t)(112 * K), (int16_t)(100 * K), (int16_t)(418 * K), (int16_t)(226 * K) };
+static constexpr rect_t TEXT = { (int16_t)(112 * K), (int16_t)(100 * K), (int16_t)(418 * K), (int16_t)(226 * K) };
 
 static look_t cur;                         /* what is shown                               */
 static int    drops = 0;
@@ -311,6 +311,13 @@ static bool begin(void)
     }
   }
   return ok;
+}
+
+/*  What stays is taken before the network is there. Taken with the first sky, in the middle of the
+ *  first replies, it left the free memory in pieces, differently after each start. */
+void wsky_begin(void)
+{
+  if (begin() && cfg.sky_guests != GUESTS_OFF) guests_begin();
 }
 
 /*----- both cores -------------------------------------------------------------------------*/
@@ -601,6 +608,8 @@ static void build(build_t *b)
 
 /*  A file whole. In ui_task, not in the one that builds: an update of the filesystem waits for
  *  ui_task to have none open. */
+static bool no_room = false;               /* the last one is there, only the memory for it not */
+
 static uint8_t *load(const char *name, uint32_t *size)
 {
   char         path[64];
@@ -610,7 +619,7 @@ static uint8_t *load(const char *name, uint32_t *size)
   if (lv_fs_open(&f, path, LV_FS_MODE_RD) != LV_FS_RES_OK) return NULL;
   uint8_t *b = NULL;
   if (lv_fs_seek(&f, 0, LV_FS_SEEK_END) == LV_FS_RES_OK && lv_fs_tell(&f, size) == LV_FS_RES_OK && *size &&
-      lv_fs_seek(&f, 0, LV_FS_SEEK_SET) == LV_FS_RES_OK && (b = (uint8_t *)psram(*size)) &&
+      lv_fs_seek(&f, 0, LV_FS_SEEK_SET) == LV_FS_RES_OK && !(no_room = !(b = (uint8_t *)psram(*size))) &&
       (lv_fs_read(&f, b, *size, &n) != LV_FS_RES_OK || n != *size)) { heap_caps_free(b); b = NULL; }
   lv_fs_close(&f);
   return b;
@@ -631,10 +640,11 @@ static bool build_start(const look_t &l, const wsky_arc_t &a)
 {
   const uint8_t second = mix_pic(l);
   job = {};
+  no_room     = false;
   job.look    = l;
   job.arc     = a;
   job.file[0] = load(PIC[l.pic], &job.size[0]);
-  if (second <= P_TREES) job.file[1] = load(PIC[second], &job.size[1]);
+  if (job.file[0] && second <= P_TREES) job.file[1] = load(PIC[second], &job.size[1]);
   if (!job.file[0] || (second <= P_TREES && !job.file[1])) {
     drop_files(&job);
     return false;
@@ -716,24 +726,29 @@ static inline uint32_t rgb_of(uint16_t word)
   return ((c >> 8 & 0xF8) | c >> 13) << 16 | ((c >> 3 & 0xFC) | (c >> 9 & 3)) << 8 | (c << 3 & 0xF8) | (c >> 2 & 7);
 }
 
-/*  `a` w x h, softened by boxes of 2 r + 1, `passes` times each way. */
-static void blur8(uint8_t *a, uint8_t *t, int w, int h, int r, int passes)
+/*  A line of n, `step` apart, softened by a box of 2 r + 1. */
+static void blur_line(const uint8_t *s, uint8_t *d, int n, int r, int step = 1)
 {
   const uint32_t part = 65536 / (2 * r + 1);
-  auto line = [&](const uint8_t *s, uint8_t *d, int n, int step) {
-    uint32_t sum = 0;
-    for (int i = 0; i < r; i++) sum += s[min(i, n - 1) * step];
-    for (int i = 0; i < n; i++) {
-      if (i + r < n) sum += s[(i + r) * step];
-      d[i * step] = (uint8_t)(sum * part >> 16);
-      if (i - r >= 0) sum -= s[(i - r) * step];
-    }
-  };
-  while (passes--) {
-    for (int y = 0; y < h; y++) line(a + y * w, t + y * w, w, 1);
-    for (int x = 0; x < w; x++) line(t + x, a + x, h, w);
+  uint32_t       sum = 0;
+  for (int i = 0; i < r; i++) sum += s[min(i, n - 1) * step];
+  for (int i = 0; i < n; i++) {
+    if (i + r < n) sum += s[(i + r) * step];
+    d[i * step] = (uint8_t)(sum * part >> 16);
+    if (i - r >= 0) sum -= s[(i - r) * step];
   }
 }
+
+#if !SKY_LEAN
+/*  `a` w x h, softened by such boxes, `passes` times each way. */
+static void blur8(uint8_t *a, uint8_t *t, int w, int h, int r, int passes)
+{
+  while (passes--) {
+    for (int y = 0; y < h; y++) blur_line(a + y * w, t + y * w, w, r);
+    for (int x = 0; x < w; x++) blur_line(t + x, a + x, h, r, w);
+  }
+}
+#endif
 
 /*  The light around the sun or the moon: in rain and fog little of the sun is left; the moon keeps
  *  its picture. */
@@ -1393,15 +1408,17 @@ static bool build_rows(build_t *b)
   const look_t &l    = b->look;
   const bool    two  = b->file[1] != NULL, rain = l.kind == RAIN;
   const int     r    = rain ? (int)lroundf((1 + 4.5f * l.amount / 16) * K) : 0, keep = 2 * r + 1, first2 = l.kind == FOG ? H - TREE_H : 0;
-  /*  Two pictures' rows, one to work on and one for a box along it, and what the boxes down need. */
-  uint32_t     *mem  = (uint32_t *)psram((size_t)W * 4 * ((two ? 2 : 1) * AT_ONCE + 3 + (rain ? 2 * (keep + 2) : 0)));
+  /*  Rows of the two pictures, one to work on and one for a box along it, and what the boxes down
+   *  need. Each by itself: the memory may be free in pieces only. */
+  uint32_t     *px   = (uint32_t *)psram((size_t)W * 4 * AT_ONCE), *px2 = two ? (uint32_t *)psram((size_t)W * 4 * AT_ONCE) : NULL;
+  uint32_t     *row  = (uint32_t *)psram((size_t)W * 4 * 3), *box[2] = { NULL, NULL };
+  if (rain) for (uint32_t *&m : box) m = (uint32_t *)psram((size_t)W * 4 * (keep + 2));
   pic_t        *pic  = (pic_t *)calloc(2, sizeof(pic_t));
   uint16_t      dark[3];
-  bool          ok   = mem && pic;
+  bool          ok   = px && (!two || px2) && row && (!rain || (box[0] && box[1])) && pic;
   if (ok) {
-    uint32_t *px = mem, *px2 = two ? px + AT_ONCE * W : NULL, *row = px + (two ? 2 : 1) * AT_ONCE * W, *tmp = row + W, *mid = tmp + W;
-    uint32_t *m  = mid + W;
-    rows_t    down[2] = { { r, 0, m, m + keep * W, m + (keep + 1) * W }, { r, 0, m + (keep + 2) * W, m + (2 * keep + 2) * W, m + (2 * keep + 3) * W } };
+    uint32_t *tmp = row + W, *mid = tmp + W;
+    rows_t    down[2] = { { r, 0, box[0], box[0] + keep * W, box[0] + (keep + 1) * W }, { r, 0, box[1], box[1] + keep * W, box[1] + (keep + 1) * W } };
     int       y  = 0;                      /* the next row to come out                    */
     set_tint(l, dark);
     set_glow(b->arc.body, l);
@@ -1430,44 +1447,101 @@ static bool build_rows(build_t *b)
   else b->again = true;
   if (pic) for (int i = 0; i < 2; i++) free(pic[i].pool);
   free(pic);
-  heap_caps_free(mem);
+  for (uint32_t *m : { px, px2, row, box[0], box[1] }) heap_caps_free(m);
   return ok;
 }
 
 /*----- ... and what stands before it ----------------------------------------------------------*/
 
-/*  The most that lay_over() needs, in two pieces: two shadows of TEXT, and a strip of ALL twice. */
-static const int    STRIP_ROWS = 32;
-static const size_t LAY_COVER = (size_t)(TEXT.x1 - TEXT.x0) * (TEXT.y1 - TEXT.y0) * 2, LAY_STRIP = (size_t)W * STRIP_ROWS * 4;
-static_assert(LAY_STRIP >= LAY_COVER / 2, "the shadows are blurred in the strip's memory");
+/*  What lay_over() needs for a while: two shadows, a byte a pixel, and a strip on black and on white.
+ *  In small pieces, 5 kB for some rows of a shadow and 33 kB for a strip, or with narrower ones 17 or 8:
+ *  of a memory in use for days much may be free and hardly any of it in one piece. The clock depends
+ *  on this. Before, it took 77 and 67 kB, and in December 2026 a clock stood still for want of them. */
+struct lay_t {
+  static const int PIECE = 16, PIECES = (TEXT.y1 - TEXT.y0 + PIECE - 1) / PIECE;
+  struct line_t { uint8_t t[TEXT.x1 - TEXT.x0], u[TEXT.y1 - TEXT.y0], *row[TEXT.y1 - TEXT.y0]; };
+  uint8_t  *shade[2][PIECES] = {};
+  line_t   *line = NULL;                   /* for blur()                                  */
+  uint16_t *black = NULL, *white = NULL;
+  int       w = 0, rows = 0;               /* a shadow's width; the rows of a strip       */
+  ~lay_t() { drop(); }
+  static void *piece(size_t n) { return heap_caps_malloc(n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
+  uint8_t *at(int which, int y) { return shade[which][y / PIECE] + y % PIECE * w; }
+  bool take(int sw, int sh, int strip_w)
+  {
+    w = sw;
+    if (!(line = (line_t *)piece(sizeof(line_t)))) return false;
+    for (auto &s : shade)
+      for (int i = 0; i * PIECE < sh; i++) if (!(s[i] = (uint8_t *)piece((size_t)w * PIECE))) return false;
+    /*  Wide strips are a little faster, but leave some memory to the reply that is just being read. */
+    const size_t left = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+    for (rows = left > 160 * 1024 ? 32 : left > 96 * 1024 ? 16 : 8; rows >= 8; rows /= 2) {
+      black = (uint16_t *)piece((size_t)strip_w * rows * 2);
+      white = (uint16_t *)piece((size_t)strip_w * rows * 2);
+      if (black && white) return true;
+      heap_caps_free(black);
+      heap_caps_free(white);
+      black = white = NULL;
+    }
+    return false;
+  }
+  void drop()
+  {
+    for (auto &s : shade) for (uint8_t *&p : s) { heap_caps_free(p); p = NULL; }
+    heap_caps_free(line);
+    heap_caps_free(black);
+    heap_caps_free(white);
+    line  = NULL;
+    black = white = NULL;
+  }
+  /*  blur8() for one of them, a line at a time: it needs no second one. */
+  void blur(int which, int h, int r, int passes)
+  {
+    uint8_t *t = line->t, *u = line->u, **row = line->row;
+    for (int y = 0; y < h; y++) row[y] = at(which, y);
+    while (passes--) {
+      for (int y = 0; y < h; y++) { memcpy(t, row[y], w); blur_line(t, row[y], w, r); }
+      for (int x = 0; x < w; x++) {
+        for (int y = 0; y < h; y++) t[y] = row[y][x];
+        blur_line(t, u, h, r);
+        for (int y = 0; y < h; y++) row[y][x] = u[y];
+      }
+    }
+  }
+};
 
 /*  Lays what `paint` draws over the rectangle r of the ground, and the light of `a` over that. `cast`
  *  is what throws a shadow there, all of it but its outer `margin` pixels. In strips: a whole picture
  *  of it is not worth its memory. */
 static bool lay_over(const wsky_arc_t &a, const rect_t &r, const rect_t &cast, int margin, void (*paint)(LvPaint &))
 {
-  static const int ROWS = STRIP_ROWS;
   const int w = cast.x1 - cast.x0, h = cast.y1 - cast.y0, rw = r.x1 - r.x0;
-  uint8_t  *s = (uint8_t *)psram((size_t)w * h * 2), *s2 = s + w * h;
-  uint16_t *black = (uint16_t *)psram(max((size_t)max(w, rw) * ROWS * 4, (size_t)w * h)), *white = black + max(w, rw) * ROWS;
-  uint8_t  *t = (uint8_t *)black;          /* to blur in, between the two times that it holds a strip */
-  if (!s || !black) { heap_caps_free(s); heap_caps_free(black); return false; }
+  lay_t     m;
+  if (!m.take(w, h, max(w, rw))) return false;
+  const int       ROWS = m.rows;
+  uint16_t *const black = m.black, *const white = m.white;
 
   for (int y = cast.y0; y < cast.y1; y += ROWS) {
     const rect_t part = { cast.x0, (int16_t)y, cast.x1, (int16_t)min(y + ROWS, (int)cast.y1) };
     capture(black, part, 0x0000, paint);
     capture(white, part, 0xFFFF, paint);
-    for (int i = 0; i < w * (part.y1 - y); i++) s[(y - cast.y0) * w + i] = s2[(y - cast.y0) * w + i] = (uint8_t)cover_of(black[i], white[i]);
+    for (int j = y, i = 0; j < part.y1; j++) {
+      uint8_t *a = m.at(0, j - cast.y0), *b = m.at(1, j - cast.y0);
+      for (int x = 0; x < w; x++, i++) a[x] = b[x] = (uint8_t)cover_of(black[i], white[i]);
+    }
   }
-  blur8(s, t, w, h, 6, 3);                 /* a wide shadow and a narrow one              */
-  blur8(s2, t, w, h, 2, 2);
-  for (int y = 0; y < h; y++)
+  m.blur(0, h, 6, 3);                      /* a wide shadow and a narrow one              */
+  m.blur(1, h, 2, 2);
+  for (int y = 0; y < h; y++) {
+    uint8_t       *wide_row = m.at(0, y);
+    const uint8_t *above    = y ? m.at(1, y - 1) : NULL;
     for (int x = 0; x < w; x++) {
-      uint8_t &o = s[y * w + x];
+      uint8_t &o = wide_row[x];
       if (y < 1 + margin || y >= h - margin || x < 1 + margin || x >= w - margin) { o = 255; continue; }
-      const int wide = min(o * 282 >> 8, 140), close = min(s2[(y - 1) * w + x - 1] * 333 >> 8, 255);
+      const int wide = min(o * 282 >> 8, 140), close = min(above[x - 1] * 333 >> 8, 255);
       o = (uint8_t)((255 - wide) * (1020 - 3 * close) / 1020);
     }
+  }
 
   for (int y0 = r.y0; y0 < r.y1; y0 += ROWS) {
     const rect_t part = { r.x0, (int16_t)y0, r.x1, (int16_t)min(y0 + ROWS, (int)r.y1) };
@@ -1476,7 +1550,7 @@ static bool lay_over(const wsky_arc_t &a, const rect_t &r, const rect_t &cast, i
     for (int y = y0; y < part.y1; y++)
       for (int x = r.x0; x < r.x1; x++) {
         const int   i = (y - y0) * rw + x - r.x0, A = cover_of(black[i], white[i]);
-        const int   lit = inside(cast, x, y) ? s[(y - cast.y0) * w + x - cast.x0] : 255;
+        const int   lit = inside(cast, x, y) ? m.at(0, y - cast.y0)[x - cast.x0] : 255;
         const int   k = (lit + (lit >> 7)) * (256 - A - (A >> 7)) >> 8;                     /* what is left of the sky */
         const float g = glow_at(a, x, y), right = x < W - 1 - 58 * K ? 1 : 1 - smooth(W - 1 - 58 * K, W - 1, x);
         uint16_t   &o = ground[y * W + x];
@@ -1493,8 +1567,6 @@ static bool lay_over(const wsky_arc_t &a, const rect_t &r, const rect_t &cast, i
         seen[y * W + x] = (uint8_t)min((int)(k * (1 - g) * right), 254) & 254;
       }
   }
-  heap_caps_free(s);
-  heap_caps_free(black);
   return true;
 }
 
@@ -2361,10 +2433,18 @@ static bool     bare = false;              /* the ground is made, and nothing la
 static bool     late = false;              /* that or the clock's minute is still to be done   */
 static uint32_t late_ms = 0;               /* since when                                  */
 
+static bool     told = false;              /* the log knows of it                         */
+
 static void lay_failed(void)
 {
-  if (!late) late_ms = millis();
+  if (!late) { late_ms = millis(); told = false; }
   late = true;
+#ifdef ESP_PLATFORM
+  if (told || millis() - late_ms < 5000) return;
+  told = true;
+  Log.printf("sky: waits for memory, %u kB free, the largest piece %u kB\n", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024),
+             (unsigned)(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM) / 1024));
+#endif
 }
 static void lay_done(void)
 {
@@ -2378,10 +2458,7 @@ static bool room(void)
   static uint32_t looked = 0;
   if (none && millis() - looked < 200) return false;
   looked = millis();
-  void *a = heap_caps_malloc(LAY_COVER, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT), *b = heap_caps_malloc(LAY_STRIP, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-  none = !a || !b;
-  heap_caps_free(a);
-  heap_caps_free(b);
+  none = !lay_t().take(TEXT.x1 - TEXT.x0, TEXT.y1 - TEXT.y0, W);
   if (none) lay_failed();
   return !none;
 }
@@ -2400,23 +2477,27 @@ bool wsky_prepare(const wsky_arc_t &a, void (*paint)(LvPaint &))
      *  moves stands still meanwhile, so with much of that the steps are longer. */
     if (!any_asked || memcmp(&want, &asked, sizeof(want)) || a.ry != drawn.ry || a.body != drawn.body || a.key != drawn.key ||
         abs(a.x - drawn.x) + abs(a.y - drawn.y) >= (lively() ? 16 : 6) * K) {
-      if (!build_start(want, a)) {
+      if (build_start(want, a)) {
+        asked     = want;
+        any_asked = true;
+        drawn     = a;
+        bare      = late = false;          /* what was still to be done is made anew      */
+      }
+      else if (no_room) any_asked = false; /* the old one stays; again at the next minute */
+      else {
         missing = true;
         shown   = false;
         Log.println("sky: pictures missing, the page stays without (update the data on the status page)");
         return false;
       }
-      asked     = want;
-      any_asked = true;
-      drawn     = a;
-      bare      = late = false;            /* what was still to be done is made anew      */
     }
   }
   const uint32_t t0 = millis();
   if (job_state == READY && room()) {      /* until then the old one stays                */
     if (take_over()) bare = true;
     else {
-      late = false;
+      late         = false;
+      drawn.minute = 0;                    /* the clock goes on over the old one          */
       if (missing) shown = false;
     }
   }
@@ -2555,7 +2636,7 @@ bool wsky_prepare(const wsky_arc_t &a, void (*paint)(LvPaint &))
       top_ms       = millis() - t0;
     }
     if (abs(a.x - drawn.x) + abs(a.y - drawn.y) >= 4 * K) {
-      const int    e = (int)glow_far + 2;
+      const int    e = max((int)glow_far, (int)ceilf(8 * K)) + 2;             /* without a glow the dot itself: weather_arc.cpp */
       const rect_t r = { (int16_t)max(min(a.x, drawn.x) - e, 0), (int16_t)max(min(a.y, drawn.y) - e, 0),
                          (int16_t)min(max(a.x, drawn.x) + e, W), (int16_t)min(max(a.y, drawn.y) + e, H) };
       if (!make_top(a, r, paint)) return false;

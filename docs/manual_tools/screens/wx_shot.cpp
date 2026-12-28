@@ -19,7 +19,7 @@
  *                clear clouds overcast wind dusk clearnight cloudynight, rain1 rain2 rain3,
  *                nightrain, storm drystorm flash, snow1 snow2 snow3 nightsnow, fog1 fog2 fog3
  *                nightfog, frost, warnedrain,
- *                gale newyear xmas halloween
+ *                gale newyear xmas halloween moonless
  *      now_<weather>+<guest>+<seconds>  ... with a guest (its id, guest_store.h) so long after it
  *                came; guest 0 = nobody, the sky so long after it was made
  *      outlook, outlook_scrape, outlook_ice, vent, sky, aurora: the windows opened by a tap */
@@ -151,9 +151,9 @@ static void scene(const std::string &n)
 
   mock_now = n == "night" || n == "warnednight" ? at(22, 45) : frosty ? at(18, 20) : winter ? at(17, 20) : at(14, 37);
   if (n == "dawn") mock_now = rise + 60;
-  if (n == "dark" || n == "moonrise") {           /* found, not written down: the first night that fits */
-    mock_now = n == "dark" ? at(25, 10) : at(21, 0);
-    while (n == "dark" ? up(mock_now) : (up(mock_now) || !up(mock_now + 1500))) mock_now += 86400;
+  if (n == "dark" || n == "moonrise" || n == "now_moonless") {           /* found, not written down: the first night that fits */
+    mock_now = n != "moonrise" ? at(25, 10) : at(21, 0);
+    while (n != "moonrise" ? up(mock_now) || (n != "dark" && up(mock_now + 7200)) : (up(mock_now) || !up(mock_now + 1500))) mock_now += 86400;
     if (n == "moonrise") mock_now += 1800;
   }
   const uint32_t shift = (mock_now - (day - mock_zone)) / 86400 * 86400;       /* today's sun, for a later day */
@@ -241,12 +241,12 @@ static void scene(const std::string &n)
       { "fog2", 741, 0, 90, 1.5f, 3, 200, 8, 10 },         { "fog3", 741, 0, 90, 1, 3, 60, 8, 10 },
       { "warnedrain", 502, 8, 100, 12, 9, 3000, 13, 40 },  { "nightsnow", 601, 2.5f, 100, 4, -3, 1000, 21, 10 },
       { "nightfog", 741, 0, 90, 1.5f, 4, 200, 23, 0 },     { "frost", 801, 0, 20, 2.5f, -6, 10000, 12, 40 },
-      { "greynight", 804, 0, 100, 4, 7, 10000, 23, 40 },
+      { "moonless", 803, 0, 60, 4, 5, 10000, 0, 0 },       { "greynight", 804, 0, 100, 4, 7, 10000, 23, 40 },
       { "gale", 502, 6, 100, 22, 9, 3000, 16, 20 },        { "newyear", 800, 0, 4, 2.5f, 1, 10000, 0, 0 },
       { "xmas", 800, 0, 4, 2.5f, -1, 10000, 22, 15 },      { "halloween", 801, 0, 15, 3, 8, 10000, 23, 0 } };
     for (const auto &w : N) {
       if (n != std::string("now_") + w.name) continue;
-      mock_now = at(w.h, w.m);
+      if (n != "now_moonless") mock_now = at(w.h, w.m);
       for (int i = 0; i < OW_HOURS; i++) ow_hour[i].dt = mock_now / 3600 * 3600 + i * 3600;
       for (float &m : minutes) m = w.mm;
       if (w.mm) for (int i = 0; i < 3; i++) wet(i, w.mm, w.id);
@@ -347,6 +347,16 @@ int main(int argc, char **argv)
       for (int i = 0; i < 80 && guests_now() == G_NONE; i++) { mock_ms += 33; guest_store_poll(); if (page_weather_lv_animate()) lvp_handler(); }
     }
     auto t0 = std::chrono::steady_clock::now();
+    /*  So many minutes later, one after the other as on the display: what the dot, the sun or the moon leaves behind. */
+    if (const char *on = getenv("WX_LATER")) {
+      for (int k = 0; k < atoi(on); k++) {
+        mock_now += 60;
+        page_weather_lv_tick();
+        for (int i = 0; i < 40; i++) { mock_ms += 33; if (page_weather_lv_animate()) lvp_handler(); }
+        lvp_handler();
+      }
+      return lvh_write_ppm(0, argv[3]);
+    }
     if (later) {
       const int step = SKY_LEAN ? 83 : 33;
       double most = 0, all = 0;
@@ -386,6 +396,7 @@ int main(int argc, char **argv)
     const unsigned once = differ();
     /*  ... and so has the clock a minute later; the sun may be some pixels behind. */
     page_weather_lv();
+    if (getenv("HEAP_MOST")) host_heap_most = (size_t)atol(getenv("HEAP_MOST"));      /* no larger piece is free any more */
     mock_now += 60;
     page_weather_lv_tick();
     lvp_handler();

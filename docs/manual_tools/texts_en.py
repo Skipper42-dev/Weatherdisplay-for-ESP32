@@ -4,7 +4,7 @@ from book import *
 META = {
     "title": "Weather display",
     "subtitle": "User manual",
-    "version": "3.10",
+    "version": "3.10.1",
     "issued": "issued 28 December 2026",
     "author": "Weather display",
     "footer": "Weather display · User manual · Version %s",
@@ -1323,7 +1323,8 @@ DOC = [
     P("The sections “BME280 sensor correction” and “Log” further down are not needed in everyday use;"
       " they serve to adjust the sensor and to find faults. Depending on the model the log goes back "
       "about 45 minutes to ten hours, and it starts anew after a restart; “Full log” opens all that "
-      "is still there."),
+      "is still there. It holds no WiFi name, IP addresses, coordinates or keys, so you can pass it on with a question. Only "
+      "the region can be read from it, by the river gauge for example."),
     BOX("Password prompt",
         "If the browser asks for a user name and password when saving, the display is protected. The "
         "user name is <b>admin</b>; the password was set in the “Credentials” section (chapter "
@@ -1767,7 +1768,12 @@ DOC = [
           "The display can be looked at and operated in a browser, also in a dashboard of Home Assistant (6.3). The drops in the "
           "symbol of a day go by the amount below it (4.1). A submarine as another guest (4.8), the strength of rain, `rain`, "
           "in guest files (A.3) and a collection of more guests in the project (A.8). The new symbols and the submarine need the "
-          "file littlefs.bin as well (7.1)."]],
+          "file littlefs.bin as well (7.1)."],
+         ["3.10.1",
+          "28 December 2026",
+          "The log on the status page no longer contains WiFi names, IP addresses and coordinates (6.2). On the Waveshare displays "
+          "of 5 and 7 inches the clock no longer stops when memory is short. On the CrowPanel with ESP32-P4 the dot on the arc of "
+          "the night no longer leaves a trail. Coming from 3.10, only the firmware is needed."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

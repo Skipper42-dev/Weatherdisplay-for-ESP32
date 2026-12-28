@@ -54,6 +54,7 @@ void guests_sky(const guest_sky_t &s);
 /*  Whether one comes now, and which: call it about once a second. One the status page asks for comes at
  *  once, whatever is there. */
 guest_t guests_due(uint32_t now_ms, uint8_t often);
+void    guests_begin(void);               /* takes the memory now, otherwise the first one does */
 bool    guests_start(guest_t g);          /* false: no memory                              */
 /*  `dt` seconds further, at the speed the status page asks for, `real` by the clock. Then the list
  *  of shapes is that of the new picture. */

@@ -10,9 +10,9 @@ jeder Wunsch passt hinein. Deutsch oder Englisch, beides ist recht.
 Öffnen Sie ein [Issue](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/issues/new/choose) mit der Vorlage
 „Fehler melden“. Am meisten helfen das Board, die Version (Statusseite, Bereich „System“, Zeile „Firmware“) und ein Foto.
 
-**Achten Sie auf Ihre Daten, Issues sind öffentlich.** In Version 3.10 enthält das Protokoll des Displays nach jedem Start Ihren
-WLAN-Namen, IP-Adressen und die Koordinaten Ihrer Wohnung. Schicken Sie deshalb nur die Zeilen rund um den Fehler, nicht das
-ganze Protokoll, und keine Fotos von Seiten mit Keys oder Adressen.
+**Achten Sie auf Ihre Daten, Issues sind öffentlich.** Schicken Sie keine Fotos von Seiten mit Keys oder Adressen. Vom Protokoll
+genügen die Zeilen rund um den Fehler. Vor Version 3.10.1 enthält es nach jedem Start Ihren WLAN-Namen, IP-Adressen und die
+Koordinaten Ihrer Wohnung, seitdem nicht mehr.
 
 ## Eine Idee oder Ihr Projekt vorstellen
 

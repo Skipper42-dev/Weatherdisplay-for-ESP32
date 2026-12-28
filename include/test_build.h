@@ -19,6 +19,7 @@ extern volatile int8_t lv_pop_req;         /* ?pop=aurora|vent                  
 extern volatile int8_t lv_sky_req;         /* ?sky=0..18, 0 = the real weather (weather_sky.cpp) */
 extern volatile bool   lv_guest_req;       /* ?guest=ID, the guest lv_guest_id again and again (guest_store.h) */
 extern char            lv_guest_id[];
+void lvt_map(void);                        /* ?map=1, what lies where in the PSRAM, into the log */
 void wsky_test(int n);
 void wsky_guest(const char *id);           /* "": as they come                */
 void ui_test_tap(int x, int y);            /* ?tap=x,y     as a finger would (ui.cpp) */
