@@ -15,6 +15,8 @@ course... 😉).
 The project is free for private use, but anyone who wants to use it commercially needs my permission. In any case, I wish
 you a lot of fun with it and am curious to see what you make of it 🙂
 
+If you like, you can [buy me a coffee](https://buymeacoffee.com/skipper42) ☕ It is entirely voluntary.
+
 **A weather display for touch panels with ESP32-S3 and ESP32-P4**, one firmware for six boards: five with an ESP32-S3, one
 with an ESP32-P4.
 
