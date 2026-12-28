@@ -15,7 +15,10 @@ natürlich auch Lob... 😉) würde ich mich freuen.
 Das Projekt ist für die private Nutzung frei, aber falls es jemand kommerziell nutzen möchte, braucht er meine Erlaubnis.
 Ich wünsche euch auf jeden Fall viel Spaß damit und bin gespannt, was ihr daraus macht 🙂
 
-Wer mag, kann mir [einen Kaffee spendieren](https://buymeacoffee.com/skipper42) ☕ Das ist völlig freiwillig.
+Wer mag, kann mir [einen Kaffee spendieren](https://buymeacoffee.com/skipper42) ☕ Das ist völlig freiwillig!
+
+Auch würde ich mich freuen, von euren Projekten zu erfahren oder eure neuen Gäste in das Repository aufzunehmen. Ich bin
+gespannt!
 
 **Ein Wetterdisplay für Touchpanels mit ESP32-S3 und ESP32-P4**, eine Firmware für sechs Boards: fünf mit ESP32-S3, eines
 mit ESP32-P4.
