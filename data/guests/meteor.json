@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "id": "meteor",
+  "name": { "de": "Sternschnuppe", "en": "Shooting star" },
+  "note": "Behind the clouds; of twelve ways the one is taken that shows most of it. Many come in the nights of the Perseids and the Geminids.",
+
+  "when": { "light": "night", "sky": ["clear"] },
+  "weight": 3,
+  "peak": { "dates": ["08-10..08-14", "12-12..12-15"], "weight": 14 },
+  "behind": "clouds",
+
+  "start": {
+    "go": "rnd(95, 165)",
+    "T": "rnd(0.55, 0.85)",
+    "a": "rnd(18, 48)",
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "x0": "d > 0 ? rnd(30, 330) : rnd(170, 480)",
+    "y0": "rnd(12, 58)",
+    "ux": "d * cos(a)",
+    "uy": "sin(a)"
+  },
+  "functions": { "seen(q)": "open(x0 + ux * go * q, y0 + uy * go * q)" },
+  "choose": { "tries": 12, "best": "seen(0) + seen(0.2) + seen(0.4) + seen(0.6) + seen(0.8) + seen(1)" },
+  "each": {
+    "q": "min(1, t / T)",
+    "s": "go * q",
+    "tail": "min(s, 78)",
+    "b": "min(1, 7 * t) * (0.55 + 0.45 * sin(165.6 * q)) * (1 - linear(T, T + 0.45, t))",
+    "hx": "x0 + ux * s",
+    "hy": "y0 + uy * s"
+  },
+  "end": "t > T + 0.45",
+
+  "draw": [
+    { "times": 6, "as": "i", "if": "s >= 1",
+      "set": { "p": "tail * (1 - i / 6)", "r": "tail * (1 - (i + 1) / 6)" },
+      "repeat": [
+        { "line": ["hx - ux * p", "hy - uy * p", "hx - ux * r", "hy - uy * r"], "width": "0.73 + 0.333 * i", "color": "blend(#bedcff, #fffffa, (i + 1) / 6)", "light": "own",
+          "alpha": ["b * i * i / 36", "b * (i + 1) * (i + 1) / 36"] }
+      ] },
+    { "if": "s >= 1 && t < T", "glow": ["hx", "hy", "1.4 + 0.87 * q"], "color": "#d7eeff", "alpha": "b" }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "id": "dragon",
+  "name": { "de": "Feuerspeiender Drache", "en": "Fire-breathing dragon" },
+  "note": "Flies past the moon and breathes fire twice, beside it. Drawn to the right, x forward, y down, the body's middle at 0, 0. A wing is flat: s is how far out a point lies, and up(s, a) how high that is at the angle a of the beat; its outer half follows later.",
+
+  "when": { "light": "night", "sky": ["clear", "clouds"], "wind": [0, 6] },
+  "weight": 2,
+  "behind": "moon-front",
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "p": "rnd(0, 360)",
+    "y0": "moon ? clamp(moon_y + 4, 56, 78) : rnd(58, 72)",
+    "m": "moon ? (d > 0 ? moon_x : W - moon_x) : -300",
+    "f1": "abs(m - 130) < 130 ? m + 60 : rnd(40, 70)",
+    "f2": "abs(m - 390) < 130 ? m - 190 : rnd(330, 360)",
+    "v": 40
+  },
+  "functions": {
+    "lift(a)": "0.2 + 0.8 * sin(a)",
+    "up(s, a)": "min(s, 25) * lift(a) + max(0, s - 25) * lift(a - 55)",
+    "flame(w)": "linear(0, 0.12, w) - linear(2.1, 2.3, w)",
+    "fire(at_t)": "flame(at_t - (f1 + 70) / v) + flame(at_t - (f2 + 70) / v)"
+  },
+  "each": {
+    "beat": "300 * t + p",
+    "way": "v * t - 70",
+    "y": "y0 + 7 * sin(40 * t + p) - 3 * cos(beat - 20)",
+    "open_jaw": "clamp(smooth(-0.3, 0, t - (f1 + 70) / v) - smooth(2.3, 2.6, t - (f1 + 70) / v) + smooth(-0.3, 0, t - (f2 + 70) / v) - smooth(2.3, 2.6, t - (f2 + 70) / v), 0, 1)",
+    "heat": "fire(t) * (0.85 + 0.15 * sin(1900 * t))"
+  },
+  "end": "way > W + 75",
+
+  "parts": {
+    "wing": {
+      "with": ["a", "col", "bone", "z"],
+      "draw": [
+        { "at": ["7 + 9 * z", "-5 - 1.5 * z"], "scale": ["1 - 0.08 * z", "1 - 0.08 * z"], "group": [
+          { "fill": [0, 0, 5, "-up(14, a)", 6, "-up(25, a)", -2, "-up(40, a)", -13, "-up(52, a)", -14, "-up(42, a)", -19, "-up(34, a)", -28, "-up(37, a)", -26, "-up(27, a)", -26, "-up(19, a)", -34, "-up(17, a)", -26, "-up(8, a)", -20, 3], "color": ["col", "shade(col, 0.72)"] },
+          { "line": [0, 0, 5, "-up(14, a)", 6, "-up(25, a)", -2, "-up(40, a)", -13, "-up(52, a)"], "round": 2, "width": 1.9, "color": "bone" },
+          { "line": [6, "-up(25, a)", -10, "-up(32, a)", -28, "-up(37, a)"], "round": 2, "width": 0.9, "color": "bone" },
+          { "line": [6, "-up(25, a)", -12, "-up(22, a)", -34, "-up(17, a)"], "round": 2, "width": 0.9, "color": "bone" }
+        ] }
+      ]
+    },
+    "flames": {
+      "note": "Puffs from the mouth; each has left it a while ago, when it may not have burnt.",
+      "draw": [
+        { "times": 26, "as": "i", "set": { "a": "(1.35 * t + i / 26) % 1", "f": "fire(t - a / 1.35)" }, "repeat": [
+          { "if": "f > 0.05", "wash": ["6 + 64 * a", "1.4 - 9 * a * a + (hash(i) - 0.5) * 15 * a", "3 + 12 * a"], "color": "a < 0.35 ? blend(#fff8d0, #ffc23c, a / 0.35) : blend(#ffb030, #d8300c, (a - 0.35) / 0.65)", "alpha": "f * (1 - a * a * a)" } ] },
+        { "times": 12, "as": "i", "set": { "a": "(1.7 * t + i / 12) % 0.7", "f": "fire(t - a / 1.7)" }, "repeat": [
+          { "if": "f > 0.05", "oval": ["6 + 56 * a", "1.2 - 7 * a * a + (hash(i + 40) - 0.5) * 7 * a", "2 + 5 * a", "1.4 + 3 * a"], "color": "blend(#fffbe6, #ffae2e, a / 0.7)", "light": "own", "alpha": "f * (0.85 - a)" } ] }
+      ]
+    }
+  },
+
+  "draw": [
+    { "at": ["d > 0 ? way : W - way", "y"], "scale": ["1.02 * d", 1.02], "turn": "d * (3 * cos(40 * t + p) - 3)", "group": [
+      { "use": "wing", "with": { "a": "beat - 14", "col": "#6a4289", "bone": "#417a4e", "z": 1 } },
+      { "note": "tail", "fill": [ { "v": [0, 1, 11], "x": "-14 - 50 * v", "y": "-3 + 7 * v * sin(150 * t - 200 * v) + 5 * v * v" }, { "v": [1, 0, 11], "x": "-14 - 50 * v", "y": "-3 + 7 * v * sin(150 * t - 200 * v) + 5 * v * v + 8 * (1 - v)" } ], "color": ["#5fae5c", "#33713f"] },
+      { "at": [-64, "2 + 7 * sin(150 * t - 200)"], "turn": "12 * cos(150 * t - 200)", "group": [ { "fill": [4, -1, -2, -6, -13, 0, -2, 6, 4, 1.4], "color": "#c8452e" } ] },
+      { "note": "legs", "line": [-8, 5, -14, 11, -20, 9.6], "round": 2, "width": 3.4, "color": "#2f6a3b" },
+      { "line": [6, 6, 3, 12, -3, 12], "round": 2, "width": 2.8, "color": "#2f6a3b" },
+      { "note": "body, neck and belly", "fill": [-16, -4, -6, -8.6, 6, -9, 15, -8.6, 21, -13, 24.5, -19.5, 30, -22, 33, -17, 28.4, -11, 24, -4, 17, 3, 6, 8, -6, 7.4, -15, 4], "round": 3, "color": ["#6cc063", "#357944"] },
+      { "fill": [31.6, -16, 27, -9, 22, -2, 15, 4, 6, 8, -6, 7.4, 4, 4, 13, -1, 20, -7, 25, -14], "round": 2, "color": "#e6cf7c" },
+      { "times": 9, "as": "i", "set": { "sx": "pick(i, 24.4, 20, 14.6, 8, 1, -6, -13) - (i > 6 ? 27 + 11 * (i - 6) : 0) + (i > 6 ? 4 : 0)", "sy": "pick(i, -20, -13, -9, -9.4, -9.2, -8.4, -5) - (i > 6 ? 0 : 0)" }, "repeat": [
+        { "if": "i < 7", "fill": ["sx + 2.4", "sy + 1.4", "sx - 2.6", "sy - 4.4", "sx - 3", "sy + 1.6"], "color": "#c8452e" } ] },
+      { "note": "the head", "at": [31.6, -20], "turn": "-6 - 8 * open_jaw", "group": [
+        { "line": [-1, -4, -6, -7, -10.4, -6.4], "round": 2, "width": 1.8, "color": "#ecdfb4" },
+        { "at": [2, 1.4], "turn": "25 * open_jaw", "group": [ { "fill": [-4, -1, 6, -0.6, 12.4, 0.6, 11, 3, 3, 4.2, -4, 2.6], "round": 2, "color": ["#4c9650", "#2f6a3b"] }, { "line": [0, -0.6, 10.4, 0.2], "width": 0.8, "color": "#f6efd6" } ] },
+        { "fill": [-5.6, 2.4, -5.6, -3, -1.4, -5.8, 4, -4.8, 8.6, -3.6, 13.4, -3.6, 15.6, -1.4, 14.6, 1.4, 6, 1.9], "round": 2, "color": ["#6cc063", "#48924e"] },
+        { "fill": [12.6, 1, 11.6, 3.2, 10.8, 1.2], "color": "#fffbe8" },
+        { "fill": [9.4, 1.3, 8.6, 3, 7.8, 1.4], "color": "#fffbe8" },
+        { "line": [-0.4, -4.8, -4.6, -9, -9.4, -9.4], "round": 2, "width": 1.9, "color": "#fbf0c8" },
+        { "oval": [3, -2.4, 1.5, 1.2, 15], "color": "#ffe23c", "light": "own" },
+        { "line": [3.3, -3.3, 3.3, -1.5], "width": 0.6, "color": "#141008" },
+        { "oval": [13.4, -2.1, 0.7, 0.5], "color": "#1d3a22" },
+        { "at": [8, 2], "group": [ { "use": "flames" } ] },
+        { "if": "heat > 0", "wash": [30, 0, 58], "color": "#ff8a2a", "alpha": "0.3 * heat" }
+      ] },
+      { "use": "wing", "with": { "a": "beat", "col": "#8a55ad", "bone": "#58a45a", "z": 0 } }
+    ] }
+  ]
+}

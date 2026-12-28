@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "id": "squirrel",
+  "name": { "de": "Eichhörnchen", "en": "Squirrel" },
+  "note": "Hops in with a nut, buries it, looks round whether anyone has seen it, and hops off. Drawn to the right, x forward, y up, the ground at 0. u is the time since it stopped, up goes from all fours to sitting.",
+
+  "when": { "light": "day", "wind": [0, 6] },
+  "weight": 2,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "q": "rnd(0, 60)",
+    "n1": "floor(rnd(8, 10.99))",
+    "t1": "0.42 * n1",
+    "spot": "13.5 * n1 - 16",
+    "t2": "t1 + 12.6",
+    "leave": "t2 + 0.42 * (W + 20 - spot) / 13.5"
+  },
+  "functions": {
+    "soil(x)": "H - (4 + 3 * noise(x / 75 + q)) * (1 - smooth(440, 512, x))",
+    "to_x(v)": "d > 0 ? v : W - v",
+    "from(a, b, c, e)": "smooth(a, b, t - t1) - smooth(c, e, t - t1)"
+  },
+  "each": {
+    "u": "t - t1",
+    "show": "smooth(0, 1.4, t) * (1 - smooth(leave, leave + 1.6, t))",
+    "hops": "t < t1 ? t / 0.42 : (t < t2 ? n1 : n1 + (t - t2) / 0.42)",
+    "air": "linear(0.16, 0.92, hops - floor(hops))",
+    "way": "13.5 * (floor(hops) + smooth(0, 1, air)) - 16",
+    "fly": "sin(180 * air)",
+    "up": "from(0.1, 0.5, 1.9, 2.5) + from(9.1, 9.7, 11.7, 12.4)",
+    "dig": "from(2.6, 2.8, 4.9, 5.1)",
+    "fill_in": "from(6.2, 6.4, 8.4, 8.6)",
+    "low": "from(2.3, 2.7, 8.7, 9.2)",
+    "nod": "from(5, 5.4, 5.8, 6.2)",
+    "beat": "sin(1500 * t)",
+    "hole": "from(2.7, 4.8, 6.4, 8)",
+    "heap": "smooth(2.9, 8.3, u)"
+  },
+  "end": "t > leave + 1.7",
+
+  "parts": {
+    "tuft": {
+      "with": ["x", "s"],
+      "draw": [ { "times": 4, "as": "k", "repeat": [
+        { "line": ["x + 1.3 * k - 2", "soil(x) + 1", "x + 2.3 * k - 3.6 + 0.4 * sin(90 * t + x)", "soil(x) - s * (0.6 + 0.4 * hash(x + k))"], "width": 0.8, "color": "k % 2 ? #7fae45 : #5a8a30" } ] } ]
+    },
+    "arm": {
+      "with": ["sx", "sy", "px", "py", "col"],
+      "draw": [ { "line": ["sx", "sy", "(sx + px) / 2 - 0.6", "(sy + py) / 2 - 1", "px", "py"], "round": 2, "width": 2, "color": "col" } ]
+    },
+    "squirrel": {
+      "set": {
+        "ang": "6 + 56 * up - 15 * low + 12 * sin(360 * air) - 3 * fill_in * beat",
+        "hip": "6.4 - 0.6 * up",
+        "c": "cos(ang)", "s": "sin(ang)",
+        "hx": "12.5 * c - 3 * s - 5",
+        "hy": "hip + 12.5 * s + 3 * c - 1.6 * low",
+        "sx": "8.6 * c + 1.4 * s - 5", "sy": "hip + 8.6 * s - 1.4 * c",
+        "px": "up > 0.02 ? mix(sx + 2, hx + 4.4, up) : sx + 1.6 + 4.5 * fly + 1.9 * (dig + fill_in) * beat + 1.6 * (dig + fill_in)",
+        "py": "up > 0.02 ? mix(0.6, hy - 4.6, up) : 0.6 + 1.6 * fly + 1.3 * (dig + fill_in) * (1 + sin(1500 * t + 90))",
+        "qx": "px + 0.4 - 3.8 * (dig + fill_in) * beat", "qy": "py",
+        "look": "from(0.6, 0.8, 1.2, 1.4) - 1.3 * from(9.9, 10.1, 10.6, 10.8) + 1.2 * from(10.8, 11, 11.5, 11.7)",
+        "tail": "34 * fly * (1 - up) + 9 * sin(110 * t) * (1 - fly) + 7 * up * sin(500 * t) * from(9.8, 10, 11, 11.2)",
+        "red": "#c9652b", "dark": "#8b3f1a", "cream": "#f6e6cf"
+      },
+      "draw": [
+        { "use": "arm", "with": { "sx": "sx", "sy": "sy", "px": "qx", "py": "qy", "col": "dark" } },
+        { "at": ["hip * 0 - 8.6", "hip + 0.6"], "turn": "tail", "group": [
+          { "fill": [1, -2, -4, -1.6, -8.6, 3, -9.4, 10, -11.6, 16, -10.6, 22, -5.6, 24.6, -1.4, 22, -1.6, 17, -3, 13, -1.6, 7, 1.6, 3], "round": 3, "color": ["#e08a48", "#a04c1f"] },
+          { "line": [-1.6, 0.6, -5.4, 5, -5.8, 11, -7.4, 17, -5.8, 21.6], "round": 3, "width": 1.6, "color": "#efa766", "alpha": 0.75 }
+        ] },
+        { "line": ["-6.6", "2.4 + 0.6 * fly", "-7.4 - 5 * fly", "0.9 + 1.4 * fly", "-2.4 - 6 * fly", "0.8 + 0.2 * fly"], "round": 2, "width": 1.9, "color": "dark" },
+        { "at": [-5, "hip"], "turn": "ang", "group": [
+          { "fill": [-4.6, -2.4, -5.2, 2, -2, 5.4, 4, 5.2, 9.6, 4.8, 13, 2.4, 12.4, -1.6, 7, -3.2, 0, -5], "round": 3, "color": ["#d8743a", "#a24d20"] },
+          { "fill": [12.4, -0.6, 8, 0.2, 3, -1.4, 0.4, -4.4, 7, -3.4, 11.8, -2.4], "round": 3, "color": "cream" }
+        ] },
+        { "oval": [-5.2, "hip - 1.2", 4.7, 4.1, 25], "color": ["#d06a30", "#9a4a1e"] },
+        { "at": ["hx", "hy"], "turn": "7 * look - 24 * low - 22 * nod", "group": [
+          { "fill": [-1.8, 2.6, -2.8, 8.4, -0.6, 6.4, 0.8, 3.6], "color": "dark" },
+          { "oval": [0.8, 0.8, 4.2, 3.6], "color": ["#db7a3e", "#b5582a"] },
+          { "fill": [2.4, 3.6, 5.6, 1.6, 7.4, -0.4, 6.4, -1.6, 2.6, -2.4, 0.6, 0], "round": 3, "color": ["#d8743a", "cream"] },
+          { "fill": [-0.6, 3.2, -1, 9.4, 1.2, 7, 2.4, 3.4], "color": ["#7a3414", "#cf6c33"] },
+          { "oval": ["2.9 + 0.3 * look", 1.4, 0.95, 1.05], "color": "#1c100a" },
+          { "oval": ["3.2 + 0.3 * look", 1.8, 0.32, 0.32], "color": "#ffffff" },
+          { "oval": [7.2, -0.5, 0.65, 0.55], "color": "#2a1810" },
+          { "if": "u < 5.6 && up < 0.5", "group": [ { "oval": [6.8, -2.4, 1.9, 1.6], "color": ["#d9a562", "#8a5526"] }, { "oval": [5.6, -2, 0.9, 1.5], "color": "#6e4a22" } ] }
+        ] },
+        { "if": "u < 5.6 && up >= 0.5", "group": [ { "oval": ["px + 0.8", "py + 0.4", 1.7, 1.9], "color": ["#d9a562", "#8a5526"] }, { "oval": ["px + 0.8", "py + 1.8", 1.5, 0.8], "color": "#6e4a22" } ] },
+        { "use": "arm", "with": { "sx": "sx", "sy": "sy", "px": "px", "py": "py", "col": "red" } }
+      ]
+    }
+  },
+
+  "draw": [
+    { "alpha": "show", "group": [
+      { "if": "way > spot - 1 && way < spot + 2 || t > t1", "at": ["to_x(spot + 13)", "soil(to_x(spot + 13)) + 0.6"], "group": [
+        { "fill": [-7, 1.6, -4, "0.6 - 3.4 * heap", 0, "0.6 - 4.4 * heap", 3.6, "0.6 - 3.2 * heap", 7, 1.6], "round": 3, "color": ["#8a6238", "#5c3e22"] },
+        { "if": "hole > 0.02", "oval": [0, "0.4 - 2.2 * heap", "4.4 * hole", "1.9 * hole"], "color": "#2c1c10" }
+      ] },
+      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#6d9a3b", "#3c6424"] },
+      { "times": 40, "as": "i", "repeat": [ { "use": "tuft", "with": { "x": "13 * i + 9 * hash(i)", "s": "3 + 4 * hash(i + 50)" } } ] },
+      { "at": ["to_x(way)", "soil(to_x(way)) + 0.8 - 5.4 * fly"], "scale": ["d", -1], "group": [ { "use": "squirrel" } ] },
+      { "if": "dig > 0", "times": 14, "as": "i", "set": { "a": "(2.4 * t + i / 14) % 1", "v": "0.5 + 0.5 * hash(i + 90)" }, "repeat": [
+        { "oval": ["to_x(spot + 11 - 30 * v * a)", "soil(to_x(spot)) - 46 * v * a * (1 - a) - 0.5", "1.2 + 0.7 * hash(i)", 1.2], "color": "#8a6238", "alpha": "dig * (1 - a * a)" }
+      ] }
+    ] }
+  ]
+}

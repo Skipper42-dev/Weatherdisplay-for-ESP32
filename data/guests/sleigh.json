@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "id": "sleigh",
+  "name": { "de": "Weihnachtsschlitten", "en": "Santa's sleigh" },
+  "note": "Past the moon on Christmas Eve. px(s) is where the first reindeer is at the time s, hy(a) the height of the way at the place a, tilt(a) its slope. Each grain of dust is born behind the sleigh, falls and fades; after 2.65 s its place is taken by the next.",
+
+  "when": { "dates": ["12-24"], "hours": [17, 24], "light": "night" },
+  "weight": 12,
+  "behind": "moon-front",
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "mx": "moon ? moon_x : rnd(200, 320)",
+    "my": "moon ? moon_y : 66",
+    "w": "rnd(0, 360)",
+    "off": "rnd(-6, 8)"
+  },
+  "functions": {
+    "px(s)": "d > 0 ? 42 * s - 8 : W + 8 - 42 * s",
+    "hy(a)": "my + off + 64 * (a - mx) * (a - mx) / (W * W) + 2.4 * sin(1.508 * a + w)",
+    "tilt(a)": "atan2(hy(a + 1) - hy(a - 1), 2)"
+  },
+  "each": { "x": "px(t)" },
+  "end": "t > (W + 130) / 42 + 2.6",
+
+  "parts": {
+    "leg": {
+      "with": ["lx", "ph"],
+      "set": { "a": "43 * sin(ph)", "c": "a + (lx < 0 ? -21.5 : 10) * (1 + cos(ph))", "kx": "lx + 3.6 * sin(a)", "ky": "2 + 3.4 * cos(a)" },
+      "draw": [{ "line": ["lx", 1, "kx", "ky", "kx + 3.4 * sin(c)", "ky + 3.4 * cos(c)"], "width": 1.1, "color": "#9a6e4a", "light": "shade" }]
+    },
+    "deer": {
+      "with": ["n"],
+      "set": { "p": "540 * t - 63 * n", "at_x": "x - d * (8 + 19 * n)" },
+      "draw": [
+        { "at": ["at_x", "hy(at_x)"], "turn": "tilt(at_x)", "scale": ["d", 1], "group": [
+          { "at": [0, "0.9 * sin(p)"], "turn": "-5.7 * cos(p)", "group": [
+            { "use": "leg", "with": { "lx": -5, "ph": "p" } },
+            { "use": "leg", "with": { "lx": -4.2, "ph": "p + 40" } },
+            { "use": "leg", "with": { "lx": 4, "ph": "p + 149" } },
+            { "use": "leg", "with": { "lx": 4.8, "ph": "p + 189" } },
+            { "oval": [0, 0, 6.6, 2.75], "color": "#9a6e4a", "light": "shade" },
+            { "fill": [3.4, -1.8, 7.4, -6.6, 9.3, -5.4, 6.2, 1], "color": "#9a6e4a", "light": "shade" },
+            { "oval": [9.4, -6.2, 2.5, 1.35, 20], "color": "#9a6e4a", "light": "shade" },
+            { "oval": [-6.6, -1.1, 1.1, 0.8, -34], "color": "#ece2d2", "light": "shade" },
+            { "line": [7.9, -7.2, 6.9, -9.2, 7.4, -11.8], "round": 2, "width": 0.6, "color": "#ceb082", "light": "shade" },
+            { "line": [8.6, -7.3, 8.9, -9.4, 10, -11.2], "round": 2, "width": 0.6, "color": "#ceb082", "light": "shade" },
+            { "line": [6.9, -9.2, 5, -10.4], "width": 0.6, "color": "#ceb082", "light": "shade" },
+            { "line": [8.8, -9.2, 10.6, -9.4], "width": 0.6, "color": "#ceb082", "light": "shade" },
+            { "line": [3.2, -2.4, 3.4, 2.4], "width": 0.8, "color": "#c82828", "light": "shade" },
+            { "note": "the first one's nose", "if": "n == 0", "glow": [11.7, -5.6, 1.15], "color": "#ff3228", "alpha": 0.95 }
+          ] }
+        ] }
+      ]
+    }
+  },
+
+  "draw": [
+    { "times": 2, "as": "h", "repeat": [
+      { "times": 45, "as": "j",
+        "set": {
+          "u": "t / 2.65 + (45 * h + j) / 90",
+          "age": "2.65 * (u - floor(u))",
+          "k": "5 * (45 * h + j + 90 * floor(u))",
+          "life": "1.2 + 1.4 * hash(k)",
+          "own": "hash(k + 1)",
+          "bx": "px(t - age) - d * (116 - 10 * hash(k + 2))"
+        },
+        "if": "age < life && t > age",
+        "repeat": [
+          { "glow": ["bx + (8 * hash(k + 3) - 4) * age", "hy(bx) + 1 + 7 * hash(k + 4) + (5 + 6 * own) * age", "0.5 + 0.45 * own"], "color": "#ffde96", "alpha": "(1 - age / life) * (0.45 + 0.55 * noise(9 * age + 50 * own))" }
+        ] }
+    ] },
+    { "note": "the reins", "times": 4, "as": "n", "set": { "xa": "x - d * (8 + 19 * n)", "xb": "x - d * (n < 3 ? 27 + 19 * n : 90)" }, "repeat": [
+      { "line": ["xa", "hy(xa) - 1.4", "xb", "hy(xb) - (n < 3 ? 1.4 : 4)"], "width": 0.55, "color": "#aa783c", "light": "shade" }
+    ] },
+    { "times": 4, "as": "q", "repeat": [{ "use": "deer", "with": { "n": "q" } }] },
+
+    { "at": ["x - d * 97", "hy(x - d * 97)"], "turn": "tilt(x - d * 97)", "scale": ["d", 1], "group": [
+      { "line": [-12, 7.6, 9, 7.6, 10.91, 7.2, 12.15, 6.4, 12.71, 5.2, 12.6, 3.6], "width": 1, "color": "#e2b85a", "light": "shade" },
+      { "line": [-7, 7.4, -7, 3], "width": 1, "color": "#e2b85a", "light": "shade" },
+      { "line": [4, 7.4, 4, 3], "width": 1, "color": "#e2b85a", "light": "shade" },
+      { "note": "the sack", "oval": [-6.4, -5.6, 5.4, 6.2, -9], "color": "#926036", "light": "shade" },
+      { "oval": [-7.6, -11.4, 1.5, 1.5], "color": "#6e4626", "light": "shade" },
+      { "fill": [-3.6, -8.6, -0.2, -8.6, -0.2, -5.4, -3.6, -5.4], "color": "#3c965a", "light": "shade" },
+      { "note": "and he", "oval": [3.4, -5, 3.5, 4.4, 6], "color": "#d62424", "light": "shade" },
+      { "oval": [4.8, -10.4, 1.95, 1.95], "color": "#ffd8ba", "light": "shade" },
+      { "oval": [5.7, -8.6, 2, 2], "color": "#fafafa", "light": "shade" },
+      { "fill": [2.7, -11.2, 6.6, -12, 4.96, -13.35, 3.25, -14, 1.46, -13.95, -0.4, -13.2], "color": "#d62424", "light": "shade" },
+      { "oval": [-0.5, -12.9, 0.95, 0.95], "color": "#fafafa", "light": "shade" },
+      { "fill": [2.5, -12.1, 6.8, -12.1, 6.8, -11, 2.5, -11], "color": "#fafafa", "light": "shade" },
+      { "line": [4.6, -6.6, 8.6, "-8.2 - 0.9 * sin(286 * t)"], "width": 1.9, "color": "#d62424", "light": "shade" },
+      { "fill": [-12.5, -6, -12.47, -1.71, -11.38, 1.35, -9.22, 3.19, -6, 3.8, 6.5, 3.8, 8.44, 3.19, 9.78, 1.75, 10.49, -0.51, 10.6, -3.6, 8.93, -2.3, 7.1, -1.6, 5.12, -1.5, 3, -2, -1.12, -3.06, -4.5, -3.65, -7.12, -3.76, -9, -3.4], "color": "#ac1a22", "light": "shade" },
+      { "line": [-12.5, -6, -11.08, -4.49, -9.53, -3.55, -7.83, -3.19, -6, -3.4, -3.19, -3.24, -0.75, -2.95, 1.31, -2.54, 3, -2, 5.12, -1.5, 7.1, -1.6, 8.93, -2.3, 10.6, -3.6], "width": 0.8, "color": "#f0c86e", "light": "shade" }
+    ] }
+  ]
+}

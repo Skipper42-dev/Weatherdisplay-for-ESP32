@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "id": "hedgehog",
+  "name": { "de": "Igel mit Laterne", "en": "Hedgehog with a lantern" },
+  "note": "Trots through the wet night under a leaf, a lantern in its mouth. It stops at the mushrooms, shakes itself, the leaf slips over its eyes and is tossed back. Drawn to the right, x forward, y up, the ground at 0. ta..tb it stands.",
+
+  "when": { "sky": ["rain"], "light": "night", "months": [4, 11], "wind": [0, 6] },
+  "weight": 3,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "q": "rnd(0, 60)",
+    "spot": "rnd(92, 108)",
+    "ta": "(spot - 6) / 19", "tb": "ta + 7.4",
+    "leave": "tb + (W + 24 - spot + 26) / 21"
+  },
+  "functions": {
+    "soil(x)": "H - (5 + 3 * noise(x / 75 + q)) * (1 - smooth(446, 514, x))",
+    "to_x(v)": "d > 0 ? v : W - v",
+    "part(v)": "v - floor(v)",
+    "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)"
+  },
+  "each": {
+    "show": "smooth(0, 1.4, t) * (1 - smooth(leave - 0.8, leave + 0.8, t))",
+    "way": "-26 + 19 * min(t, ta) + 6 * linear(ta + 0.2, ta + 0.6, t) - 6 * linear(tb - 0.4, tb, t) + 21 * max(0, t - tb)",
+    "go": "1 - from(ta - 0.15, ta + 0.1, tb - 0.1, tb + 0.15)",
+    "p": "way / 14.4",
+    "sniff": "from(ta + 0.5, ta + 0.9, ta + 2.2, ta + 2.5)",
+    "shake": "from(ta + 2.8, ta + 2.95, ta + 4, ta + 4.2)",
+    "slip": "smooth(ta + 3.9, ta + 4.2, t) - smooth(ta + 5.9, ta + 6.15, t)",
+    "toss": "max(0, 1 - abs(t - ta - 6.1) / 0.3)",
+    "bob": "0.5 * go * cos(720 * p) + 0.9 * shake * sin(2900 * t)",
+    "flick": "0.86 + 0.14 * noise(9 * t)"
+  },
+  "end": "t > leave + 1",
+
+  "parts": {
+    "tuft": {
+      "with": ["x", "s"],
+      "draw": [ { "times": 4, "as": "k", "repeat": [
+        { "line": ["x + 1.3 * k - 2", "soil(x) + 1", "x + 2.3 * k - 3.6 + 0.5 * sin(140 * t + x)", "soil(x) - s * (0.6 + 0.4 * hash(x + k))"], "width": 0.8, "color": "k % 2 ? #6f9f42 : #4d7c2e" } ] } ]
+    },
+    "foot": {
+      "with": ["hx", "ph", "col"],
+      "set": { "c": "part(ph)", "fx": "hx + go * (c < 0.5 ? 2.4 - 9.6 * c : -2.4 + 4.8 * smooth(0.5, 1, c))", "fy": "c < 0.5 ? 0.6 : 0.6 + 1.6 * go * sin(360 * (c - 0.5))" },
+      "draw": [ { "line": ["hx", 4.4, "fx", "fy", "fx + 1.6", "fy - 0.1"], "width": 2, "color": "col" } ]
+    },
+    "shroom": {
+      "with": ["x", "s"],
+      "draw": [ { "at": ["to_x(x)", "soil(to_x(x)) + 1"], "scale": ["s", "-s"], "group": [
+        { "fill": [-1.6, 0, -1.2, 6, 1.2, 6, 1.8, 0], "color": ["#f2ead8", "#cfc3a8"] },
+        { "fill": [-6, 5, -4.6, 9, 0, 11.4, 4.6, 9, 6, 5, 0, 4], "round": 3, "color": ["#d8402c", "#a02a1c"] },
+        { "oval": [-2.4, 8, 1, 0.8], "color": "#fff4e6" }, { "oval": [1.6, 9, 1.1, 0.8], "color": "#fff4e6" }, { "oval": [3.6, 6.6, 0.8, 0.7], "color": "#fff4e6" }
+      ] } ]
+    },
+    "hedgehog": {
+      "set": { "brown": "#7a5638", "face": "#d9b58c", "roll": "shake * 7 * sin(2900 * t)" },
+      "draw": [
+        { "use": "foot", "with": { "hx": -6.4, "ph": "p + 0.5", "col": "#8a6a4a" } },
+        { "use": "foot", "with": { "hx": 6.6, "ph": "p", "col": "#8a6a4a" } },
+        { "at": [0, "bob"], "turn": "roll", "group": [
+          { "times": 34, "as": "i", "set": { "k": "i % 2", "a": "4 + 5.2 * i", "r": "1.6 * shake * sin(2900 * t + 60 * i) + 2.4 * hash(i)" }, "repeat": [
+            { "line": ["-1.6 + (9.6 - 3 * k) * cos(a)", "4.6 + (8.2 - 3 * k) * sin(a)", "-3.2 + (13.6 - 1.4 * k + r) * cos(a + 7)", "4.4 + (12 - 1.4 * k + r) * sin(a + 7)"], "width": 1.3, "color": "pick(i, #a8855e, #5c4028, #c9ab84, #6e4e34)" } ] },
+          { "fill": [-12, 2, -12.6, 6.4, -9.6, 12, -3, 14.8, 4, 13.4, 8.6, 9, 9, 3.4, 2, 1.2, -8, 1.2], "round": 3, "color": ["brown", "#4a3220"] },
+          { "times": 24, "as": "i", "set": { "x": "-10 + 17 * hash(i + 11)", "y": "4.4 + 8 * hash(i + 41) * (1 - 0.008 * (x + 2) * (x + 2))" }, "repeat": [
+            { "line": ["x", "y", "x - 2.6", "y + 2.2"], "width": 1, "color": "pick(i, #c9ab84, #a8855e, #e2c9a2)" } ] }
+        ] },
+        { "at": [7.4, "6 + bob"], "turn": "-10 * sniff + 5 * sniff * sin(800 * t) + 26 * toss + 0.5 * roll + 3 * go * sin(720 * p)", "group": [
+          { "fill": [-3, 5.4, 1.6, 5, 5.6, 1.8, 8.6, 0.6, 8.4, -1, 4, -2.6, -2, -3.4], "round": 3, "color": ["face", "#b98f64"] },
+          { "oval": [-0.6, 4, 1.8, 1.9], "color": ["#b98f64", "#96704a"] },
+          { "oval": [8.7, 0.2, 1.3, 1.2], "color": "#1a1210" },
+          { "oval": [3.3, 1.8, 0.95, 1.05], "color": "#17100c" },
+          { "oval": [3.6, 2.2, 0.35, 0.35], "color": "#ffffff", "light": "own" },
+          { "line": [7.4, -1, 5.4, -1.4], "width": 0.6, "color": "#6a4a34" },
+          { "note": "the lantern hangs from a twig in its mouth", "line": [4.6, -1.4, 13.6, 3.2], "width": 1.1, "color": "#8a6a44" }
+        ] },
+        { "use": "foot", "with": { "hx": -7.4, "ph": "p", "col": "#a98660" } },
+        { "use": "foot", "with": { "hx": 5.6, "ph": "p + 0.5", "col": "#a98660" } },
+        { "at": ["-4 + 8.6 * slip - 2.4 * toss", "15 + bob - 3.4 * slip + 5 * toss"], "turn": "1.6 * roll + 12 - 30 * slip + 34 * toss + 2 * go * sin(360 * p)", "group": [
+          { "fill": [-13, -1.6, -9, 2.6, -2, 4.4, 6, 3.6, 13.4, -2.4, 7, -1.8, 0, -0.4, -7, -1], "round": 3, "color": ["#d89a3a", "#a86420"] },
+          { "line": [-15.4, -2.6, -10, 0, 0, 2, 13, -2], "round": 3, "width": 0.8, "color": "#7a4616" },
+          { "times": 4, "as": "i", "repeat": [ { "line": ["-7 + 4 * i", "0.8 + 0.2 * i", "-4.6 + 4 * i", "3.4 - 0.2 * i"], "width": 0.5, "color": "#7a4616" } ] }
+        ] },
+        { "if": "shake > 0", "times": 18, "as": "i", "set": { "v": "part(2.1 * t + hash(i))", "a": "8 + 164 * hash(i + 30)" }, "repeat": [
+          { "oval": ["-2 + (14 + 26 * v) * cos(a)", "7 + (12 + 22 * v) * sin(a) - 20 * v * v", 0.9, 0.9], "color": "#dce9f6", "alpha": "shake * (1 - v)" } ] }
+      ]
+    },
+    "lamp": {
+      "draw": [
+        { "line": [0, 0, 0, -3], "width": 0.6, "color": "#4a3a2a" },
+        { "wash": [0, -8, 46], "color": "#ffb648", "alpha": "0.34 * flick" },
+        { "fill": [-3, -4.4, -3.4, -11, 3.4, -11, 3, -4.4], "color": ["#fff0a8", "#ff9e2c"], "light": "own" },
+        { "glow": [0, -8, 3.4], "color": "#ffc658", "alpha": "0.9 * flick" },
+        { "times": 3, "as": "i", "repeat": [ { "line": ["3 * i - 3", -4.4, "3.4 * i - 3.4", -11], "width": 0.7, "color": "#3a2a1c" } ] },
+        { "fill": [-4, -4.6, 0, -2, 4, -4.6], "color": "#5a4028" },
+        { "line": [-4, -11.2, 4, -11.2], "width": 1.3, "color": "#5a4028" }
+      ]
+    }
+  },
+
+  "draw": [
+    { "alpha": "show", "group": [
+      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#5f8a3a", "#2f5422"] },
+      { "times": 40, "as": "i", "repeat": [ { "use": "tuft", "with": { "x": "13 * i + 9 * hash(i)", "s": "3 + 4 * hash(i + 50)" } } ] },
+      { "use": "shroom", "with": { "x": "spot + 31", "s": 1.5 } },
+      { "use": "shroom", "with": { "x": "spot + 41", "s": 1 } },
+      { "at": ["to_x(way)", "soil(to_x(way)) + 1"], "scale": ["1.5 * d", -1.5], "group": [
+        { "use": "hedgehog" },
+        { "at": ["20.8 - 0.6 * sniff - 5 * toss", "9 + bob - 1.6 * sniff + 7 * toss"], "turn": "7 * go * sin(720 * p + 40) + 12 * shake * sin(1400 * t) - 14 * toss", "group": [ { "use": "lamp" } ] }
+      ] }
+    ] }
+  ]
+}

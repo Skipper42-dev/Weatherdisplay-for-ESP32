@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "stork",
+  "name": { "de": "Storch mit Bündel", "en": "Stork with a bundle" },
+  "when": { "dates": ["03-01..08-20"], "wind": [0, 6], "light": "day" },
+  "weight": 2,
+
+  "birds": {
+    "stork": {
+      "wing": [[0, 0.07, -0.08], [0.42, 0.08, -0.08], [0.75, 0.05, -0.07], [1, -0.02, -0.05]],
+      "wrist": 0.42,
+      "wing_color": ["#f4f4f0", "#3a3a40", "#26262c"],
+      "body": [[-0.24, 0.02], [-0.05, 0.05], [0.1, 0.045], [0.2, 0.016], [0.3, 0.02], [0.34, 0.008]],
+      "color": ["#fafaf6", "#d4d6d8"],
+      "glide": [6, -8],
+      "flap": [22, 16],
+      "through": 0.4
+    }
+  },
+
+  "start": { "d": "pick(rnd(0, 2), -1, 1)", "y0": "rnd(40, 60)" },
+  "each": {
+    "x": "(d > 0 ? 0 : W) + d * (30 * t - 55)",
+    "y": "y0 + 6 * sin(25 * t)",
+    "swing": "9 * sin(130 * t)"
+  },
+  "end": "d * (x - W / 2) > W / 2 + 55",
+
+  "draw": [
+    { "bird": "stork", "at": ["x", "y"], "span": 96, "heading": "d > 0 ? 0 : 180", "view": 42,
+      "beat": "560 * t", "flap": "smooth(0.35, 0.6, noise(0.4 * t))" },
+    { "at": ["x", "y"], "scale": ["d", 1], "group": [
+      { "line": [32, 0, 46, 4], "width": 2, "color": "#e0522a" },
+      { "line": [-21, 1, -42, 4], "width": 1.4, "color": "#e0522a" },
+      { "at": [44, 4], "turn": "swing", "group": [
+        { "line": [0, 0, 0, 9], "width": 0.8, "color": "#f0f0f0" },
+        { "fill": [0, 8, 7, 13, 6, 20, 0, 22, -6, 20, -7, 13], "round": 3,
+          "color": ["#ffffff", "#c2d4ea"] }
+      ] }
+    ] }
+  ]
+}

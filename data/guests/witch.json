@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "witch",
+  "name": { "de": "Hexe", "en": "Witch" },
+  "note": "Past the moon on Halloween, on her broom, with the cat behind her. f(k) is what flutters.",
+
+  "when": { "dates": ["10-31"], "hours": [17, 24], "light": "night" },
+  "weight": 12,
+  "behind": "moon-front",
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "mx": "moon ? moon_x : rnd(200, 320)",
+    "my": "moon ? moon_y : 66",
+    "w": "rnd(0, 360)",
+    "off": "rnd(-4, 8)"
+  },
+  "functions": {
+    "hy(a)": "my + off + 46 * (a - mx) * (a - mx) / (W * W) + 6 * sin(1.508 * a + w)",
+    "f(k)": "sin(516 * t + 57.3 * k)"
+  },
+  "each": { "x": "(d > 0 ? 0 : W) + d * (46 * t + 11.2 * (1 - cos(51.6 * t)) - 8)" },
+  "end": "d * (x - W / 2) > W / 2 + 46",
+
+  "draw": [
+    { "at": ["x", "hy(x)"], "turn": "atan2(hy(x + 1) - hy(x - 1), 2) - 5.7 * d", "scale": ["1.25 * d", 1.25], "group": [
+      { "note": "the broom", "line": [-17, 3.2, 21, 1.4], "width": 1.5, "color": "#f1ad67", "light": "shade" },
+      { "times": 9, "as": "i", "set": { "k": "i - 4" }, "repeat": [
+        { "line": [-15, 3.1, "0.22 * f(i) - 21.5", "3.28 + 0.69 * k", "0.9 * f(i) - 29", "3.6 + 1.35 * k"], "round": 2, "width": 0.9, "color": "#ffe184", "light": "shade" }
+      ] },
+      { "line": [-17, 0.9, -17, 5.4], "width": 1.6, "color": "#a85a33", "light": "shade" },
+      { "note": "cape and dress", "fill": [2.4, -10.6, -5.8, "0.5 * f(0) + 0.4 * f(1) - 8.65", -13.5, "1.6 * f(1) - 6", -17, "0.4 * f(1) + f(2) + 0.6 * f(2.6) - 3.85", -20.5, "2.4 * f(2.6) - 3.4", -12.6, "0.6 * f(2.6) + 0.5 * f(3) + 0.6", -4, 2.6, 3, 1],
+        "round": 3, "color": "#8457b8", "light": "shade" },
+      { "fill": [-3.4, 2.8, -2.85, -2.11, -1.8, -6.05, -0.25, -9.01, 1.8, -11, 4.6, -10, 5.09, -6.99, 5.35, -3.95, 5.39, -0.89, 5.2, 2.2], "color": "#574871", "light": "shade" },
+      { "note": "leg, shoe and arm", "line": [2, 1.8, 6.2, 6.2], "width": 2.4, "color": "#574871", "light": "shade" },
+      { "line": [5.6, 5.6, 8, 8.6], "width": 1.4, "color": "#ffc240", "light": "shade" },
+      { "line": [8, 8.8, 10.6, 8], "width": 1.7, "color": "#403640", "light": "shade" },
+      { "line": [3, -8.4, 7.4, -3.6, 11.6, 0.8], "width": 1.9, "color": "#8457b8", "light": "shade" },
+      { "note": "hair and face", "times": 4, "as": "i", "repeat": [
+        { "line": [2.2, -14, -2.05, "0.85 * i + 0.22 * f(i) - 12.9", -6.4, "1.4 * i + 0.9 * f(i) - 11.6"], "round": 2, "width": 1, "color": "#ffa845", "light": "shade" }
+      ] },
+      { "oval": [4, -13.2, 2.5, 2.5], "color": "#ffffc2", "light": "shade" },
+      { "fill": [5.8, -14, 9.2, -12.4, 6, -12], "color": "#ffffc2", "light": "shade" },
+      { "fill": [5, -11.4, 7.2, -9.8, 4.4, -10.8], "color": "#ffffc2", "light": "shade" },
+      { "note": "the hat", "oval": [3.8, -15.2, 6.1, 1.15, -7], "color": "#574871", "light": "shade" },
+      { "fill": [0.6, -15.2, 0.95, -19.65, -0.8, "0.5 * f(1) - 23.4", 4, "0.12 * f(1) - 20.5", 6.8, -15.8], "color": "#574871", "light": "shade" },
+      { "fill": [0.9, -17, 6.5, -17, 6.5, -15.9, 0.9, -15.9], "color": "#ffcf40", "light": "shade" },
+      { "note": "the cat", "oval": [-10.2, -0.2, 2.3, 3.1, 11], "color": "#454052", "light": "shade" },
+      { "oval": [-8.9, -4.1, 1.75, 1.75], "color": "#454052", "light": "shade" },
+      { "fill": [-10.4, -4.6, -10, -7, -8.9, -5.6, -7.8, -7, -7.4, -4.6], "color": "#454052", "light": "shade" },
+      { "line": [-12, 1.4, -14.4, "0.2 * f(2) - 0.65", -14.4, "0.8 * f(2) - 4"], "round": 2, "width": 0.9, "color": "#454052", "light": "shade" },
+      { "glow": [-8.2, -4.3, 0.42], "color": "#beff6e", "alpha": 0.95 }
+    ] }
+  ]
+}

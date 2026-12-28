@@ -1,0 +1,9 @@
+# Files whose bytes go into the firmware or the file system as they are. Git for Windows would give
+# them CRLF line ends in a clone: the packed status page then differs from the one in the repository,
+# and the version gets a "+" although nothing was changed.
+web/index.html            text eol=lf
+include/webui_page_gz.h   text eol=lf
+data/guests/*.json        text eol=lf
+guests/*.json             text eol=lf
+*.bin                     binary
+*.bmp                     binary

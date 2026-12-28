@@ -1,0 +1,118 @@
+{
+  "format": 1,
+  "id": "skater",
+  "name": { "de": "Schlittschuhläuferin", "en": "Ice skater" },
+  "note": "Glides in with long strokes, turns a pirouette, curtsies, and leaves on one leg. The marks stay in the ice. Drawn to the right, x forward, y up, the ice at 0. ta..tb she spins, at tc she goes on, from te on she glides on one leg. A leg: th the thigh and kn the bend of the knee, in degrees from straight down, positive forward.",
+
+  "when": { "sky": ["clear", "clouds", "overcast"], "light": "day", "temp": [null, -2], "wind": [0, 6] },
+  "weight": 4,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "q": "rnd(0, 60)",
+    "spot": "rnd(94, 104)",
+    "ta": 3.4, "tb": "ta + 4.6", "tc": "tb + 2.6", "te": "tc + 6.4",
+    "leave": "te + 3",
+    "spin": "360 * 6"
+  },
+  "functions": {
+    "ice(x)": "H - (7 + 1.4 * noise(x / 90 + q)) * (1 - smooth(446, 514, x))",
+    "to_x(v)": "d > 0 ? v : W - v",
+    "part(v)": "v - floor(v)",
+    "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)",
+    "th(c)": "c < 0.42 ? mix(26, 12, c / 0.42) : (c < 0.62 ? mix(12, -40, smooth(0.42, 0.62, c)) : mix(-40, 26, smooth(0.62, 1, c)))",
+    "kn(c)": "c < 0.42 ? 34 : (c < 0.62 ? mix(34, 4, smooth(0.42, 0.6, c)) : (c < 0.82 ? mix(4, 66, smooth(0.62, 0.82, c)) : mix(66, 34, smooth(0.82, 1, c))))",
+    "deep(a, b)": "9.6 * cos(a) + 10 * cos(a - b)"
+  },
+  "each": {
+    "show": "smooth(0, 1.3, t) * (1 - smooth(leave - 0.4, leave + 1.2, t))",
+    "way": "spot - (spot + 24) * (1 - linear(0, ta, t)) * (1 - 0.35 * linear(0, ta, t)) + 66 * max(0, t - tc) - 40 * (1 - smooth(tc, tc + 1.2, t)) * linear(tc, tc + 0.2, t) * min(1, t - tc)",
+    "still": "from(ta - 0.5, ta, tc - 0.1, tc + 0.5)",
+    "turning": "from(ta - 0.1, ta + 0.4, tb - 0.3, tb + 0.1)",
+    "angle": "spin * smooth(ta, tb, t)",
+    "bow": "from(tb + 0.4, tb + 0.9, tc - 0.6, tc - 0.2)",
+    "swan": "smooth(te - 0.4, te + 0.5, t)",
+    "c1": "part(t / 1.7)", "c2": "part(c1 + 0.5)",
+    "calm": "max(still, swan)",
+    "a1": "mix(th(c1), 2 + 12 * bow, calm)", "b1": "mix(kn(c1), 2 + 34 * bow, calm)",
+    "a2": "mix(mix(th(c2), 46 * turning - 14 * bow, still), -96, swan)", "b2": "mix(mix(kn(c2), 104 * turning + 40 * bow, still), 6, swan)",
+    "hip": "max(deep(a1, b1), deep(a2, b2) * (1 - turning) * (1 - swan)) + 2.4",
+    "lean": "mix(mix(24, 4 + 22 * bow, still), 74, swan)",
+    "sx": "cos(angle) >= 0 ? max(0.42, cos(angle)) : min(-0.42, cos(angle))",
+    "swing": "(1 - calm) * sin(360 * c1 + 30)"
+  },
+  "end": "t > leave + 1.3",
+
+  "parts": {
+    "leg": {
+      "with": ["a", "b", "col"],
+      "set": { "kx": "9.6 * sin(a)", "ky": "hip - 9.6 * cos(a)", "fx": "kx + 10 * sin(a - b)", "fy": "ky - 10 * cos(a - b)", "f": "0.75 * (a - b) * (hip - fy < 17 ? 1 : 0.35)" },
+      "draw": [
+        { "line": [0, "hip", "kx", "ky"], "width": 4, "color": "col" },
+        { "line": ["kx", "ky", "fx", "fy"], "width": 3, "color": "col" },
+        { "at": ["fx", "fy"], "turn": "f", "group": [
+          { "fill": [-2, 2.6, 1.7, 2.6, 1.8, 0.4, 4.2, -0.4, 4.2, -1.4, -2.1, -1.4], "round": 2, "color": ["#ffffff", "#c9d0d8"] },
+          { "line": [-2.8, -2.3, 4.6, -2.3, 5.4, -1.6], "width": 0.9, "color": "#eef6ff" },
+          { "line": [-1, -1.4, -1, -2.3], "width": 0.7, "color": "#9aa6b2" }, { "line": [2.6, -1.4, 2.6, -2.3], "width": 0.7, "color": "#9aa6b2" }
+        ] }
+      ]
+    },
+    "arm": {
+      "note": "From the shoulder with the angle a, the elbow bent by e.",
+      "with": ["a", "e", "col"],
+      "set": { "ex": "6 * sin(a)", "ey": "13 - 6 * cos(a)", "hx": "ex + 6 * sin(a + e)", "hy": "ey - 6 * cos(a + e)" },
+      "draw": [ { "line": [0, 13, "ex", "ey", "hx", "hy"], "round": 2, "width": 3.2, "color": "col" }, { "oval": ["hx", "hy", 1.6, 1.6], "color": "#f4f4f6" } ]
+    },
+    "head": {
+      "with": ["z"],
+      "set": { "face": "sin(z + 90)", "look": "4.4 * sin(z)" },
+      "draw": [
+        { "oval": [0, 0, 4.7, 5], "color": ["#f6cba6", "#e8b088"] },
+        { "if": "face > -0.35", "group": [
+          { "oval": ["look - 1.7 * face", 0.2, "0.65 * max(0.4, face)", 0.85], "color": "#2a1a14" },
+          { "oval": ["look + 1.7 * face", 0.2, "0.65 * max(0.4, face)", 0.85], "color": "#2a1a14" },
+          { "line": ["look - 1.4 * face", -2.3, "look", -2.9, "look + 1.4 * face", -2.3], "round": 2, "width": 0.7, "color": "#a03a34" },
+          { "oval": ["look - 2.8 * face", -1.4, 0.9, 0.6], "color": "#ee8272", "alpha": 0.7 } ] },
+        { "fill": ["-5 - 0.4 * look", -3.8, "-5.4 - 0.2 * look", 1.6, "-2 - 0.5 * look", 2.6, "-1.6 - 0.6 * look", -2.4, "-2.4 - 0.7 * look", -5.4], "round": 2, "color": "#6a3c1e" },
+        { "fill": [-5.2, 1.4, -5, 4.6, 0, 7.4, 5, 4.6, 5.2, 1.4], "round": 2, "color": ["#e23c3c", "#b42828"] },
+        { "line": [-5.2, 1.7, 5.2, 1.7], "width": 1.9, "color": "#ffffff" },
+        { "oval": [0, 7.6, 2, 1.9], "color": "#ffffff" }
+      ]
+    }
+  },
+
+  "draw": [
+    { "alpha": "show", "group": [
+      { "fill": [ { "v": [0, 520, 14], "x": "v", "y": "ice(v) - (5 + 5 * noise(v / 34 + 2 * q)) * (1 - smooth(446, 514, v))" }, "W", "H", 0, "H" ], "round": 2, "color": ["#ffffff", "#cfdcec"] },
+      { "times": 16, "as": "i", "set": { "x": "to_x(pick(i / 4, 20, 34, 402, 416) + 3.4 * (i % 4) + 3 * hash(i))", "g": "15 + 12 * hash(i + 5)", "b": "3 * sin(60 * t + 30 * i) + 5 * side * hash(i)" }, "repeat": [
+        { "line": ["x", "ice(x) - 2", "x + 0.3 * b", "ice(x) - 0.6 * g", "x + b", "ice(x) - g"], "round": 2, "width": 1.1, "color": "i % 2 ? #b59a62 : #947a46" },
+        { "if": "i % 3 == 1", "line": ["x + 0.7 * b", "ice(x) - 0.8 * g", "x + b", "ice(x) - g"], "width": 2.6, "color": "#7a4e2a" } ] },
+      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "ice(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#d9ecf8", "#8fb4d0"] },
+      { "times": 12, "as": "i", "set": { "x": "44 * i + 30 * hash(i)" }, "repeat": [ { "line": ["x", "ice(x) + 2 + 3 * hash(i + 8)", "x + 10 + 16 * hash(i + 4)", "ice(x) + 2 + 3 * hash(i + 18)"], "width": 0.6, "color": "#f6fbff", "alpha": 0.8 } ] },
+      { "note": "her marks in the ice, and the ring of the pirouette", "group": [
+        { "line": ["to_x(-10)", "ice(to_x(-10)) + 3", "to_x(min(way, spot))", "ice(to_x(min(way, spot))) + 3"], "width": 0.7, "color": "#ffffff" },
+        { "if": "t > tc", "line": ["to_x(spot)", "ice(to_x(spot)) + 3", "to_x(way)", "ice(to_x(way)) + 3"], "width": 0.7, "color": "#ffffff" },
+        { "if": "t > ta", "line": [ { "v": [0, 360, 17], "x": "to_x(spot) + 6 * cos(v)", "y": "ice(to_x(spot)) + 3 + 1.2 * sin(v)" } ], "width": 0.8, "color": "#ffffff", "alpha": "smooth(ta, ta + 1, t)" } ] },
+      { "oval": ["to_x(way)", "ice(to_x(way)) + 3.4", 10, 1.4], "color": "#4f7ea4", "alpha": 0.45 },
+
+      { "at": ["to_x(way)", "ice(to_x(way)) + 3"], "scale": ["1.12 * d", -1.12], "group": [
+        { "scale": ["sx", 1], "group": [ { "use": "leg", "with": { "a": "a2", "b": "b2", "col": "#2c3350" } } ] },
+        { "at": [0, "hip"], "turn": "-lean", "group": [
+          { "scale": ["sx", 1], "group": [
+            { "use": "arm", "with": { "a": "mix(mix(-62 * swing - 10, -172 * turning - 74 * bow, still), -52 + 90, swan)", "e": "mix(24, 14, calm)", "col": "#2b5f9e" } } ] },
+          { "fill": ["-4 * max(0.7, abs(sx))", -1.6, "-3.8 * max(0.7, abs(sx))", 7, "-4 * max(0.75, abs(sx))", 13.6, 0, 15.4, "4 * max(0.75, abs(sx))", 13.6, "3.8 * max(0.7, abs(sx))", 7, "4 * max(0.7, abs(sx))", -1.6], "round": 2, "color": ["#3f86d0", "#2b5f9e"] },
+          { "fill": [-4, 1.6, 4, 1.6, "7.6 + 3 * turning", "-4.4 + 3.6 * turning", "3 + turning", "-5.4 + 3 * turning", "-3 - turning", "-5.4 + 3 * turning", "-7.6 - 3 * turning", "-4.4 + 3.6 * turning"], "round": 2, "color": ["#e23c3c", "#a82424"] },
+          { "times": 2, "as": "k", "set": { "e": "angle + 60 * k", "l": "13 + 2 * k" }, "repeat": [
+            { "line": [-1, 14.6, "mix(-0.55 * l, 0.6 * l * cos(e), turning)", "mix(15.4 + 1.4 * sin(500 * t), 13.4, turning)", "mix(-l, l * cos(e), turning) * (1 - 0.6 * still * (1 - turning))", "mix(14 + 2.6 * sin(500 * t + 80), 12.6, turning) - 9 * still * (1 - turning)"], "round": 2, "width": 2.5, "color": "k ? #f2c230 : #e0a81c" } ] },
+          { "line": [-3, 14.9, 3, 14.9], "width": 3, "color": "#f2c230" },
+          { "at": [0.6, 20.6], "turn": "0.72 * lean", "group": [ { "use": "head", "with": { "z": "angle + 62 * (1 - turning)" } } ] },
+          { "scale": ["sx", 1], "group": [
+            { "use": "arm", "with": { "a": "mix(mix(62 * swing + 10, 172 * turning + 66 * bow, still), 88, swan)", "e": "mix(24, -14, calm)", "col": "#3f86d0" } } ] }
+        ] },
+        { "scale": ["sx", 1], "group": [ { "use": "leg", "with": { "a": "a1", "b": "b1", "col": "#3a4468" } } ] }
+      ] },
+      { "if": "t > ta - 0.6 && t < ta + 0.5", "times": 14, "as": "i", "set": { "u": "t - ta + 0.6 - 0.3 * hash(i)", "h": "(18 + 26 * hash(i + 9)) * u - 60 * u * u" }, "repeat": [
+        { "if": "u > 0 && h > 0", "oval": ["to_x(spot + 6 + (20 + 30 * hash(i + 3)) * u)", "ice(to_x(spot)) + 3 - h", 1.1, 1.1], "color": "#ffffff", "alpha": 0.9 } ] }
+    ] }
+  ]
+}

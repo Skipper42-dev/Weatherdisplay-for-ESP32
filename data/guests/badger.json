@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "id": "badger",
+  "name": { "de": "Dachs mit Propellermütze", "en": "Badger with a propeller hat" },
+  "note": "On his way to the holidays with a suitcase. He stops to wave, then his propeller fails for a moment: he drops, it starts again, and he flies on. Drawn to the right, x forward, y down, 0, 0 in the middle of his body. He brakes from s1 on, u is the time since then, and leaves at s2.",
+
+  "when": { "light": "day", "wind": [0, 6] },
+  "weight": 2,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "y0": "rnd(60, 74)",
+    "hold": "rnd(0, 1) < 0.5 ? rnd(62, 104) : rnd(412, 440)",
+    "p": "rnd(0, 360)",
+    "v": 34,
+    "s1": "(hold + 40) / v - 1",
+    "s2": "s1 + 8.6"
+  },
+  "functions": {
+    "from(a, b, c, e)": "smooth(a, b, t - s1) - smooth(c, e, t - s1)",
+    "go(w)": "w < 2 ? w * w / 4 : w - 1"
+  },
+  "each": {
+    "u": "t - s1",
+    "b": "clamp(u, 0, 2)",
+    "way": "v * (min(t, s1) + b - b * b / 4 + go(max(0, t - s2))) - 40",
+    "fail": "from(4.5, 4.8, 5.8, 6.1)",
+    "drop": "44 * from(4.6, 5.8, 6, 8.2)",
+    "wave": "from(1.7, 2.2, 3.9, 4.3)",
+    "lean": "17 * (1 - smooth(0, 2, u) + smooth(s2, s2 + 1.6, t)) - 9 * from(0.8, 1.8, 2, 3)",
+    "y": "y0 + 3 * sin(70 * t) + 1.4 * sin(131 * t + p) + drop",
+    "legs": "9 * sin(150 * t) + 0.8 * lean + 16 * fail * sin(1100 * t)"
+  },
+  "end": "way > W + 40",
+
+  "parts": {
+    "leg": {
+      "with": ["x", "a", "c"],
+      "draw": [ { "at": ["x", 14], "turn": "a", "group": [
+        { "line": [0, 0, 0.4, 7], "width": 5.4, "color": "c" },
+        { "oval": [2, 9, 4.4, 2.5], "color": "c" }
+      ] } ]
+    }
+  },
+
+  "draw": [
+    { "at": ["d > 0 ? way : W - way", "y"], "scale": ["1.05 * d", 1.05], "turn": "d * lean", "group": [
+      { "note": "tail", "fill": [-7, 9, -13, 8, "-19", "11 + 1.5 * sin(210 * t)", -14, 14, -7, 15], "round": 3, "color": ["#b9bdc1", "#7f858c"] },
+      { "use": "leg", "with": { "x": -1, "a": "8 - legs", "c": "#1b1e22" } },
+      { "note": "the far arm with the suitcase", "at": [4, 0], "turn": "-26 + 0.7 * lean + 4 * sin(90 * t) - 70 * fail", "group": [
+        { "line": [0, 0, 1, 12], "width": 4.4, "color": "#1b1e22" },
+        { "line": [-2, 15, -1.4, 12.8, 3.4, 12.8, 4, 15], "width": 1, "color": "#5b3a1c" },
+        { "fill": [-7, 15, 9, 15, 9, 25, -7, 25], "color": ["#b77a42", "#8a5629"] },
+        { "line": [-3.4, 15, -3.4, 25], "width": 1.2, "color": "#6b421f" },
+        { "line": [5.4, 15, 5.4, 25], "width": 1.2, "color": "#6b421f" },
+        { "oval": [1, 20.4, 1.9, 1.9], "color": "#58b7a6" }
+      ] },
+      { "note": "body, dark belly, near leg", "fill": [-8, -5, -11, 4, -10, 12, -4, 17, 4, 17, 9, 12, 9.4, 4, 6, -5], "round": 3, "color": ["#a9aeb4", "#757b83"] },
+      { "fill": [5, -4, 9.2, 4, 8.8, 12, 4, 16.6, 0, 15, 2.6, 6, 2, -2], "round": 3, "color": "#2a2d32" },
+      { "use": "leg", "with": { "x": 3, "a": "legs", "c": "#2a2d32" } },
+      { "note": "head: white, with the dark stripe through the eye", "fill": [-9, -13, -7, -19.4, 1, -22, 8, -19.6, 13, -14.6, 19.6, -11.6, 19.8, -8.8, 13, -6.4, 4, -4.4, -5, -5.6], "round": 3, "color": ["#fbf9f4", "#d9d6cf"] },
+      { "fill": [-8.6, -15.8, 0, -18, 8.6, -16.6, 14.8, -11.8, 8, -11.4, 0, -11.2, -8.4, -10], "round": 3, "color": ["#2c2f35", "#1a1c20"] },
+      { "oval": [-6.6, -18.8, 3, 3.3], "color": "#24272c" },
+      { "oval": [-6.8, -19.8, 1.7, 1.5], "color": "#f4f1ea" },
+      { "oval": [19.4, -10.8, 1.9, 1.6], "color": "#15171a" },
+      { "line": [16.4, -7.4, 12.4, "-7.4 + 0.8 * wave", 9.4, "-8.4 + 0.4 * wave"], "round": 2, "width": 0.7, "color": "#6d655c" },
+      { "oval": [7.4, -14.4, "1.7 + 0.9 * fail", "1.8 + 1.1 * fail"], "color": "#f4f1ea" },
+      { "oval": ["7.9 + 0.2 * wave", "-14.3 + 0.8 * fail", 1.1, 1.25], "color": "#0d0e10" },
+      { "note": "scarf, its end flies behind", "line": { "v": [0, 1, 8], "x": "-5 - (9 + 0.5 * lean) * v", "y": "-3.4 + (9 - 0.5 * lean) * v - 26 * fail * v + 2.6 * v * sin(400 * t - 300 * v)" }, "width": 4, "color": ["#d8443c", "#b02c2a"] },
+      { "fill": [-8, -6.4, 0, -4.6, 8.4, -6.6, 9, -3, 0, -0.8, -8.6, -2.6], "round": 3, "color": ["#e4544a", "#b93230"] },
+      { "note": "the cap and its propeller", "fill": [-6.6, -19.4, -5, -25, 1, -27.4, 7, -24.8, 8.6, -18.6, 1, -20.6], "round": 3, "color": ["#35b8a4", "#1f8777"] },
+      { "line": [1, -27, 1, -20.8], "width": 0.7, "color": "#17695d" },
+      { "line": [6.6, -19.4, 12.4, -18.2], "width": 2, "color": "#1f8777" },
+      { "line": [1, -27, 1, -31], "width": 1.3, "color": "#565c64" },
+      { "oval": [1, -31.6, 15, 2.6], "color": "#ffd9a0", "alpha": "0.34 * (1 - fail)" },
+      { "times": 2, "as": "i", "set": { "a": "180 * i + 1370 * t * (1 - fail) + 12" }, "repeat": [ { "line": [1, -31.6, "1 + 15 * cos(a)", "2.6 * sin(a) - 31.6"], "width": 2.2, "color": "#f08a2c", "alpha": "0.6 + 0.4 * fail" } ] },
+      { "oval": [1, -31.8, 1.7, 1.4], "color": "#d8443c" },
+      { "note": "the near arm: hangs, waves, or beats the air", "at": [-3, 0], "turn": "14 + 0.6 * lean + wave * (-164 + 22 * sin(620 * t)) + fail * (-120 + 48 * sin(1300 * t))", "group": [
+        { "line": [0, 0, -0.6, 7, 0.6, 12.6], "round": 2, "width": 4.6, "color": "#30343a" },
+        { "oval": [0.8, 14, 2.9, 2.7], "color": "#1f2226" }
+      ] }
+    ] }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "id": "balloon",
+  "name": { "de": "Heißluftballon", "en": "Hot-air balloon" },
+  "note": "Goes with the wind, rises at first, and lights its burner now and then. Its skin is made of 16 gores that turn slowly: flat faces between rings, each in the light of the sun. Seen from the front: x to the right, y away, z up, the skin's middle is a little above 0, 0.",
+
+  "when": { "light": "day", "sky": ["clear", "clouds"], "wind": [0, 3], "months": [4, 10], "hours": [17.5, 10] },
+  "weight": 4,
+
+  "start": {
+    "d": "side < 0 ? -1 : 1",
+    "v": "(5.5 + 2.2 * wind) * rnd(0.92, 1.08)",
+    "low": "rnd(104, 128)",
+    "high": "rnd(56, 76)",
+    "p": "rnd(0, 360)",
+    "rot": "rnd(0, 360)",
+    "spin": "rnd(1.7, 4) * (rnd(0, 1) < 0.5 ? 1 : -1)",
+    "pause": "rnd(7, 11)",
+    "first": "rnd(2, 5)",
+    "kind": "floor(rnd(0, 5))",
+    "n": "pick(kind, 2, 2, 3, 2, 3)",
+    "c1": "pick(kind, #ce2622, #1e54a8, #de601c, #188060, #c41e3c)",
+    "c2": "pick(kind, #f0c434, #f0f0ec, #fad65c, #f4e8be, #f6f4f0)",
+    "c3": "pick(kind, 0, 0, #aa1e2e, 0, #22428c)"
+  },
+  "functions": {
+    "wide(v)": "21.5 * max(0.02, v < 0.42 ? sqrt(1 - (0.42 - v) * (0.42 - v) / 0.1764) : 0.15 + 0.85 * (1 - (v - 0.42) / 0.58 * sqrt((v - 0.42) / 0.58 * sqrt((v - 0.42) / 0.58))))",
+    "ring(i)": "i < 8 ? pick(i, 0, 0.055, 0.15, 0.27, 0.40, 0.50, 0.66, 0.83) : 1"
+  },
+  "each": {
+    "way": "v * t - 26",
+    "x": "d > 0 ? way : W - way",
+    "y": "mix(low, high, smooth(0, 0.34, way / W)) + 1.5 * sin(26 * t + p)",
+    "sway": "0.6 * sin(34 * t + p)",
+    "a": "rot + spin * t",
+    "f": "a % 22.5",
+    "g": "floor(a / 22.5)",
+    "u": "(t + pause - first) % pause",
+    "fire": "clamp(4 * (1.6 - u), 0, 1) * (0.82 + 0.18 * sin(1776 * t))"
+  },
+  "end": "way > W + 26",
+
+  "draw": [
+    { "at": ["x", "y"], "group": [
+      { "note": "beneath the faces, so that no sky shows between them", "fill": [{ "v": [0, 1, 16], "x": "wide(v) - 0.3", "y": "51 * v - 28" }, { "v": [1, 0, 16], "x": "0.3 - wide(v)", "y": "51 * v - 28" }], "color": "shade(c1, 0.8)" },
+      { "at": [0, -28], "size": 1, "tumble": [0, 0, 0], "solid": [
+        { "times": 9, "as": "k", "set": { "a1": "max(-90, 22.5 * k - 90 - f)", "a2": "min(90, 22.5 * k - 66.5 - f)", "s1": "sin(a1)", "s2": "sin(a2)", "k1": "-cos(a1)", "k2": "-cos(a2)" }, "if": "a2 - a1 > 1.5", "repeat": [
+          { "times": 8, "as": "i", "set": { "v1": "ring(i)", "v2": "ring(i + 1) + (i < 7) * 0.006", "r1": "wide(v1)", "r2": "wide(v2)", "z1": "-51 * v1", "z2": "-51 * v2", "c": "(k + g + (n == 2 && i == 4)) % n" }, "repeat": [
+            { "face": [["r2 * s1", "r2 * k1", "z2"], ["r2 * s2", "r2 * k2", "z2"], ["r1 * s2", "r1 * k2", "z1"], ["r1 * s1", "r1 * k1", "z1"]], "through": 0.3, "color": "c < 1 ? c1 : c < 2 ? c2 : c3" }
+          ] }
+        ] }
+      ] },
+      { "note": "seams", "times": 8, "as": "k", "set": { "s": "sin(22.5 * k - 67.5 - f)" }, "repeat": [ { "line": { "v": [0.02, 1, 9], "x": "s * wide(v)", "y": "51 * v - 28" }, "width": 0.5, "color": "shade(c1, 0.4)", "light": "shade", "alpha": 0.28 } ] },
+      { "if": "fire > 0", "fill": [{ "v": [0, 1, 16], "x": "wide(v)", "y": "51 * v - 28" }, { "v": [1, 0, 16], "x": "-wide(v)", "y": "51 * v - 28" }], "color": "#ffb861", "light": "own", "alpha": ["0.02 * fire", "0.3 * fire"] },
+      { "note": "ropes, the flame, two people in the basket", "times": 4, "as": "i", "set": { "q": "pick(i, -1, -0.35, 0.35, 1)" }, "repeat": [ { "line": ["2.84 * q", 22, "3.4 * q + sway", 30.5], "width": 0.55, "color": "#48423c", "light": "shade", "alpha": 0.8 } ] },
+      { "if": "fire > 0", "wash": [0, 24.5, 5.2], "color": "#ffa03c", "alpha": "0.75 * fire" },
+      { "if": "fire > 0", "wash": [0, 24.5, 2.4], "color": "#ffecaa", "alpha": "fire" },
+      { "at": ["sway", 30.5], "group": [
+        { "oval": [-1.43, -1, 1, 1], "color": "#46362a", "light": "shade" },
+        { "oval": [1.29, -1, 1, 1], "color": "#46362a", "light": "shade" },
+        { "fill": [-3.4, 0, 3.4, 0, 2.8, 4.6, -2.8, 4.6], "color": ["#8a5c32", "#6e4826"] },
+        { "fill": [-3.6, -0.5, 3.6, -0.5, 3.6, 0.6, -3.6, 0.6], "color": "#ba8854" }
+      ] }
+    ] }
+  ]
+}

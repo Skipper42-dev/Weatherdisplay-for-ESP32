@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "id": "glider",
+  "name": { "de": "Segelflugzeug", "en": "Glider" },
+  "note": "Circles twice in rising air. It turns only as fast as it leans over: roll goes from 0 to 1 while it does, back from 1 to 0 as it levels out; veer, ahead and aside are the turn and the way meanwhile. It is seen from below, so what is further away stands lower in the sky. A model of flat faces: x forward, y to its right, z up, one span is 1. The wing that is nearer to the viewer (n) comes last.",
+
+  "when": { "light": "day", "sky": ["clear", "clouds"], "wind": [0, 5], "months": [4, 9], "hours": [11, 18] },
+  "weight": 2,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "q": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "s1": "rnd(105, 405) / 46",
+    "y0": "(d * q > 0 ? 60 : 160) + rnd(0, 12)"
+  },
+  "functions": {
+    "veer(u)": "75.31 * u * u * u * (1 - u / 2)",
+    "ahead(u)": "9.2 * u * (1 + 4 * cos(veer(u / 4)) + 2 * cos(veer(u / 2)) + 4 * cos(veer(0.75 * u)) + cos(veer(u)))",
+    "aside(u)": "9.2 * u * (4 * sin(veer(u / 4)) + 2 * sin(veer(u / 2)) + 4 * sin(veer(0.75 * u)) + sin(veer(u)))"
+  },
+  "each": {
+    "g": "clamp(t - s1, 0, 25.345)",
+    "roll": "linear(0, 2.4, g)",
+    "a": "37.66 + 31.38 * clamp(g - 2.4, 0, 20.545)",
+    "back": "1 - linear(22.945, 25.345, g)",
+    "turn": "veer(roll) + a - veer(back)",
+    "go": "46 * (t - g) + ahead(roll) + 83.99 * (sin(a) - 0.6109) + ahead(1) - ahead(back)",
+    "off": "aside(roll) + 83.99 * (0.7917 - cos(a)) + aside(back) - aside(1)",
+    "calm": "1 - smooth(s1 - 2, s1, t) + smooth(s1 + 25.345, s1 + 27.345, t)",
+    "x": "(d > 0 ? 0 : W) + d * (go - 47) + (side < 0 ? -2.4 : 2.4) * g",
+    "away": "d * (q * off - 3 * calm * sin(51.6 * t))",
+    "psi": "(d > 0 ? 0 : 180) + q * turn - 3.4 * calm * cos(51.6 * t)",
+    "bank": "-33 * q * smooth(0, 1, roll) * smooth(0, 1, back) - 3.3 * calm * sin(51.6 * t)",
+    "n": "0.643 * sin(bank) + 0.766 * cos(psi) * cos(bank) > 0 ? 1 : -1",
+    "flash": "smooth(0.9, 1, abs(0.221 * sin(psi) * sin(bank) + 0.566 * cos(bank) + 0.795 * cos(psi) * sin(bank)))"
+  },
+  "end": "t > s1 && d * (x - W / 2) > W / 2 + 78",
+
+  "draw": [
+    { "at": ["x", "y0 + 0.643 * away - 1.2 * g"], "size": "64 * (1 - away / 800 - 0.002 * g)", "heading": "psi", "bank": "bank", "view": 40, "alpha": 0.97, "solid": [
+      { "note": "the far wing in two parts, and its tip", "times": 2, "as": "k", "set": { "s": "-n" }, "repeat": [
+        { "face": [["k ? 0.026 : 0.03", "s * 0.3 * k", "0.014 * k"], ["k ? 0.014 : 0.026", "s * (0.3 + 0.16 * k)", "0.014 + 0.02 * k"], ["k ? -0.012 : -0.018", "s * (0.3 + 0.16 * k)", "0.014 + 0.02 * k"], ["k ? -0.018 : -0.028", "s * 0.3 * k", "0.014 * k"]], "color": "#fafbfd", "through": 0.55 },
+        { "if": "k", "face": [[0.014, "s * 0.46", 0.034], [0.002, "s * 0.5", 0.044], [-0.008, "s * 0.5", 0.044], [-0.012, "s * 0.46", 0.034]], "color": "#d63c32", "through": 0.55 }
+      ] },
+      { "note": "fin", "face": [[-0.245, 0, 0.01], [-0.265, 0, 0.075], [-0.295, 0, 0.075], [-0.285, 0, 0.005]], "color": "#fafbfd", "through": 0.55 },
+      { "body": [[-0.29, 0.006], [-0.16, 0.008], [-0.04, 0.018], [0.05, 0.024], [0.11, 0.02], [0.145, 0.004]], "color": ["#fafbfd", "#ced4de"] },
+      { "note": "canopy", "body": [[0.063, 0.002], [0.074, 0.011], [0.096, 0.011], [0.107, 0.002]], "color": "#507096", "light": "shade", "alpha": 0.75 },
+      { "note": "the near wing", "times": 2, "as": "k", "set": { "s": "n" }, "repeat": [
+        { "face": [["k ? 0.026 : 0.03", "s * 0.3 * k", "0.014 * k"], ["k ? 0.014 : 0.026", "s * (0.3 + 0.16 * k)", "0.014 + 0.02 * k"], ["k ? -0.012 : -0.018", "s * (0.3 + 0.16 * k)", "0.014 + 0.02 * k"], ["k ? -0.018 : -0.028", "s * 0.3 * k", "0.014 * k"]], "color": "#fafbfd", "through": 0.55 },
+        { "if": "k", "face": [[0.014, "s * 0.46", 0.034], [0.002, "s * 0.5", 0.044], [-0.008, "s * 0.5", 0.044], [-0.012, "s * 0.46", 0.034]], "color": "#d63c32", "through": 0.55 }
+      ] },
+      { "note": "tailplane", "face": [[-0.255, -0.075, 0.075], [-0.255, 0.075, 0.075], [-0.285, 0.075, 0.075], [-0.285, -0.075, 0.075]], "color": "#fafbfd", "through": 0.55 },
+      { "note": "the sun flashes on the wing", "if": "flash > 0.2", "glow": [0, "n * 0.2", 0.01, 2.6], "color": "#fffae8", "alpha": "1.4 * flash * flash" }
+    ] }
+  ]
+}

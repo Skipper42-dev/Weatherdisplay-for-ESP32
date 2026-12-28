@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "id": "helicopter",
+  "name": { "de": "Hubschrauber", "en": "Helicopter" },
+  "note": "Comes, stays in the air for a while and flies on. By night dark with its lamps, and a searchlight while it stays. Drawn to the right, x forward, y down, the rotor's hub at 0, -16. It brakes from s1 on and flies on from s2 on, 2.5 s each.",
+
+  "when": { "sky": ["clear", "clouds", "overcast", "rain"], "wind": [0, 7] },
+  "weight": 2,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "n": "floor(rnd(0, 3))",
+    "y0": "rnd(46, 66)",
+    "hold": "rnd(0, 1) < 0.5 ? rnd(76, 104) : rnd(404, 430)",
+    "s1": "(hold + 62) / 38 - 1.25",
+    "s2": "s1 + 8.5",
+    "main": "pick(n, #ffd21c, #e4322c, #f2f5f8)",
+    "belt": "pick(n, #2a2c30, #ffffff, #1f5fb8)",
+    "dim": "night ? 0.34 : 1"
+  },
+  "functions": {
+    "off(u)": "u < 2.5 ? u * u / 5 : u - 1.25",
+    "paint(c)": "shade(c, dim)",
+    "blink(u, long)": "u - floor(u) < long ? 1 : 0"
+  },
+  "each": {
+    "way": "38 * (min(t, s1) + clamp(t - s1, 0, 2.5) * (1 - clamp(t - s1, 0, 2.5) / 5) + off(max(0, t - s2))) - 62",
+    "still": "smooth(s1 + 1.6, s1 + 3, t) * (1 - smooth(s2, s2 + 1.2, t))",
+    "pitch": "7 - 15 * smooth(s1, s1 + 1, t) + 8 * smooth(s1 + 2, s1 + 3.2, t) + 10 * smooth(s2, s2 + 1.2, t) - 3 * smooth(s2 + 2.5, s2 + 4, t)",
+    "y": "y0 + 2.2 * sin(75 * t) + 1.4 * sin(41 * t)",
+    "beam": "night * still",
+    "sweep": "22 * sin(80 * (t - s1))"
+  },
+  "end": "way > W + 60",
+
+  "draw": [
+    { "at": ["d > 0 ? way : W - way", "y"], "scale": ["0.95 * d", 0.95], "turn": "d * pitch", "group": [
+      { "if": "beam > 0", "fill": [15, 9, 17.4, 9, "40 + sweep", 130, "4 + sweep", 130], "color": "#eaf2ff", "light": "own", "alpha": ["0.5 * beam", 0] },
+      { "note": "skids", "line": [-6, 8, -8, 14], "width": 1, "color": "paint(#6a7078)" },
+      { "line": [9, 8, 11, 14], "width": 1, "color": "paint(#6a7078)" },
+      { "line": [-14, 14.2, 14, 14.2, 18.6, 12.2], "round": 2, "width": 1.4, "color": "paint(#565c64)" },
+      { "note": "fin with the tail rotor in it", "fill": [-39, -4, -46, -17.4, -52, -17.4, -52.6, 3.8, -47, 4.4, -42, 0], "color": ["paint(belt)", "paint(shade(belt, 0.8))"] },
+      { "oval": [-47.6, -2.4, 4.3, 4.3], "color": "paint(#3a4048)" },
+      { "times": 3, "as": "i", "repeat": [ { "line": ["-47.6 + 3.8 * cos(60 * i + 1370 * t)", "-2.4 + 3.8 * sin(60 * i + 1370 * t)", "-47.6 - 3.8 * cos(60 * i + 1370 * t)", "-2.4 - 3.8 * sin(60 * i + 1370 * t)"], "width": 0.7, "color": "paint(#a4acb6)" } ] },
+      { "note": "tail boom, cabin and the engine above it", "fill": [-44, -4.6, -14, -8, -12, 2.4, -42, -0.6], "color": ["paint(main)", "paint(shade(main, 0.72))"] },
+      { "line": [-37, -3.6, -30, -3.4], "width": 1.6, "color": "paint(belt)" },
+      { "fill": [-15, -8, -11, -13, 4, -13.4, 9, -9.6], "round": 2, "color": ["paint(shade(main, 0.94))", "paint(shade(main, 0.8))"] },
+      { "fill": [-17, -5, -12, -10, 2, -10.8, 13, -9.6, 20.6, -3.6, 24.4, 3.4, 20, 8.6, 8, 10.4, -6, 9.4, -14, 4.6], "round": 2, "color": ["paint(main)", "paint(shade(main, 0.68))"] },
+      { "fill": [-16.4, 0.4, 6, 1.8, 23.8, 3.4, 24, 5, 6, 4.6, -14.6, 3.4], "color": "paint(belt)" },
+      { "note": "windows", "fill": [20.4, -3, 13, -8.6, 7.4, -9.4, 7.4, -0.8, 21, 0.4], "round": 2, "color": ["night ? #3c5a50 : #cfe6f6", "night ? #20342e : #5d8db4"] },
+      { "fill": [5.4, -9.2, -1.6, -9.2, -2.4, -1.2, 5.4, -0.8], "color": ["night ? #33403c : #bcd9ee", "night ? #1c2624 : #5d8db4"] },
+      { "fill": [-4, -9, -10, -8.4, -11, -1.8, -4.6, -1.2], "color": ["night ? #2a3432 : #a9cbe4", "night ? #1a2220 : #56829f"] },
+      { "if": "!night", "line": [18.6, -4, 12.6, -8], "width": 0.8, "color": "#ffffff", "alpha": 0.8 },
+      { "note": "the rotor", "fill": [-1.6, -13, -0.9, -17, 0.9, -17, 1.8, -13], "color": "paint(#4c525a)" },
+      { "oval": [0, -17, 45, 3.4], "color": "paint(#c8d0da)", "alpha": 0.2 },
+      { "times": 4, "as": "i", "set": { "a": "90 * i + 1130 * t" }, "repeat": [ { "line": [0, -17, "45 * cos(a)", "3.4 * sin(a) - 17"], "width": 1.1, "color": "paint(#5a626c)", "alpha": 0.62 } ] },
+      { "note": "lamps: the beacon, the tail, the side towards the viewer", "if": "blink(0.8 * t, 0.16)", "glow": [-49, -18.4, "night ? 2.2 : 1.4"], "color": "#ff3428", "alpha": "night ? 1 : 0.75" },
+      { "if": "blink(0.8 * t + 0.5, 0.16)", "glow": [1, 11.4, "night ? 2 : 1.3"], "color": "#ff3428", "alpha": "night ? 1 : 0.75" },
+      { "if": "night", "group": [
+        { "glow": [-5, 5.4, 1.5], "color": "d > 0 ? #3cff82 : #ff3c32" },
+        { "glow": [-53, 0, 1.2], "color": "#fffaeb" },
+        { "if": "blink(0.8 * t + 0.25, 0.1)", "glow": [-52, -8, 2.3], "color": "#ffffff" },
+        { "glow": [16, 9.4, "1.8 + 1.8 * beam"], "color": "#f4f8ff" },
+        { "wash": [16, 9, 13], "color": "#dce8ff", "alpha": "0.25 + 0.35 * beam" }
+      ] }
+    ] }
+  ]
+}

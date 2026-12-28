@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "id": "raincoat",
+  "name": { "de": "Kind im Friesennerz", "en": "Child in a yellow raincoat" },
+  "note": "Walks in, jumps into the first puddle twice, takes a big leap into the second and cheers, and runs through the third on its way out. Drawn to the right, x forward, y up, the soles at 0. The puddles, their rings and the splashes stay where they are.",
+
+  "when": { "sky": ["rain"], "light": "day", "wind": [0, 6], "temp": [4, null] },
+  "weight": 3,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "p1": "rnd(60, 68)", "p2": "p1 + rnd(56, 62)", "p3": "rnd(428, 440)",
+    "t1": "(p1 - 2) / 30", "n1": "t1 + 0.5", "h1": "n1 + 0.55", "m1": "h1 + 0.46", "l1": "m1 + 0.5",
+    "t2": "l1 + (p2 - 28 - p1) / 30", "h2": "t2 + 0.5", "n2": "h2 + 0.62", "l2": "n2 + 2",
+    "t3": "l2 + (p3 - 24 - p2) / 36", "n3": "t3 + 0.5", "l3": "n3 + 0.12",
+    "leave": "l3 + (W + 24 - p3) / 36",
+    "shirt": "#ffd22a"
+  },
+  "functions": {
+    "to_x(v)": "d > 0 ? v : W - v",
+    "path(x)": "H - 8.5 * (1 - smooth(452, 514, x))",
+    "on(a, b)": "smooth(a - 0.07, a + 0.07, t) - smooth(b - 0.07, b + 0.07, t)",
+    "arch(a, b, h)": "4 * h * linear(a, b, t) * (1 - linear(a, b, t))",
+    "dip(a)": "max(0, 1 - abs(t - a) / 0.17)",
+    "part(v)": "v - floor(v)"
+  },
+  "each": {
+    "show": "smooth(0, 1.2, t) * (1 - smooth(leave - 0.6, leave + 0.9, t))",
+    "way": "-20 + 30 * min(t, t1) + 22 * linear(t1, n1, t) + 30 * (clamp(t, l1, t2) - l1) + 28 * linear(h2, n2, t) + 36 * (clamp(t, l2, t3) - l2) + 24 * linear(t3, n3, t) + 36 * max(0, t - l3)",
+    "lift": "arch(t1, n1, 9) + arch(h1, m1, 12) + arch(h2, n2, 19) + arch(t3, n3, 10)",
+    "air": "min(1, lift / 5)",
+    "go": "1 - on(t1, l1) - on(t2, l2) - on(t3, l3)",
+    "low": "2.6 * (dip(n1) + dip(h1 - 0.08) + dip(m1) + dip(n3)) + 5 * smooth(t2 + 0.05, t2 + 0.4, t) * (1 - smooth(h2 - 0.03, h2 + 0.05, t)) + 4 * dip(n2 + 0.03)",
+    "joy": "max(on(n2 + 0.3, l2 - 0.2), 0.75 * air)",
+    "p": "way / 23.2",
+    "bob": "0.8 * go * cos(720 * p) - low"
+  },
+  "end": "t > leave + 1",
+
+  "parts": {
+    "leg": {
+      "with": ["ph", "ahead", "col"],
+      "set": {
+        "c": "part(ph)",
+        "fx": "go * (c < 0.5 ? 4.75 - 19 * c : -4.75 + 9.5 * smooth(0.5, 1, c)) + (1 - go) * ahead + air * 1.6",
+        "fy": "(c < 0.5 ? 0 : go * 3.4 * sin(360 * (c - 0.5))) + air * (3 + ahead)"
+      },
+      "draw": [
+        { "line": [0, "13 + bob", "fx * 0.75 + 1.4 * (air + low / 5)", "(20 + bob + fy) / 2 + 1", "fx", "fy + 6.6"], "round": 2, "width": 3.6, "color": "#2c3f66" },
+        { "at": ["fx", "fy"], "turn": "go * (c < 0.5 ? 0 : -16 * sin(360 * (c - 0.5))) + 10 * air", "group": [
+          { "fill": [-2.1, 7.6, 2.1, 7.6, 2.2, 3, 4.8, 2, 5, 0, -2.3, 0], "round": 2, "color": ["col", "shade(col, 0.72)"] },
+          { "line": [-2.1, 7.2, 2.1, 7.2], "width": 1.1, "color": "shade(col, 1.25)" }
+        ] }
+      ]
+    },
+    "arm": {
+      "with": ["a", "col"],
+      "set": { "hx": "9.4 * sin(a)", "hy": "-9.4 * cos(a)" },
+      "draw": [ { "at": [-0.6, "24 + bob"], "group": [
+        { "line": [0, 0, "0.55 * hx - 0.8", "0.55 * hy", "hx", "hy"], "round": 2, "width": 3.9, "color": "col" },
+        { "oval": ["1.13 * hx", "1.13 * hy", 1.6, 1.6], "color": "#f0bf98" } ] } ]
+    },
+    "puddle": {
+      "with": ["x", "r", "k"],
+      "draw": [
+        { "oval": ["x", "path(x) + 4.6", "r", 3.1], "color": ["#a9bccb", "#6d8193"] },
+        { "oval": ["x - 0.2 * r", "path(x) + 3.9", "0.5 * r", 0.9], "color": "#dbe6ee", "alpha": 0.6 },
+        { "times": 3, "as": "i", "set": { "v": "0.9 * t + 0.37 * i + hash(k)", "u": "part(v)", "e": "x + (hash(9 * floor(v) + i + 40 * k) - 0.5) * 1.2 * r", "g": "1 + 5 * u" }, "repeat": [
+          { "line": [ { "v": [0, 360, 13], "x": "e + g * cos(v)", "y": "path(x) + 4.6 + 0.24 * g * sin(v)" } ], "width": 0.6, "color": "#eef5fa", "alpha": "0.8 * (1 - u)" } ] }
+      ]
+    },
+    "splash": {
+      "note": "Water thrown up at the time a, at x, with the force f; it falls back by its weight.",
+      "with": ["a", "x", "f"],
+      "set": { "u": "t - a", "y0": "path(x) + 4.4" },
+      "draw": [
+        { "if": "u > 0 && u < 1.3", "group": [
+          { "line": [ { "v": [0, 360, 21], "x": "x + (5 + 34 * u) * f * cos(v)", "y": "y0 + (0.8 + 4 * u) * f * sin(v)" } ], "width": 0.9, "color": "#f2f8fc", "alpha": "0.9 * (1 - u / 1.3)" },
+          { "if": "u < 0.42", "times": 2, "as": "s", "set": { "z": "2 * s - 1" }, "repeat": [
+            { "fill": ["x + 5 * z", "y0", "x + z * f * (9 + 40 * u)", "y0 - f * 120 * u * (1 - 2 * u)", "x + z * f * (17 + 62 * u)", "y0 - f * 170 * u * (1 - 2.2 * u)", "x + z * f * (13 + 40 * u)", "y0"], "round": 2, "color": ["#eef6fb", "#a9c3d6"], "alpha": "0.9 * (1 - u / 0.42)" } ] },
+          { "times": 22, "as": "i", "set": { "vx": "(hash(i + 60) - 0.5) * 118 * f", "vy": "(46 + 74 * hash(i + 90)) * f", "h": "vy * u - 105 * u * u" }, "repeat": [
+            { "if": "h > -1", "line": ["x + vx * u", "y0 - h", "x + vx * (u - 0.035)", "y0 - h + 0.035 * (vy - 210 * u)"], "width": "1.3 + 1.3 * hash(i + 120)", "color": "#e6f0f8", "alpha": 0.95 } ] }
+        ] }
+      ]
+    },
+    "child": {
+      "set": { "swing": "30 * go * sin(360 * p)", "wave": "14 * sin(1000 * t) * joy", "flare": "1.2 * air + 0.5 * go * sin(720 * p + 60)", "nod": "2.5 * go * sin(720 * p) - 8 * joy", "red": "#d8362c" },
+      "draw": [
+        { "use": "arm", "with": { "a": "mix(-swing, -128 - wave, joy)", "col": "#dba800" } },
+        { "use": "leg", "with": { "ph": "p + 0.5", "ahead": 1.9, "col": "shade(red, 0.75)" } },
+        { "use": "leg", "with": { "ph": "p", "ahead": -1.9, "col": "red" } },
+        { "at": [0, "bob"], "group": [
+          { "fill": ["-7.4 - flare", 10, -5.8, 17.4, -4.4, 25.4, 0, 27.6, 3.6, 25.4, 5.6, 17.4, "7.4 + flare", 10, 0, 8.8], "round": 2, "color": ["shirt", "#e3ad08"] },
+          { "line": [2.8, 25, 3.8, 17.4, 4.2, 9.6], "width": 0.6, "color": "#b98900" },
+          { "times": 3, "as": "i", "repeat": [ { "oval": ["2.4 + 0.25 * i", "21.6 - 4.2 * i", 0.7, 0.7], "color": "#2a5a9c" } ] },
+          { "line": [-3.6, 14.2, -0.2, 13.8], "width": 1, "color": "#c49300" }
+        ] },
+        { "at": [-0.4, "26 + bob"], "turn": "nod", "group": [
+          { "fill": [-5.4, 0.4, -7.4, 6, -5.8, 12.4, 0.6, 15.6, 6, 13, 6.4, 8, 4.4, 1.4, 0.6, -1], "round": 3, "color": ["shade(shirt, 1.06)", "#e3ad08"] },
+          { "oval": [2.2, 6.6, 4.9, 5.2], "color": ["#f8d0ad", "#ecb489"] },
+          { "fill": [-2.2, 9.4, 0.6, 12.2, 5.2, 11.6, 6.8, 8.6, 3.4, 10], "round": 2, "color": "#8a5628" },
+          { "line": [-2.7, 2, -3, 7.4, 0, 12, 5.4, 12, 7.2, 8.6], "round": 3, "width": 1.3, "color": "#2a5a9c" },
+          { "oval": [2.6, 7.2, 0.7, 0.9], "color": "#2a1a12" },
+          { "oval": [5.7, 7.2, 0.6, 0.9], "color": "#2a1a12" },
+          { "oval": [1.2, 4.9, 1.2, 0.8], "color": "#ee8f7c", "alpha": 0.8 },
+          { "oval": [6.1, 4.9, 0.8, 0.8], "color": "#ee8f7c", "alpha": 0.8 },
+          { "if": "joy < 0.4", "line": [2.4, 4, 4.2, 3.3, 5.8, 4.1], "round": 2, "width": 0.7, "color": "#9a3a2c" },
+          { "if": "joy >= 0.4", "fill": [2, 4.6, 6.2, 4.6, 5.4, 2.6, 4.1, 1.9, 2.8, 2.6], "round": 2, "color": "#a03028" }
+        ] },
+        { "use": "arm", "with": { "a": "mix(swing, 122 + wave, joy)", "col": "shirt" } }
+      ]
+    }
+  },
+
+  "draw": [
+    { "alpha": "show", "group": [
+      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "path(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#868d95", "#565c64"] },
+      { "line": [ { "v": [0, 520, 27], "x": "v", "y": "path(v) + 0.6" } ], "width": 1.3, "color": "#b9c0c6" },
+      { "times": 14, "as": "i", "repeat": [ { "line": ["40 * i - 3", "H", "40 * i + 2", "path(40 * i) + 1.4"], "width": 0.6, "color": "#4c5259" } ] },
+      { "use": "puddle", "with": { "x": "to_x(p1)", "r": 20, "k": 1 } },
+      { "use": "puddle", "with": { "x": "to_x(p2)", "r": 25, "k": 2 } },
+      { "use": "puddle", "with": { "x": "to_x(p3)", "r": 21, "k": 3 } },
+      { "at": ["to_x(way)", "path(to_x(way)) + 4 - lift"], "scale": ["1.22 * d", -1.22], "group": [ { "use": "child" } ] },
+      { "use": "splash", "with": { "a": "n1", "x": "to_x(p1)", "f": 0.75 } },
+      { "use": "splash", "with": { "a": "m1", "x": "to_x(p1)", "f": 0.8 } },
+      { "use": "splash", "with": { "a": "n2", "x": "to_x(p2)", "f": 1.2 } },
+      { "use": "splash", "with": { "a": "n3", "x": "to_x(p3)", "f": 0.85 } }
+    ] }
+  ]
+}

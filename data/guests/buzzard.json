@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "buzzard",
+  "name": { "de": "Bussard", "en": "Buzzard" },
+  "note": "Comes in, turns round three times in rising air, higher and smaller, and glides away. It flies its circles as the glider does, see there.",
+
+  "when": { "light": "day", "sky": ["clear", "clouds"], "months": [3, 9], "hours": [10, 17] },
+  "weight": 2,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "q": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "s1": "rnd(110, 390) / 30",
+    "y0": "(d * q > 0 ? 72 : 158) + rnd(0, 12)",
+    "p": "rnd(0, 1)"
+  },
+  "functions": {
+    "veer(u)": "66.12 * u * u * u * (1 - u / 2)",
+    "ahead(u)": "5 * u * (1 + 4 * cos(veer(u / 4)) + 2 * cos(veer(u / 2)) + 4 * cos(veer(0.75 * u)) + cos(veer(u)))",
+    "aside(u)": "5 * u * (4 * sin(veer(u / 4)) + 2 * sin(veer(u / 2)) + 4 * sin(veer(0.75 * u)) + sin(veer(u)))"
+  },
+  "each": {
+    "g": "clamp(t - s1, 0, 34.668)",
+    "roll": "linear(0, 2, g)",
+    "a": "33.06 + 33.06 * clamp(g - 2, 0, 30.668)",
+    "back": "1 - linear(32.668, 34.668, g)",
+    "turn": "veer(roll) + a - veer(back)",
+    "go": "30 * (t - g) + ahead(roll) + 51.99 * (sin(a) - 0.5455) + ahead(1) - ahead(back)",
+    "off": "aside(roll) + 51.99 * (0.8381 - cos(a)) + aside(back) - aside(1)",
+    "calm": "1 - smooth(s1 - 2, s1, t) + smooth(s1 + 34.668, s1 + 36.668, t)",
+    "x": "(d > 0 ? 0 : W) + d * (go - 32) + (side < 0 ? -2.4 : 2.4) * g",
+    "away": "d * (q * off - 2 * calm * sin(51.6 * t))",
+    "c": "(t / 10 + p) % 1"
+  },
+  "end": "t > s1 && d * (x - W / 2) > W / 2 + 54",
+
+  "birds": {
+    "buzzard": {
+      "wing": [[0, 0.07, -0.112], [0.4, 0.098, -0.104], [0.74, 0.078, -0.072], [0.86, 0.06, -0.03], [0.93, 0.04, -0.034], [1, -0.005, -0.03]],
+      "wrist": 0.4,
+      "wing_color": ["#96704e", "#ceb28c", "#b09270", "#544032", "#3a2e26"],
+      "body": [[-0.17, 0.016], [-0.08, 0.04], [0.02, 0.05], [0.09, 0.044], [0.14, 0.034], [0.175, 0.032], [0.2, 0.018], [0.216, 0.004]],
+      "color": ["#76563c", "#967452"],
+      "tail": [0.275, 0.098], "tail_color": "#c4a47e",
+      "glide": [12, 1], "flap": [24, 16], "through": 0.55
+    }
+  },
+
+  "draw": [
+    { "bird": "buzzard", "at": ["x", "y0 + 0.848 * away - 1.2 * g"], "span": "54 * (1 - away / 800 - 0.004 * g)", "view": 58,
+      "heading": "(d > 0 ? 0 : 180) + q * turn - 3.4 * calm * cos(51.6 * t)",
+      "bank": "-24 * q * smooth(0, 1, roll) * smooth(0, 1, back) - 3 * calm * sin(51.6 * t)",
+      "beat": "828 * t", "flap": "smooth(0, 0.03, c) * (1 - smooth(0.11, 0.16, c))", "alpha": 0.97 }
+  ]
+}

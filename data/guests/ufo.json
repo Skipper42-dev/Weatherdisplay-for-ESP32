@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "ufo",
+  "name": { "de": "UFO", "en": "UFO" },
+  "note": "Comes out of the distance, looks for a cow, and is gone. gx(s) and gy(s) are where it is at the time s, k its size.",
+
+  "when": { "light": "night" },
+  "weight": 0.01,
+
+  "start": {
+    "left": "moon ? moon_x > 260 : rnd(0, 1) < 0.5",
+    "out": "left ? 1 : -1",
+    "x1": "left ? rnd(92, 116) : rnd(408, 430)",
+    "y1": "rnd(66, 80)",
+    "x0": "left ? rnd(210, 290) : rnd(230, 310)",
+    "y0": "rnd(12, 26)",
+    "w": "rnd(0, 360)"
+  },
+  "functions": {
+    "near(s)": "smooth(0.4, 3.6, s)",
+    "off(s)": "smooth(15.6, 16.3, s) * smooth(15.6, 16.3, s)",
+    "fx(s)": "mix(x0, x1, near(s)) + 5 * near(s) * sin(74.5 * s + w) + 34 * out * sin(180 * near(s))",
+    "gx(s)": "fx(s) + 330 * out * off(s)",
+    "gy(s)": "mix(y0, y1, near(s)) + 2.2 * near(s) * sin(120 * s) - 92 * off(s)"
+  },
+  "each": {
+    "x": "gx(t)",
+    "y": "gy(t)",
+    "gone": "smooth(15.6, 16.3, t)",
+    "k": "mix(0.08, 1, near(t) * sqrt(near(t))) * (1 - 0.9 * gone)",
+    "tilt": "clamp(3.27 * (fx(t) - fx(t - 0.07)), -17, 17) + 2.9 * sin(97.4 * t) + 20 * out * smooth(15.2, 15.6, t)",
+    "beam": "smooth(5, 5.7, t) * (1 - smooth(13.4, 14, t))",
+    "cow": "smooth(6, 13, t)",
+    "top": "y + 5 * k",
+    "l": "cow > 0 ? 1.1 * sin(458 * t) : 0"
+  },
+  "end": "t > 16.9",
+
+  "draw": [
+    { "if": "beam > 0.01", "group": [
+      { "fill": ["x - 6 * k", "top", "x + 6 * k", "top", "x + 30", "H", "x - 30", "H"], "color": "#b4fcd4", "light": "own", "alpha": ["0.6 * beam", "0.2 * beam"] },
+      { "times": 4, "as": "i", "set": { "q": "(i / 4 + 0.35 * t) % 1", "r": "mix(30, 6 * k, q)" }, "repeat": [
+        { "line": [{ "v": [0, 360, 15], "x": "x + r * cos(v)", "y": "mix(H, top, q) + 0.16 * r * sin(v)" }], "width": 1.1, "color": "#d2ffe8", "light": "own", "alpha": "0.3 * beam * sin(180 * q)" }
+      ] },
+      { "note": "the cow", "if": "t > 5.4 && cow < 1", "at": ["x + 3 * sin(109 * t)", "mix(H - 5, top + 4, cow)"], "turn": "cow > 0 ? 40 * sin(63 * t) * smooth(0, 0.12, cow) + 92 * cow : 0", "scale": "1 - 0.45 * cow", "group": [
+        { "line": [-4.6, 1.6, "l - 4.6", 5.4], "width": 1.5, "color": "#f2f4ee", "light": "own" },
+        { "line": [-3, 1.6, "-3 - l", 5.4], "width": 1.5, "color": "#f2f4ee", "light": "own" },
+        { "line": [3, 1.6, "3 - l", 5.4], "width": 1.5, "color": "#f2f4ee", "light": "own" },
+        { "line": [4.6, 1.6, "4.6 + l", 5.4], "width": 1.5, "color": "#f2f4ee", "light": "own" },
+        { "oval": [0, 0, 6.8, 3.5], "color": "#f2f4ee", "light": "own" },
+        { "oval": [8.2, -2.8, 2.7, 1.9, 26], "color": "#f2f4ee", "light": "own" },
+        { "oval": [-2.6, -1, 2.3, 1.7, 17], "color": "#2a2a30", "light": "own" },
+        { "oval": [2.6, 0.6, 1.8, 1.4, -17], "color": "#2a2a30", "light": "own" },
+        { "oval": [7, -4.1, 0.9, 0.6, -34], "color": "#2a2a30", "light": "own" },
+        { "oval": [10.2, -2, 1, 1.2, 17], "color": "#f0a8a4", "light": "own" },
+        { "oval": [-2.4, 3.6, 1.3, 0.9], "color": "#f0a8a4", "light": "own" }
+      ] }
+    ] },
+    { "note": "how fast it leaves", "if": "gone > 0.02", "line": ["gx(t - 0.07)", "gy(t - 0.07)", "x", "y"], "width": 2.2, "color": "#d2fff0", "light": "own", "alpha": [0, 0.75] },
+    { "note": "far away it is only a light", "if": "k < 0.2", "glow": ["x", "y", 1.7], "color": "#beffe1", "alpha": 0.95 },
+    { "if": "k >= 0.2", "at": ["x", "y"], "turn": "tilt", "scale": "k", "group": [
+      { "note": "the dome, and who sits in it", "fill": [{ "v": [180, 360, 9], "x": "8.6 * cos(v)", "y": "9.2 * sin(v) - 4" }], "color": ["#c8fff0", "#5aaabe"], "light": "own", "alpha": 0.8 },
+      { "oval": [0, -7.4, 2.3, 2.9], "color": "#469646", "light": "own" },
+      { "fill": [-1.7, -6, 1.7, -6, 1.7, -3.4, -1.7, -3.4], "color": "#469646", "light": "own" },
+      { "oval": [-0.95, -7.8, 0.62, 0.95, 23], "color": "#0b120d", "light": "own" },
+      { "oval": [1.05, -7.8, 0.62, 0.95, -23], "color": "#0b120d", "light": "own" },
+      { "fill": [-24, 0, -17.62, -2.79, -11.5, -4.75, -5.62, -5.89, 0, -6.2, 5.62, -5.89, 11.5, -4.75, 17.62, -2.79, 24, 0, 18, 2.36, 12, 4.05, 6, 5.06, 0, 5.4, -6, 5.06, -12, 4.05, -18, 2.36, -24, 0], "color": ["#a0add6", "#363f5c"], "light": "own" },
+      { "line": [-24, 0, -12, 1.27, 0, 1.7, 12, 1.27, 24, 0], "width": 0.5, "color": "#a3add6", "light": "own" },
+      { "times": 12, "as": "i", "set": { "e": "30 * i + 92 * t" }, "if": "sin(e) >= -0.15", "repeat": [
+        { "glow": ["19.5 * cos(e)", "1.6 + 1.9 * sin(e)", 1.05], "color": "pick(i % 3, #ff5a50, #ffdc5a, #6ef0ff)", "alpha": 0.95 }
+      ] }
+    ] }
+  ]
+}

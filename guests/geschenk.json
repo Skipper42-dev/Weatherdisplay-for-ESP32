@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "id": "geschenk",
+  "name": { "de": "Geschenk am Fallschirm", "en": "Present on a parachute" },
+  "when": { "dates": ["12-01..12-26"], "wind": [0, 5] },
+  "weight": 3,
+
+  "start": {
+    "x0": "pick(rnd(0, 2), rnd(50, 120), rnd(400, 470))",
+    "paper": "pick(rnd(0, 3), #c8242c, #1f7a48, #2c5cb0)"
+  },
+  "each": {
+    "x": "x0 + 12 * sin(50 * t)",
+    "y": "13 * t - 40",
+    "lean": "9 * cos(50 * t)"
+  },
+  "end": "y > H + 70",
+
+  "draw": [
+    { "at": ["x", "y"], "turn": "lean", "group": [
+      { "line": [-25, -40, 0, 0, 25, -40], "width": 0.6, "color": "#d8d8d8" },
+      { "line": [-9, -42, 0, 0, 9, -42], "width": 0.6, "color": "#d8d8d8" },
+      { "fill": [-26, -40, -20, -58, 0, -66, 20, -58, 26, -40, 9, -44, -9, -44], "round": 3,
+        "color": ["#ffffff", "#b8c4d6"] },
+      { "fill": [-9, -44, -8, -56, 0, -66, 8, -56, 9, -44], "round": 2,
+        "color": ["#f04848", "#b02830"] }
+    ] },
+    { "at": ["x", "y + 12"], "size": 13, "tumble": ["lean", 24, "40 * t"], "sort": true, "solid": [
+      { "face": [[1.2, 0, -0.8], [0, 1.2, -0.8], [-1.2, 0, -0.8], [0, -1.2, -0.8]], "color": "paper" },
+      { "times": 4, "as": "k", "set": { "a": "90 * k", "b": "90 * k + 90" }, "repeat": [
+        { "face": [["1.2 * cos(a)", "1.2 * sin(a)", -0.8], ["1.2 * cos(b)", "1.2 * sin(b)", -0.8],
+                   ["1.2 * cos(b)", "1.2 * sin(b)", 0.8], ["1.2 * cos(a)", "1.2 * sin(a)", 0.8]],
+          "color": "paper" },
+        { "rod": [["0.9 * cos(a + 45)", "0.9 * sin(a + 45)", -0.8],
+                  ["0.9 * cos(a + 45)", "0.9 * sin(a + 45)", 0.8]], "width": 3, "color": "#ffd84a" }
+      ] }
+    ] }
+  ]
+}

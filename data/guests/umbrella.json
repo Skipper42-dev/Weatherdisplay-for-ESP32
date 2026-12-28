@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "umbrella",
+  "name": { "de": "Regenschirm", "en": "Umbrella" },
+  "note": "Taken by the storm: g is how far the gusts have brought it. Its cloth has eight parts of three faces each; r(j) and z(j) are how far out and how high ring j of it is. With b above 0 one looks into it.",
+
+  "when": { "sky": ["rain"], "wind": [6, null] },
+  "weight": 2,
+
+  "start": {
+    "d": "side < 0 ? -1 : 1",
+    "y0": "rnd(70, 120)",
+    "q": "rnd(0, 360)",
+    "a0": "rnd(0, 360)",
+    "b0": "rnd(-29, 29)",
+    "c0": "rnd(0, 180)",
+    "wa": "rnd(92, 149) * d",
+    "wb": "rnd(18, 35)",
+    "wc": "rnd(34, 57) * d",
+    "kind": "floor(rnd(0, 4))"
+  },
+  "functions": {
+    "r(j)": "pick(j, 0, 0.45, 0.8, 1)",
+    "z(j)": "pick(j, 0.52, 0.43, 0.22, -0.04)"
+  },
+  "each": {
+    "g": "1.05 * t + 0.229 * (cos(q) - cos(70 * t + q)) + 0.053 * (cos(2 * q) - cos(163 * t + 2 * q))",
+    "x": "(d > 0 ? 0 : W) + d * (88 * g - 26)",
+    "y": "clamp(y0 + 31 * sin(77.3 * t + q - 24) + 9.7 * sin(178 * t - 46), 30, 178)",
+    "a": "a0 + wa * g",
+    "b": "b0 + wb * sin(97.4 * t)",
+    "c": "c0 + wc * g",
+    "inside": "sin(b) > 0"
+  },
+  "end": "d * (x - W / 2) > W / 2 + 32",
+
+  "draw": [
+    { "if": "!inside", "at": ["x", "y"], "size": 26, "tumble": ["a", "b", "c"], "solid": [
+      { "rod": [[0, 0, 0.52], [0, 0, -0.85]], "width": 0.9, "color": "#bec2c8" },
+      { "rod": [[0, 0, -0.85], [0, 0, -1.02], [0.06, 0, -1.12], [0.16, 0, -1.14], [0.24, 0, -1.07], [0.25, 0, -0.98]], "width": 1.6, "color": "#784a28" }
+    ] },
+    { "at": ["x", "y"], "size": 26, "tumble": ["a", "b", "c"], "sort": true, "solid": [
+      { "times": 8, "as": "k", "set": { "m": "45 * k", "cloth": "shade(k % 2 ? pick(kind, #d22228, #f0f0ec, #f0be28, #f6f6f4) : pick(kind, #d22228, #2260b4, #f0be28, #ce283c), inside ? 0.72 : 1)" }, "repeat": [
+        { "face": [["r(1) * cos(m)", "r(1) * sin(m)", "z(1)"], ["r(1) * cos(m + 45)", "r(1) * sin(m + 45)", "z(1)"], [0, 0, "z(0)"]], "color": "cloth", "through": 0.4 },
+        { "times": 2, "as": "o", "set": { "j": "o + 1" }, "repeat": [
+          { "face": [["r(j) * cos(m)", "r(j) * sin(m)", "z(j)"], ["r(j) * cos(m + 45)", "r(j) * sin(m + 45)", "z(j)"], ["r(j + 1) * cos(m + 45)", "r(j + 1) * sin(m + 45)", "z(j + 1)"], ["r(j + 1) * cos(m)", "r(j + 1) * sin(m)", "z(j + 1)"]], "color": "cloth", "through": 0.4 }
+        ] }
+      ] }
+    ] },
+    { "if": "!inside", "at": ["x", "y"], "size": 26, "tumble": ["a", "b", "c"], "solid": [{ "rod": [[0, 0, 0.52], [0, 0, 0.66]], "width": 1, "color": "#bec2c8" }] },
+    { "if": "inside", "at": ["x", "y"], "size": 26, "tumble": ["a", "b", "c"], "solid": [
+      { "times": 8, "as": "k", "repeat": [
+        { "rod": [[0, 0, 0.5], ["0.45 * cos(45 * k)", "0.45 * sin(45 * k)", 0.42], ["0.8 * cos(45 * k)", "0.8 * sin(45 * k)", 0.21], ["cos(45 * k)", "sin(45 * k)", -0.05]], "width": 0.4, "color": "#5a5c62" }
+      ] },
+      { "rod": [[0, 0, 0.52], [0, 0, -0.85]], "width": 0.9, "color": "#bec2c8" },
+      { "rod": [[0, 0, -0.85], [0, 0, -1.02], [0.06, 0, -1.12], [0.16, 0, -1.14], [0.24, 0, -1.07], [0.25, 0, -0.98]], "width": 1.6, "color": "#784a28" }
+    ] }
+  ]
+}

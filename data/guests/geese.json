@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "geese",
+  "name": { "de": "Gänse", "en": "Geese" },
+  "note": "A wedge, high up: to the right, the south-west, in autumn, back in spring. ahead and out are a goose's place in it.",
+
+  "when": { "light": "day", "dates": ["02-15..04-10", "09-20..11-30"] },
+  "weight": 3,
+
+  "start": {
+    "d": "month >= 8 ? 1 : -1",
+    "n": "floor(rnd(9, 14))",
+    "left": "floor(n * rnd(0.35, 0.65))",
+    "psi": "(d > 0 ? 0 : 180) - d * rnd(3, 17)",
+    "wide": "rnd(31, 38)",
+    "y0": "rnd(52, 92)"
+  },
+  "each": {
+    "x": "(d > 0 ? -14 : W + 4) + 30 * t * cos(psi)",
+    "y": "y0 + 16.5 * t * sin(psi)"
+  },
+  "end": "d * (x - W / 2) > W / 2 + 26 + 14.5 * max(left, n - left)",
+
+  "birds": {
+    "goose": {
+      "wing": [[0, 0.06, -0.105], [0.42, 0.08, -0.08], [0.75, 0.045, -0.062], [1, -0.02, -0.055]],
+      "wrist": 0.42,
+      "wing_color": ["#605b57", "#4f4b49", "#3a3736"],
+      "body": [[-0.245, 0.028], [-0.17, 0.044], [-0.02, 0.064], [0.07, 0.054], [0.13, 0.028], [0.24, 0.019], [0.275, 0.025], [0.31, 0.017], [0.35, 0.005]],
+      "color": ["#70665c", "#968f86"],
+      "glide": [5, -6], "flap": [20, 17], "through": 0.35
+    }
+  },
+
+  "draw": [
+    { "times": 13, "as": "i",
+      "set": {
+        "k": "i > left ? i - left : -i",
+        "w": "46 * t + 360 * hash(i)",
+        "ahead": "2 * sin(w) - 17 * cos(wide) * abs(k) - (i ? 4 * hash(i + 20) - 2 : 0)",
+        "out": "17 * sin(wide) * k + (i ? 3 * hash(i + 40) - 1.5 : 0)"
+      },
+      "if": "i < n",
+      "repeat": [
+        { "bird": "goose", "at": ["x + ahead * cos(psi) + out * sin(psi)", "y + 0.669 * (ahead * sin(psi) - out * cos(psi)) - 1.1 * sin(1.3 * w)"],
+          "span": 19, "heading": "psi", "view": 42, "beat": "972 * t * (0.93 + 0.14 * hash(i + 60)) + 360 * hash(i + 80)", "flap": "0.9 + 0.1 * sin(w)", "alpha": 0.9 }
+      ] }
+  ]
+}

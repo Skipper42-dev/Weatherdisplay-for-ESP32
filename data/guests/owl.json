@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "owl",
+  "name": { "de": "Eule", "en": "Owl" },
+  "note": "Flies past the moon, if it is there.",
+
+  "when": { "light": "night" },
+  "weight": 2,
+  "behind": "moon-front",
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "mx": "moon ? moon_x : rnd(180, 340)",
+    "y0": "(moon ? moon_y : 70) + rnd(-10, 12)",
+    "off": "rnd(18, 34) * (rnd(0, 1) < 0.5 ? 1 : -1)"
+  },
+  "each": {
+    "x": "d > 0 ? 44 * t - 30 : W + 20 - 44 * t",
+    "c": "(t / 3.35 + 0.1) % 1",
+    "flap": "smooth(0, 0.18, c) * (1 - smooth(0.62, 0.82, c))",
+    "q": "(x - mx) / 200",
+    "beat": "612 * t"
+  },
+  "end": "d * (x - W / 2) > W / 2 + 30",
+
+  "birds": {
+    "owl": {
+      "wing": [[0, 0.08, -0.115], [0.42, 0.105, -0.105], [0.78, 0.08, -0.095], [0.92, 0.045, -0.08], [1, -0.02, -0.055]],
+      "wrist": 0.42,
+      "wing_color": ["#e8d4b0", "#d4be98", "#bca27a", "#b0946c"],
+      "body": [[-0.13, 0.026], [-0.07, 0.048], [0.01, 0.062], [0.08, 0.06], [0.115, 0.066], [0.155, 0.068], [0.185, 0.048], [0.202, 0.016]],
+      "color": ["#debe8c", "#faf4e8"],
+      "tail": [0.2, 0.06], "tail_color": "#d6be94",
+      "glide": [9, -5], "flap": [32, 20], "through": 0.4
+    }
+  },
+
+  "draw": [
+    { "bird": "owl", "at": ["x", "max(16, y0 + off * q * q + 2.2 * flap * sin(beat - 69) + 3 * sin(46 * t))"], "span": 58, "view": 46,
+      "heading": "(d > 0 ? 0 : 180) + 17 * sin(40 * t)", "bank": "7 * sin(40 * t + 57)", "beat": "beat", "flap": "flap", "alpha": 0.97 }
+  ]
+}

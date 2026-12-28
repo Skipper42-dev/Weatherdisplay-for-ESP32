@@ -1,0 +1,29 @@
+{
+  "identifier": "example",
+  "sender": "example",
+  "sent": "2027-04-14T14:22:00+01:00",
+  "status": "Actual",
+  "msgType": "Alert",
+  "info": [
+    {
+      "language": "de-DE",
+      "headline": "Starke Rauchentwicklung durch einen Brand",
+      "severity": "Severe",
+      "expires": "2027-04-15T02:00:00+01:00",
+      "senderName": "Leitstelle Musterstadt (erfundenes Beispiel)",
+      "description": "In einer Lagerhalle im Musterviertel brennt es. Dichter Rauch zieht nach Osten. Er kann die Atemwege reizen. Die Feuerwehr ist im Einsatz und misst die Schadstoffe in der Luft.",
+      "instruction": "Schließen Sie Fenster und Türen.<br/>Schalten Sie Lüftungs- und Klimaanlagen ab.<br/>Meiden Sie das betroffene Gebiet.<br/>Informieren Sie Ihre Nachbarn.<br/>Halten Sie die Notrufnummern 110 und 112 frei.",
+      "area": [{ "areaDesc": "Musterviertel, Beispielhafen" }]
+    },
+    {
+      "language": "en-GB",
+      "headline": "Heavy smoke from a fire",
+      "severity": "Severe",
+      "expires": "2027-04-15T02:00:00+01:00",
+      "senderName": "Leitstelle Musterstadt (made-up example)",
+      "description": "A warehouse in the Musterviertel district is on fire. Dense smoke is drifting east. It can irritate the airways. The fire brigade is at work and is measuring the pollutants in the air.",
+      "instruction": "Close windows and doors.<br/>Switch off ventilation and air conditioning.<br/>Stay away from the affected area.<br/>Inform your neighbours.<br/>Keep the emergency numbers 110 and 112 free.",
+      "area": [{ "areaDesc": "Musterviertel, Beispielhafen" }]
+    }
+  ]
+}

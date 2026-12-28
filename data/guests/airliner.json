@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "airliner",
+  "name": { "de": "Verkehrsflugzeug", "en": "Airliner" },
+  "note": "High up, by day with its trail, by night only its lamps. Of 24 ways it takes the one with most of it to be seen. It flies from 0, y0 to the other side, p degrees away from the viewer or towards them. The model: x forward, y to its right, z up, its length is 1; the near wing is the one at y = d.",
+
+  "when": { "sky": ["clear", "clouds"] },
+  "weight": 3,
+  "behind": "clouds",
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "y0": "rnd(night ? 24 : 20, 100)",
+    "p": "rnd(-24, 24)",
+    "climb": "0.643 * sin(p) / cos(p)",
+    "p0": "rnd(0, 2)"
+  },
+  "functions": {
+    "seen(a)": "open(a * W, y0 + (d > 0 ? a : 1 - a) * W * climb)",
+    "four(a)": "seen(a) + seen(a + 0.08) + seen(a + 0.16) + seen(a + 0.24)",
+    "flash(u, long)": "u % 1.25 < long"
+  },
+  "choose": { "tries": 24, "best": "y0 + W * climb < 12 || y0 + W * climb > 118 ? -1 : four(0.02) + four(0.34) + four(0.66)" },
+  "each": {
+    "way": "(night ? 27 : 23) * cos(p) * t - 12",
+    "x": "d > 0 ? way : W - way",
+    "y": "y0 + climb * (way + 12)",
+    "dir": "atan2(climb, d)",
+    "s": "t + p0"
+  },
+  "end": "way > W + (night ? 14 : 262)",
+
+  "draw": [
+    { "if": "!night", "trail": ["x - 9 * cos(dir)", "y - 9 * sin(dir)", "dir"], "length": 250, "color": "#ffffff", "light": "high" },
+    { "if": "!night && way < W + 14", "at": ["x", "y"], "size": 17, "heading": "d > 0 ? p : 180 - p", "view": 40, "alpha": 0.95, "solid": [
+      { "note": "the far wing and tailplane, the fin, the body, then the near ones", "times": 2, "as": "i", "set": { "k": "i ? d : -d", "c": "i ? #c4ccd8 : #e8ecf3", "root": "i ? -0.03 : -0.01", "tip": "i ? 0.02 : 0.03" }, "repeat": [
+        { "if": "i", "face": [[-0.34, 0, 0.03], [-0.50, 0, 0.20], [-0.56, 0, 0.20], [-0.49, 0, 0.03]], "through": 0.8, "color": "#466eb4", "light": "high" },
+        { "if": "i", "body": [[-0.5, 0.012], [-0.40, 0.032], [-0.25, 0.044], [0.30, 0.046], [0.42, 0.036], [0.48, 0.018], [0.5, 0.004]], "color": ["#e8ecf3", "#c4ccd8"], "light": "high" },
+        { "face": [[0.10, 0, "root"], [-0.17, "0.47 * k", "tip"], [-0.23, "0.47 * k", "tip"], [-0.10, 0, "root"]], "through": 0.5, "color": "c", "light": "high" },
+        { "face": [[-0.38, 0, 0.01], [-0.50, "0.18 * k", 0.02], [-0.55, "0.18 * k", 0.02], [-0.48, 0, 0.01]], "through": 0.5, "color": "c", "light": "high" }
+      ] }
+    ] },
+    { "if": "night", "at": ["x", "y"], "size": 17, "heading": "d > 0 ? p : 180 - p", "view": 40, "solid": [
+      { "note": "the wing tip towards the viewer, tail, cabin, beacon, strobe", "glow": [0, "0.47 * d", 0, 1.35], "color": "d > 0 ? #3cff82 : #ff3c32" },
+      { "glow": [-0.5, 0, 0.05, 1.05], "color": "#fffaeb", "alpha": 0.8 },
+      { "glow": [0.1, 0, 0, 1.15], "color": "#fff4d6", "alpha": 0.75 },
+      { "if": "flash(s + 0.6, 0.13)", "glow": [0, 0, -0.05, 1.7], "color": "#ff3228" },
+      { "if": "flash(s, 0.09) || flash(s - 0.19, 0.09)", "glow": [-0.2, "0.48 * d", 0, 2.1], "color": "#ffffff" }
+    ] }
+  ]
+}

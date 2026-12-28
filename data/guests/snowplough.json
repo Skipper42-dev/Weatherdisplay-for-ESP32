@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "id": "snowplough",
+  "name": { "de": "Räumfahrzeug", "en": "Snow plough" },
+  "note": "An orange lorry with its plough down pushes the snow aside, a yellow light turning on the roof, and spreads grit behind. The road it has cleared stays clear. Drawn to the right, x forward from the rear axle, y up, the road at 0.",
+
+  "when": { "sky": ["snow"] },
+  "weight": 4,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "q": "rnd(0, 60)",
+    "v0": 34,
+    "leave": "(W + 170) / v0"
+  },
+  "functions": {
+    "bank(x)": "H - (12 + 3.4 * noise(x / 46 + q) + 1.2 * noise(x / 11 + q)) * (1 - smooth(452, 514, x))",
+    "road(x)": "H - 6.5 * (1 - smooth(452, 514, x))",
+    "to_x(v)": "d > 0 ? v : W - v",
+    "part(v)": "v - floor(v)"
+  },
+  "each": {
+    "show": "smooth(0, 1.2, t) * (1 - smooth(leave, leave + 1.8, t))",
+    "way": "-110 + v0 * t",
+    "roll": "way / 8.5 * 57.3",
+    "bump": "0.5 * noise(6 * t) + 0.25 * sin(1700 * t)",
+    "lamp": "360 * 1.1 * t",
+    "flash": "max(0, cos(lamp))",
+    "blade": "way + 88"
+  },
+  "end": "t > leave + 1.9",
+
+  "parts": {
+    "wheel": {
+      "with": ["x"],
+      "draw": [ { "at": ["x", 7.4], "group": [
+        { "oval": [0, 0, 7.6, 7.6], "color": ["#3a3e44", "#1c1e22"] },
+        { "oval": [0, 0, 3.9, 3.9], "color": ["#d8dce0", "#9aa2aa"] },
+        { "times": 5, "as": "i", "repeat": [ { "oval": ["2.4 * sin(72 * i + roll)", "2.4 * cos(72 * i + roll)", 0.75, 0.75], "color": "#4a5058" } ] } ] } ]
+    },
+    "lorry": {
+      "set": { "orange": "#ff8a1c", "low": "#d8600a" },
+      "draw": [
+        { "fill": [-13, 8, 66, 8, 66, 12, -13, 12], "color": "#2c3036" },
+        { "at": [0, "bump"], "group": [
+          { "note": "the gritter on the back", "fill": [-14, 13, 34, 13, 38, 33, -17, 33], "color": ["orange", "low"] },
+          { "fill": [-17, 33, 38, 33, 34, 36.6, 20, 38.6, 2, 38, -13, 36], "round": 2, "color": ["#e8dcc2", "#c9b68e"] },
+          { "times": 5, "as": "i", "repeat": [ { "line": ["-9.6 + 10 * i", 13.6, "-11.4 + 11 * i", 32.6], "width": 1.3, "color": "low" } ] },
+          { "times": 5, "as": "i", "repeat": [ { "fill": ["-13 + 9.6 * i", 14, "-8.4 + 9.6 * i", 14, "-5.4 + 9.6 * i", 17.6, "-10 + 9.6 * i", 17.6], "color": "i % 2 ? #ffffff : #d8362c" } ] },
+          { "note": "the cab", "fill": [41, 11, 68, 11, 69, 25, 65, 41, 41, 41], "color": ["#ffa03a", "low"] },
+          { "fill": [57, 25.6, 67, 25.6, 63.6, 38.4, 57, 38.4], "color": ["#c4dcee", "#6e8ca6"] },
+          { "fill": [44, 25.6, 55, 25.6, 55, 38.4, 44, 38.4], "color": ["#c4dcee", "#6e8ca6"] },
+          { "oval": [49.6, 31.6, 2.9, 3.4], "color": "#f0bf98" }, { "fill": [46.6, 33, 52.8, 33, 52.4, 36, 47, 36], "round": 2, "color": "#2a5a9c" },
+          { "fill": [45, 25.6, 54, 25.6, 52.4, 28.8, 46.6, 28.8], "round": 2, "color": "#f0641e" },
+          { "line": [56, 12, 56, 40], "width": 0.8, "color": "low" }, { "line": [51.4, 22, 54.4, 22], "width": 1, "color": "#3a2410" },
+          { "line": [41, 23.4, 68.6, 23.4], "width": 1.4, "color": "#ffffff" },
+          { "fill": [38, 14, 41, 14, 41, 45, 39, 45, 38, 43], "color": "#4a5058" },
+          { "oval": [67.6, 17.6, 1.7, 2.1], "color": "#fff6d0", "light": "own" },
+          { "oval": [-15.4, 18, 1.1, 1.9], "color": "#ff3020", "light": "own" },
+          { "fill": [47, 41, 55, 41, 55, 43, 47, 43], "color": "#3a3e44" },
+          { "fill": [48, 43, 54, 43, 53.4, 47.6, 48.6, 47.6], "round": 1, "color": ["#ffd060", "#ff9a10"], "light": "own" }
+        ] },
+        { "use": "wheel", "with": { "x": 0 } }, { "use": "wheel", "with": { "x": 16.4 } }, { "use": "wheel", "with": { "x": 55 } },
+        { "note": "the plough", "line": [66, 9, 78, 7], "width": 2.6, "color": "#3a3e44" },
+        { "line": [66, 15, 78, 12], "width": 1.6, "color": "#9aa2aa" },
+        { "fill": [77, 0.6, 84, 0, 88, 1.6, 84.4, 7, 84, 13, 87.6, 18.6, 80.6, 17.6, 77.6, 11], "round": 2, "color": ["#ff8a1c", "#b84c06"] },
+        { "line": [77.6, 1.4, 87.4, 1.4], "width": 1.6, "color": "#2c3036" }
+      ]
+    }
+  },
+
+  "draw": [
+    { "alpha": "show", "group": [
+      { "note": "the snow behind the road, then the road: white ahead of the plough, grey behind it", "fill": [ { "v": [0, 520, 40], "x": "v", "y": "bank(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#ffffff", "#c9d6e8"] },
+      { "if": "blade > 0", "group": [
+        { "fill": [ { "v": [0, 1, 14], "x": "to_x(min(W, blade) * v)", "y": "road(to_x(min(W, blade) * v))" }, "to_x(min(W, blade))", "H + 2", "to_x(0)", "H + 2" ], "color": ["#7d858e", "#565d66"] },
+        { "line": [ { "v": [0, 1, 14], "x": "to_x(min(W, blade) * v)", "y": "road(to_x(min(W, blade) * v)) + 0.4" } ], "width": 1.2, "color": "#dfe7f0" },
+        { "times": 40, "as": "i", "set": { "v": "13.4 * i + 9 * hash(i)" }, "repeat": [ { "if": "v < way - 20", "oval": ["to_x(v)", "road(to_x(v)) + 2 + 2.6 * hash(i + 60)", 0.7, 0.5], "color": "#c9a878" } ] } ] },
+      { "note": "its lamps on the snow ahead", "if": "night", "wash": ["to_x(blade + 36)", "H - 14", 62], "color": "#ffe9b0", "alpha": 0.3 },
+      { "at": ["to_x(way)", "road(to_x(way + 40)) + 1.4"], "scale": ["1.12 * d", -1.12], "group": [ { "use": "lorry" } ] },
+      { "note": "the wave of snow in front of the plough", "group": [
+        { "times": 5, "as": "i", "set": { "e": "sin(170 * t + 90 * i)" }, "repeat": [ { "oval": ["to_x(blade + 12 + 4.4 * i)", "H - 8 - 3.4 * (4 - i) * 0.8 + e", "8.4 - 0.9 * i", "7.6 - 1.1 * i"], "color": ["#ffffff", "#c9d6e8"] } ] },
+        { "times": 34, "as": "i", "set": { "e": "part(1.25 * t + hash(i))", "vx": "26 + 46 * hash(i + 40)", "g": "12 + (36 + 34 * hash(i + 80)) * e - 82 * e * e" }, "repeat": [
+          { "if": "g > 2", "oval": ["to_x(blade + 10 + vx * e)", "H - g", "1 + 2.4 * hash(i + 9) * (1 - 0.5 * e)", "1 + 2 * hash(i + 9) * (1 - 0.5 * e)"], "color": "#ffffff", "alpha": "0.95 - 0.6 * e" } ] } ] },
+      { "note": "grit", "times": 16, "as": "i", "set": { "e": "part(1.9 * t + hash(i))" }, "repeat": [ { "oval": ["to_x(way - 19 - 24 * e * (0.5 + hash(i + 7)))", "H - 16 + 11 * e * e", 0.8, 0.8], "color": "#b08c58" } ] },
+      { "note": "the turning light: bright when it looks at us, and its beam on the snow", "set": { "lx": "to_x(way + 57)", "ly": "road(to_x(way + 40)) + 1.4 - 1.12 * (45.4 + bump)" }, "group": [
+        { "glow": ["lx", "ly", "2.4 + 2.2 * flash"], "color": "#ffb020", "alpha": "0.25 + 0.75 * flash" },
+        { "wash": ["lx", "ly", "40 + 34 * flash"], "color": "#ffa820", "alpha": "(night ? 0.42 : 0.24) * flash" },
+        { "wash": ["lx + 70 * sin(lamp)", "H - 12", 46], "color": "#ffa820", "alpha": "(night ? 0.36 : 0.16) * (0.4 + 0.6 * abs(sin(lamp)))" } ] }
+    ] }
+  ]
+}

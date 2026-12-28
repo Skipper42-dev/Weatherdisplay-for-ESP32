@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "ship",
+  "name": { "de": "Schiff auf der Elbe", "en": "Ship on the Elbe" },
+  "note": "Along the horizon: a container ship with its tug, or a sailing boat by day. Drawn with the bow to the right and y upwards; tone() puts the haze of the distance over a colour, by night hardly more than an outline is left.",
+
+  "when": { "sky": ["clear", "clouds", "overcast", "rain"] },
+  "weight": 2,
+
+  "start": {
+    "sail": "night < 0.5 && wind >= 1 && rnd(0, 1) < 0.38",
+    "d": "sail ? (side < 0 ? -1 : 1) : rnd(0, 1) < 0.5 ? 1 : -1",
+    "len": "sail ? 22 : 122",
+    "hull": "pick(rnd(0, 4), #22345c, #1c564a, #7c2226, #2c2e34)"
+  },
+  "functions": {
+    "tone(c)": "night > 0.5 ? blend(c, #0b0a08, 0.83) : blend(c, #e0ecf4, 0.25)",
+    "bay(i)": "5.75 * i - 56 - 0.15 * ((i > 5) + (i > 13))"
+  },
+  "each": { "x": "(d > 0 ? 0 : W) + d * ((sail ? 12 : 11) * t - len / 2 - 24)" },
+  "end": "d * (x - W / 2) > W / 2 + len / 2 + 10",
+
+  "draw": [
+    { "if": "sail", "at": ["x", "H"], "scale": ["d", -1], "group": [
+      { "fill": [1, 4, 3.2, 27, -1.04, 21.12, -4.58, 15.5, -7.39, 10.12, -9.5, 5], "color": "tone(#f6f6f2)", "light": "shade" },
+      { "fill": [1, 4, 3, 24, 4.56, 18.64, 6.25, 13.55, 8.06, 8.74, 10, 4.2, 2.2, 5], "color": "tone(#dfe2e4)", "light": "shade" },
+      { "line": [1, 2, 3.2, 27.5], "width": 0.6, "color": "tone(#5a544c)", "light": "shade" },
+      { "fill": [-10, 3.6, 11.5, 3.8, 8.5, 0, -9, 0], "color": "tone(#1e3054)", "light": "shade" }
+    ] },
+    { "if": "!sail", "at": ["x", "H"], "scale": ["d", -1], "group": [
+      { "fill": [-60, 7.5, 54, 7.5, 61, 9.5, 56.5, 0, -57, 0], "color": "tone(hull)", "light": "shade" },
+      { "fill": [-57, 0, 56.5, 0, 56.5, 1.1, -57, 1.1], "color": "tone(#8c2c26)", "light": "shade" },
+      { "note": "the containers", "times": 19, "as": "i", "if": "i != 5 && i != 13", "repeat": [
+        { "times": 6, "as": "k", "if": "k < 3 + floor(4 * hash(i))", "repeat": [
+          { "fill": ["bay(i)", "7.5 + 2.15 * k", "bay(i) + 5.1", "7.5 + 2.15 * k", "bay(i) + 5.1", "9.37 + 2.15 * k", "bay(i)", "9.37 + 2.15 * k"],
+            "color": "shade(tone(pick(7 * hash(20 + 6 * i + k), #b23a2c, #245492, #d2cec4, #c47a28, #367054, #783a5c, #4a5260)), 0.85 + 0.03 * k)", "light": "shade" }
+        ] }
+      ] },
+      { "note": "funnel and bridge", "fill": [-26.65, 7, -22.65, 7, -22.65, 19.5, -26.65, 19.5], "color": "tone(#e2e4e6)", "light": "shade" },
+      { "fill": [-26.05, 19.5, -23.25, 19.5, -23.25, 23, -26.05, 23], "color": "shade(tone(hull), 1.15)", "light": "shade" },
+      { "fill": [19, 7, 22.8, 7, 22.8, 22.5, 19, 22.5], "color": "tone(#f0f1f2)", "light": "shade" },
+      { "fill": [18, 20.2, 23.8, 20.2, 23.8, 22.2, 18, 22.2], "color": "tone(#465468)", "light": "shade" },
+      { "fill": [20.6, 22.5, 21.1, 22.5, 21.1, 26, 20.6, 26], "color": "tone(#c8c8c8)", "light": "shade" },
+      { "note": "the tug", "fill": [80, 2.8, 94, 4, 93, 0, 80.5, 0], "color": "tone(#962824)", "light": "shade" },
+      { "fill": [85.5, 3, 90.2, 3, 90.2, 7.4, 85.5, 7.4], "color": "tone(#ececE8)", "light": "shade" },
+      { "fill": [83.4, 3, 84.8, 3, 84.8, 7, 83.4, 7], "color": "tone(#28282c)", "light": "shade" },
+      { "fill": [87, 7.4, 87.5, 7.4, 87.5, 10, 87, 10], "color": "tone(#bebebe)", "light": "shade" },
+      { "line": [60, 8.5, 65.06, 6.32, 70.25, 4.67, 75.56, 3.57, 81, 3], "width": 0.35, "color": "tone(#787878)", "light": "shade" },
+      { "note": "lights: on the masts, the side that is seen, along the deck", "if": "night > 0.5", "group": [
+        { "times": 5, "as": "i", "repeat": [{ "fill": ["19.05 + 0.85 * i", 20.7, "19.6 + 0.85 * i", 20.7, "19.6 + 0.85 * i", 21.6, "19.05 + 0.85 * i", 21.6], "color": "#ffd68c", "light": "own" }] },
+        { "glow": [20.9, 26.4, 1], "color": "#fffaeb" },
+        { "glow": [57, 14, 0.9], "color": "#fffaeb" },
+        { "glow": [-59, 9.5, 0.7], "color": "#fffaeb" },
+        { "glow": [21.9, 18.2, 0.8], "color": "d > 0 ? #3cff82 : #ff3c32" },
+        { "glow": [87.2, 10.4, 0.8], "color": "#fffaeb" },
+        { "glow": [86, 8.8, 0.6], "color": "#fffaeb" },
+        { "times": 10, "as": "i", "repeat": [{ "glow": ["11.5 * i - 52", 7.2, 0.5], "color": "#ffc46e", "alpha": 0.55 }] }
+      ] }
+    ] }
+  ]
+}

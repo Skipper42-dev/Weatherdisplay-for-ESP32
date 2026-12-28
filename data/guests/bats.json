@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "id": "bats",
+  "name": { "de": "Fledermäuse", "en": "Bats" },
+  "note": "Two to four flutter about the moon. bx and by are the way of number i at the time s; which way one looks follows from where it is a moment before and after.",
+
+  "when": { "light": "night", "temp": [7, null], "months": [4, 10] },
+  "weight": 3,
+  "behind": "moon-front",
+
+  "start": {
+    "n": "floor(rnd(2, 5))",
+    "mx": "moon ? moon_x : rnd(200, 330)",
+    "my": "moon ? moon_y : 66",
+    "leave": "rnd(13, 17)"
+  },
+  "functions": {
+    "h(i, k)": "hash(9 * i + k)",
+    "to(i)": "h(i, 1) < 0.5 ? 1 : -1",
+    "off(s)": "max(0, s - leave)",
+    "bx(i, s)": "mix(to(i) > 0 ? -14 - 22 * i : W + 8 + 22 * i, mx + 68 * h(i, 2) - 34 + 46 * sin(52 * s + 360 * h(i, 3)) + 24 * sin(141 * s + 360 * h(i, 4)) + 30 * (noise(1.6 * s + 40 * i) - 0.5), smooth(-1, 3.4, s)) + to(i) * 125 * off(s) * off(s) / (off(s) + 0.6)",
+    "by(i, s)": "clamp(mix(my + 52 * h(i, 5) - 26 + 27 * sin(73 * s + 360 * h(i, 6)) + 13 * sin(188 * s + 360 * h(i, 7)) + 34 * (noise(1.9 * s + 40 * i + 20) - 0.5), 40, smooth(0, 2.5, off(s))), 10, 150)"
+  },
+  "end": "t > leave + 5.5",
+
+  "birds": {
+    "bat": {
+      "wing": [[0, 0.05, -0.1], [0.22, 0.1, -0.03], [0.42, 0.16, -0.15], [0.62, 0.12, -0.03], [0.82, 0.06, -0.13], [1, -0.06, -0.07]],
+      "wrist": 0.42,
+      "wing_color": ["#a88c84", "#9b817b", "#8b726f", "#846c6a", "#846c6a"],
+      "body": [[-0.13, 0.012], [-0.06, 0.05], [0.03, 0.062], [0.1, 0.046], [0.14, 0.04], [0.17, 0.018], [0.185, 0.004]],
+      "color": ["#886e66", "#a4887e"],
+      "glide": [4, -8], "flap": [46, 34], "through": 0.6
+    }
+  },
+
+  "draw": [
+    { "times": 4, "as": "i",
+      "set": { "vx": "(bx(i, t + 0.12) - bx(i, t - 0.12)) / 0.24", "vy": "(by(i, t + 0.12) - by(i, t - 0.12)) / 0.24" },
+      "if": "i < n",
+      "repeat": [
+        { "bird": "bat", "at": ["bx(i, t)", "by(i, t)"], "span": "30 + 8 * h(i, 8)", "view": 44, "heading": "atan2(-0.8 * vy, vx)", "bank": "clamp(0.23 * vy, -23, 23)", "beat": "1548 * t + 90 * i", "flap": 1, "alpha": 0.97 }
+      ] }
+  ]
+}

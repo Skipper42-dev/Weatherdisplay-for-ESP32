@@ -1,0 +1,2166 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wetterdisplay</title>
+<style>
+:root{
+  --bg:#0d1014; --card:#151a21; --line:#242c36; --ink:#e7edf3; --dim:#8c9aa8;
+  --yellow:#ffe24a; --sky:#86cfe8; --green:#4ad97f; --red:#ff5c5c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+#loc{color:var(--sky);font-size:14px}
+.spacer{flex:1}
+#clock{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim);display:inline-block}
+.dot.ok{background:var(--green)} .dot.bad{background:var(--red)}
+main{display:grid;gap:14px;padding:16px 20px 28px;
+  grid-template-columns:repeat(auto-fit,minmax(265px,1fr));max-width:1200px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px 16px}
+.card.wide{grid-column:1/-1}
+h2{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);
+  margin:0 0 12px;font-weight:600}
+.big{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.big.sky{color:var(--sky)} .big.yl{color:var(--yellow)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;
+  border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row span:first-child{color:var(--dim)}
+.row b{font-weight:500;font-variant-numeric:tabular-nums}
+.row a{color:var(--sky)}
+/* a dim trailing qualifier inside a value: "1013 hPa  langsam steigend" */
+.sub{color:var(--dim);font-size:13px;font-weight:400;margin-left:8px}
+.note{color:var(--dim);font-size:11px;margin-top:4px}
+.pair{margin-bottom:10px}
+.pair small{display:block;color:var(--dim);font-size:11px;margin-bottom:2px;
+  letter-spacing:.06em;text-transform:uppercase}
+.pair b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+#warn,#keywarn{display:none;margin:14px 20px 0;padding:11px 14px;border-radius:8px;
+  background:#3a1315;border:1px solid #6d2126;color:#ffc9c9;font-size:14px}
+#warn.on,#keywarn.on{display:block}
+/* official warnings: red like the band on the display, the text behind a click */
+#civil{display:none;margin:14px 20px 0}
+#civil.on{display:block}
+#civil details{background:#b40d0d;color:#fff;border-radius:8px;padding:10px 14px;margin-bottom:8px}
+#civil summary{cursor:pointer;font-weight:600}
+#civil summary span{display:block;font-weight:400;font-size:13px;color:#ffd6d6}
+#civil p{margin:9px 0 0;font-size:14px;white-space:pre-line}
+#keywarn a{color:#fff}
+#warn b{display:block;color:#fff}
+.bars{display:flex;flex-direction:column;gap:7px}
+/* The value column has to hold "keine-gering" and "mittel-hoch" on one line, or
+ * those two rows grow to double height and the bars stop lining up. */
+.bar{display:grid;grid-template-columns:70px 1fr 82px;gap:9px;align-items:center;
+  font-size:13px}
+.bar i{font-style:normal;color:var(--dim)}
+.bar u{display:block;height:9px;border-radius:5px;background:#1f2731;
+  text-decoration:none;overflow:hidden}
+.bar u s{display:block;height:100%;text-decoration:none;border-radius:5px}
+.bar b{text-align:right;font-weight:500;font-size:12px;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+/* card footer: source and timestamp, stacked rather than fought over one line */
+.foot{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);
+  color:var(--dim);font-size:12px;line-height:1.35}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{background:#1b222b;border:1px solid var(--line);color:var(--dim);
+  border-radius:6px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
+.tabs button.on{background:#253140;color:var(--ink);border-color:#38475a}
+.chart{margin-bottom:12px}
+.chart h3{font-size:12px;margin:0 0 3px;font-weight:500;color:var(--dim);
+  display:flex;justify-content:space-between}
+.chart h3 em{font-style:normal;font-variant-numeric:tabular-nums}
+.chart svg{width:100%;height:58px;display:block}
+footer{color:var(--dim);font-size:12px;padding:0 20px 24px;max-width:1200px}
+footer a{color:var(--sky)}
+.na{color:var(--dim)}
+/* The radar image. Capped at 480 px, so that the scale=2 picture of the small panel
+   lands at exactly 2x and the card does not stretch 240 px across a 1200 px screen. Pixelated rather than smoothed: at scale 2 the
+   browser's interpolation turns rain cells into mush. */
+.shot{background:#0a0d11;border:1px solid var(--line);border-radius:7px;
+  overflow:hidden;line-height:0;max-width:480px}
+.shot img{width:100%;height:auto;display:block;image-rendering:pixelated}
+.note a{color:var(--sky);margin-right:7px}
+.mini{background:#1b222b;border:1px solid var(--line);color:var(--ink);
+  border-radius:6px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;
+  margin-right:7px}
+.mini:hover{background:#253140}
+.mini.on{background:#2a4055;border-color:#3d6180}
+/* settings form: two columns on a wide card, one on a phone */
+.grid{display:grid;gap:12px 20px;
+  grid-template-columns:repeat(auto-fit,minmax(235px,1fr))}
+.grid label{display:block;font-size:13px;color:var(--dim)}
+.grid input,.grid select{display:block;width:100%;margin-top:4px;background:#0f141a;
+  border:1px solid var(--line);border-radius:6px;color:var(--ink);
+  padding:6px 9px;font:inherit;font-variant-numeric:tabular-nums}
+.grid input:focus,.grid select:focus{outline:none;border-color:#3d6180}
+.grid input[type=time]{color-scheme:dark}   /* a light clock icon on the dark field */
+.grid em{display:block;font-style:normal;font-size:11px;color:#6d7a87;
+  margin-top:3px}
+.grid h3{grid-column:1/-1;margin:4px 0 -4px;font-size:13px;font-weight:600}
+.grid label.chk{display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-items:center;align-content:start;
+  color:var(--ink);cursor:pointer}
+.grid label.chk input{width:17px;height:17px;margin:0;accent-color:#4d9fd0;cursor:pointer}
+.grid label.chk em{grid-column:2}
+.grid em a{color:var(--sky)}
+.note em{display:block;font-style:normal;margin-top:5px}
+input[type=file]{color:var(--dim);font:inherit;font-size:12px;max-width:260px}
+pre#logbox{margin:0;max-height:300px;overflow:auto;background:#0a0d11;
+  border:1px solid var(--line);border-radius:7px;padding:10px 12px;
+  font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:#b9c6d2;white-space:pre-wrap;word-break:break-word}
+/* the guests of the sky: two or three columns on a wide card, one on a phone */
+#g_list{display:grid;gap:0 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.guest{display:grid;grid-template-columns:auto 1fr auto;gap:0 9px;align-items:center;
+  padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.guest input{width:16px;height:16px;margin:0;accent-color:#4d9fd0;cursor:pointer}
+.guest em{grid-column:2/-1;font-style:normal;font-size:11px;color:#8794a1}
+.guest em.ok{color:var(--green)} .guest em.bad{color:var(--red)}
+.guest .mini{margin:0 0 0 5px;text-decoration:none}
+.guest .sub{white-space:nowrap}
+.ok{color:var(--green)} .bad{color:var(--red)}
+</style></head><body>
+
+<header>
+  <h1>Wetterdisplay</h1><div id="loc">&mdash;</div>
+  <div class="spacer"></div>
+  <div id="clock">--:--</div><span class="dot" id="dot"></span>
+</header>
+
+<div id="civil"></div>
+<div id="warn"></div>
+<div id="keywarn">Kein OpenWeather-Key gespeichert &ndash; ohne ihn gibt es keine Vorhersage
+und keine Luftqualit&auml;t. Bitte unten unter <a href="#keycard">Zugangsdaten</a> eintragen.</div>
+
+<main>
+  <section class="card">
+    <h2>Innen</h2>
+    <div class="big yl" id="in_t">&mdash;</div>
+    <div class="row"><span>Luftfeuchte</span><b id="in_rh">&mdash;</b></div>
+    <div class="row" id="row_co2" style="display:none"><span>CO&#8322;</span><b id="in_co2">&mdash;</b></div>
+    <div class="row" id="row_p"><span>Luftdruck</span><b id="in_p">&mdash;</b></div>
+    <div class="row"><span>Taupunkt</span><b id="in_td">&mdash;</b></div>
+    <div class="row"><span>abs. Feuchte</span><b id="in_ah">&mdash;</b></div>
+  </section>
+
+  <section class="card">
+    <h2>Au&szlig;en</h2>
+    <div class="big sky" id="out_t">&mdash;</div>
+    <div class="row"><span>Luftfeuchte</span><b id="out_rh">&mdash;</b></div>
+    <div class="row"><span>Taupunkt</span><b id="out_td">&mdash;</b></div>
+    <div class="row"><span>Wind</span><b id="out_w">&mdash;</b></div>
+    <div class="row"><span>UV-Index</span><b id="out_uvi">&mdash;</b></div>
+  </section>
+
+  <section class="card">
+    <h2>Druck &amp; L&uuml;ften</h2>
+    <div class="pair"><small>Luftdruck, 3 h</small><b id="trend">&mdash;</b></div>
+    <div class="row"><span>Empfehlung</span><b id="vent">&mdash;</b></div>
+    <div class="row"><span>Sonne</span><b id="sun">&mdash;</b></div>
+    <div class="row"><span>Mondphase</span><b id="moon">&mdash;</b></div>
+  </section>
+
+  <section class="card">
+    <h2>Regenradar</h2>
+    <div class="big" id="rain">&mdash;</div>
+    <div class="row"><span>Bilder</span><b id="rad_frames">&mdash;</b></div>
+    <div class="row"><span>Dekodierzeit</span><b id="rad_ms">&mdash;</b></div>
+    <div class="row"><span>Status</span><b id="rad_state">&mdash;</b></div>
+  </section>
+
+  <section class="card">
+    <h2>Wasserstand</h2>
+    <div class="big sky" id="tide_now">&mdash;</div>
+    <div class="row"><span>Lage</span><b id="tide_cls">&mdash;</b></div>
+    <div class="row"><span>N&auml;chstes HW</span><b id="tide_hw">&mdash;</b></div>
+    <div class="row"><span>N&auml;chstes NW</span><b id="tide_nw">&mdash;</b></div>
+    <div class="row"><span>H&ouml;chstes HW</span><b id="tide_peak">&mdash;</b></div>
+    <div class="foot"><span id="tide_src"></span></div>
+  </section>
+
+  <section class="card wide" id="radcard">
+    <h2>Radarbild</h2>
+    <div class="shot"><img id="radimg" alt="Radarbild"></div>
+    <div class="note">
+      <button class="mini" id="rad_reload">Neu laden</button>
+      <button class="mini" id="rad_auto">Automatisch: aus</button>
+      <a href="/api/radar.bmp">volle Auflösung</a>
+      <span id="rad_when"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Luftqualit&auml;t</h2>
+    <div class="big" id="aqi">&mdash;</div>
+    <div class="bars" id="aq_bars"></div>
+  </section>
+
+  <section class="card">
+    <h2>Pollenflug</h2>
+    <div class="bars" id="pollen_bars"></div>
+    <div class="foot"><span id="pollen_reg"></span><br><span id="pollen_upd"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>System</h2>
+    <div class="row"><span>Laufzeit</span><b id="up">&mdash;</b></div>
+    <div class="row"><span>WLAN</span><b id="wifi">&mdash;</b></div>
+    <div class="row"><span>Signal</span><b id="rssi">&mdash;</b></div>
+    <div class="row"><span>WLAN-Abbr&uuml;che</span><b id="wdrops">&mdash;</b></div>
+    <div class="row"><span>Heap frei</span><b id="heap">&mdash;</b></div>
+    <div class="row"><span>PSRAM frei</span><b id="psram">&mdash;</b></div>
+    <div class="row"><span>Seite</span><b id="page">&mdash;</b></div>
+    <div class="row"><span>Firmware</span><b id="build">&mdash;</b></div>
+    <div class="row"><span>Adresse</span><b id="host">&mdash;</b></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Verlauf</h2>
+    <div class="tabs" id="tabs">
+      <button data-span="24h" class="on">24 Stunden</button>
+      <button data-span="7d">7 Tage</button>
+      <button data-span="1y">1 Jahr</button>
+    </div>
+    <div class="chart"><h3><span>Temperatur &deg;C</span><em id="r_t"></em></h3>
+      <svg id="c_t" viewBox="0 0 600 58" preserveAspectRatio="none"></svg></div>
+    <div class="chart"><h3><span>Luftfeuchte %</span><em id="r_h"></em></h3>
+      <svg id="c_h" viewBox="0 0 600 58" preserveAspectRatio="none"></svg></div>
+    <div class="chart" id="chart_c" style="display:none"><h3><span>CO&#8322; ppm</span><em id="r_c"></em></h3>
+      <svg id="c_c" viewBox="0 0 600 58" preserveAspectRatio="none"></svg></div>
+    <div class="chart"><h3><span>Luftdruck hPa</span><em id="r_p"></em></h3>
+      <svg id="c_p" viewBox="0 0 600 58" preserveAspectRatio="none"></svg></div>
+    <div class="note">
+      <span style="color:var(--yellow)">&#9644;</span> innen
+      <span style="color:var(--sky);margin-left:12px">&#9644;</span> au&szlig;en
+      <span style="margin-left:14px" id="h_meta"></span>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Seiten und Warnungen</h2>
+    <form id="pageform" class="grid">
+      <h3>Seiten auf dem Display</h3>
+      <label class="chk"><input type="checkbox" name="page_radar">Regenradar
+        <em>mit den Wetterwarnungen; DWD, alle 5 min</em></label>
+      <label class="chk"><input type="checkbox" name="page_hourly">Stunden
+        <em>kein eigener Abruf</em></label>
+      <label class="chk"><input type="checkbox" name="page_elbe">Wasserstand
+        <em>BSH, alle 15 min</em></label>
+      <label class="chk"><input type="checkbox" name="page_flights">Flugzeuge
+        <em>fragt nur ab, solange sie offen ist; Daten:
+        <a href="https://adsb.fi/" style="color:inherit">adsb.fi</a></em></label>
+      <label class="chk"><input type="checkbox" name="page_climate">Raumklima
+        <em>kein Abruf; der Verlauf wird immer aufgezeichnet</em></label>
+      <label class="chk"><input type="checkbox" name="page_air">Luft &amp; Pollen
+        <em>OpenWeather und DWD, alle 30 min und alle 3 h</em></label>
+      <h3>Amtliche Warnungen</h3>
+      <label class="chk"><input type="checkbox" name="nina_on">Katastrophenwarnungen (NINA)
+        <em>als rotes Band auf der Wetterseite, wenn der Standort im Warngebiet liegt
+        oder h&ouml;chstens 5 km entfernt</em></label>
+      <label>Dunkles Display einschalten
+        <select name="nina_night">
+          <option value="0">nie</option>
+          <option value="1">bei schweren Warnungen</option>
+          <option value="2">bei jeder Warnung</option>
+        </select>
+        <em>nachts; es bleibt an, bis die Warnung geschlossen oder aufgehoben ist</em></label>
+    </form>
+    <div class="note">
+      <button class="mini" id="page_save">Speichern</button>
+      <span id="page_msg"></span>
+      <em>Abgeschaltete Seiten werden beim Wischen &uuml;bersprungen und rufen nichts ab; ihre
+      Werte fehlen dann auch hier und in Home Assistant. Die Wetterseite bleibt immer an.</em>
+      <em>Warnungen: <span id="nina_state">&ndash;</span></em>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Einstellungen</h2>
+    <form id="setform" class="grid">
+      <label>Sprache / Language
+        <select name="lang">
+          <option value="0">Deutsch</option>
+          <option value="1">English</option>
+        </select>
+        <em>Display, Statusseite und Home Assistant</em></label>
+      <label>Pollenregion
+        <input name="pollen_region" type="number" step="10" min="10" max="120">
+        <em>DWD-Id, 10 bis 120 in Zehnerschritten</em></label>
+      <label>Teilregion
+        <input name="pollen_part" type="number" min="-1" max="129">
+        <em>Region + 1 bis 9, oder -1</em></label>
+      <label>Radar-Ma&szlig;stab
+        <input name="radar_m_per_px" type="number" min="50" max="2000" step="10">
+        <em>m je Pixel, 50 bis 2000</em></label>
+      <label>Zeitschritt
+        <input name="radar_step_min" type="number" min="5" max="30" step="5">
+        <em>Minuten je Bild, Vielfaches von 5</em></label>
+      <label>Zeitraum
+        <input name="radar_span_min" type="number" min="5" max="180" step="5">
+        <em>Minuten voraus, <span id="framecount"></span></em></label>
+      <label>Bilddauer
+        <input name="radar_frame_ms" type="number" min="50" max="5000" step="50">
+        <em>ms je Bild</em></label>
+      <label>Endpause
+        <input name="radar_hold_ms" type="number" min="0" max="10000" step="100">
+        <em>ms extra auf dem letzten Bild</em></label>
+      <label>Stundenkurve gl&auml;tten
+        <input name="hourly_smooth" type="number" min="0" max="6" step="1">
+        <em>0 = durch jeden Stundenwert, 6 = am ruhigsten</em></label>
+      <label class="skyonly" style="display:none">Wetterhimmel animieren
+        <select name="sky_anim">
+          <option value="0">aus</option>
+          <option value="1">ein</option>
+        </select>
+        <em>Regen, Schnee und Wolken hinter dem Sonnenbogen; aus = stehendes Bild</em></label>
+      <label class="skyonly" style="display:none">Geschwindigkeit der Animation
+        <input name="sky_speed" type="number" min="25" max="200" step="5">
+        <em>Prozent, 25 bis 200, 100 = normal</em></label>
+      <label>Pegel (BSH-Id)
+        <input name="elbe_station" type="text" maxlength="39" spellcheck="false">
+        <em>wie in wasserstand.bsh.de/&hellip;, Vorgabe hamburg_st-pauli, leer = aus</em></label>
+      <label>Sternkarte: Sterne bis Gr&ouml;&szlig;e
+        <input name="star_mag" type="number" min="1" max="5.5" step="0.5">
+        <em>1 = nur die hellsten, 4 = Stadthimmel, 5,5 = sehr dunkler Ort</em></label>
+      <label>Satelliten
+        <select name="sat_set">
+          <option value="0">keine</option>
+          <option value="1">nur ISS</option>
+          <option value="2">ISS, Tiangong, Hubble</option>
+          <option value="3">die ca. 160 hellsten</option>
+        </select>
+        <em>Bahndaten von CelesTrak, einmal am Tag</em></label>
+      <label>Weitere Satelliten
+        <input name="sat_extra" type="text" maxlength="47" spellcheck="false">
+        <em>NORAD-Nummern, durch Komma getrennt, bis zu 8</em></label>
+      <label>FlightAware-Abfragen pro Tag
+        <input name="fa_day" type="number" min="0" max="100" step="1">
+        <em>nur mit FlightAware-Key und nur, wenn hexdb.io und adsbdb.com keine Strecke
+        kennen; 0 = nie</em></label>
+    </form>
+    <div class="note">
+      <button class="mini" id="set_save">Speichern</button>
+      <button class="mini" id="set_reset">Zur&uuml;cksetzen</button>
+      <span id="set_msg"></span>
+      <em>FlightAware: <span id="fa_state">&ndash;</span></em>
+    </div>
+  </section>
+
+  <section class="card wide skyonly" id="guestcard" style="display:none">
+    <h2>G&auml;ste am Himmel</h2>
+    <div class="note" id="g_often" style="margin-bottom:12px">Wie oft einer kommt:
+      <span role="group"><button class="mini" data-v="0">aus</button><button class="mini"
+      data-v="1">selten</button><button class="mini" data-v="2">normal</button><button class="mini"
+      data-v="3">oft</button></span>
+      <em id="g_pause"></em></div>
+    <div id="g_list"></div>
+    <div class="note" id="g_none" style="display:none">Im Dateisystem dieses Displays fehlen die
+      mitgelieferten G&auml;ste. Entweder unten littlefs.bin aufspielen oder hier die Dateien aus
+      data/guests laden, auch alle zusammen oder als Zip.</div>
+    <div class="note" style="margin-top:12px">
+      <input type="file" id="g_file" accept=".json,.zip" multiple>
+      <button class="mini" id="g_add">G&auml;ste laden</button>
+      <span id="g_msg"></span>
+      <em>Ein Gast ist eine kleine .json-Datei: was sie zeichnet, wie es sich bewegt und bei welchem
+      Wetter es kommt. Geladen wird nur diese eine Datei, ohne neues Dateisystem und ohne Neustart;
+      mehrere Dateien oder ein Zip gehen auch. Eigene G&auml;ste bleiben erhalten, wenn ein neues
+      Dateisystem aufgespielt wird. <span id="g_sum"></span></em>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Nachtmodus</h2>
+    <form id="nightform" class="grid">
+      <label>Nachtmodus
+        <select name="night_on">
+          <option value="0">aus</option>
+          <option value="1">ein</option>
+        </select>
+        <em>Hintergrundbeleuchtung nachts aus</em></label>
+      <label>Beginn
+        <input name="night_start" type="time" step="60">
+        <em>ab dann dunkel</em></label>
+      <label>Ende
+        <input name="night_end" type="time" step="60">
+        <em>ab dann wieder hell</em></label>
+      <label>Wieder dunkel nach
+        <input name="night_wake_min" type="number" min="1" max="60" step="1">
+        <em>Minuten ohne Ber&uuml;hrung</em></label>
+    </form>
+    <div class="note">
+      <button class="mini" id="night_save">Speichern</button>
+      <span id="night_msg"></span>
+      <em>Nachts schaltet ein Tippen die Beleuchtung ein. Dann l&auml;sst sich das Display bedienen wie am Tag, bis es wieder dunkel wird.</em>
+    </div>
+  </section>
+
+  <section class="card wide" id="scdcard" style="display:none">
+    <h2>CO&#8322;-Sensor <span id="scd_name"></span></h2>
+    <form id="scdform" class="grid">
+      <label>Grenze &bdquo;erh&ouml;ht&ldquo;
+        <input name="co2_warn" type="number" min="500" max="4900" step="50">
+        <em>ppm, ab hier gelb &ndash; Vorgabe 1000</em></label>
+      <label>Grenze &bdquo;hoch&ldquo;
+        <input name="co2_alarm" type="number" min="600" max="5000" step="50">
+        <em>ppm, ab hier rot &ndash; Vorgabe 2000</em></label>
+      <label>H&ouml;he &uuml;ber dem Meer
+        <input name="altitude_m" type="number" min="-400" max="4000" step="1">
+        <em>m, f&uuml;r die Druckkorrektur des CO&#8322;-Werts</em></label>
+      <label>Temperatur-Offset
+        <input name="scd_t_off" type="number" min="0" max="20" step="0.1">
+        <em>&deg;C Eigenerw&auml;rmung, Vorgabe 4 &ndash; gr&ouml;&szlig;er = k&uuml;hlere Anzeige</em></label>
+    </form>
+    <div class="note">
+      <button class="mini" id="scd_save">Speichern</button>
+      <span id="scd_msg"></span>
+      <em>Die Grenzen gelten f&uuml;r Anzeige, L&uuml;ftungsempfehlung und Home Assistant.
+      Zeigt das Display mehr als ein Vergleichsthermometer, den Offset um die
+      Differenz erh&ouml;hen.</em>
+    </div>
+  </section>
+
+  <section class="card wide" id="bmecard">
+    <h2>Sensorkorrektur BME280</h2>
+    <form id="bmeform" class="grid">
+      <label>Temperatur-Faktor
+        <input name="bme_t_gain" type="number" min="0.5" max="2" step="0.001">
+        <em>1 = keine Korrektur</em></label>
+      <label>Temperatur-Offset
+        <input name="bme_t_off" type="number" min="-20" max="20" step="0.01">
+        <em>&deg;C, 0 = keine Korrektur</em></label>
+      <label>Feuchte-Faktor
+        <input name="bme_h_gain" type="number" min="0.5" max="2" step="0.001">
+        <em>1 = keine Korrektur</em></label>
+      <label>Feuchte-Offset
+        <input name="bme_h_off" type="number" min="-50" max="50" step="0.01">
+        <em>%RH, 0 = keine Korrektur</em></label>
+      <label>Druck-Faktor
+        <input name="bme_p_gain" type="number" min="0.5" max="2" step="0.001">
+        <em>1 = keine Korrektur</em></label>
+      <label>Druck-Offset
+        <input name="bme_p_off" type="number" min="-50" max="50" step="0.01">
+        <em>hPa, 0 = keine Korrektur</em></label>
+    </form>
+    <div class="note">
+      Angezeigt wird <b>Rohwert &times; Faktor + Offset</b>. Die Werkskalibrierung
+      des Sensors steckt bereits im Rohwert; das hier korrigiert nur den Rest.
+      Ein Punkt &mdash; ges&auml;ttigtes Kochsalz h&auml;lt 75,5 %RH bei 20 &deg;C
+      &mdash; ergibt den Offset, zwei Punkte trennen Faktor und Offset.
+    </div>
+    <div class="note">
+      <button class="mini" id="bme_save">Speichern</button>
+      <button class="mini" id="bme_reset">Keine Korrektur</button>
+      <span id="bme_msg"></span>
+    </div>
+    <div class="note">
+      <button class="mini" id="clim_clear">Verlauf l&ouml;schen</button>
+      <span id="clim_msg"></span>
+      <em>L&ouml;scht 24&nbsp;h und 365&nbsp;d Verlauf samt Datei. Alte Messwerte
+      sind mit der alten Korrektur gespeichert und werden nicht umgerechnet.</em>
+    </div>
+  </section>
+
+  <section class="card wide" id="keycard">
+    <h2>Zugangsdaten</h2>
+    <form id="keyform" class="grid" autocomplete="off">
+      <label>OpenWeather-Key
+        <input name="ow" type="password" maxlength="64" autocomplete="off"
+               spellcheck="false">
+        <em id="k_ow">&ndash;</em></label>
+      <label>Google-Key
+        <input name="google" type="password" maxlength="64" autocomplete="off"
+               spellcheck="false">
+        <em id="k_google">&ndash;</em></label>
+      <label>FlightAware-Key (AeroAPI)
+        <input name="aero" type="password" maxlength="64" autocomplete="off"
+               spellcheck="false">
+        <em id="k_aero">&ndash;</em></label>
+      <label>Web-Passwort
+        <input name="webpw" type="password" maxlength="64" autocomplete="new-password">
+        <em id="k_web">&ndash;</em></label>
+      <label>Web-Passwort wiederholen
+        <input name="webpw2" type="password" maxlength="64" autocomplete="new-password">
+        <em>Benutzer: admin</em></label>
+    </form>
+    <div class="note">
+      <button class="mini" id="k_save">Pr&uuml;fen und speichern</button>
+      <button class="mini" id="k_gdel">Google-Key l&ouml;schen</button>
+      <button class="mini" id="k_adel">FlightAware-Key l&ouml;schen</button>
+      <button class="mini" id="k_wdel">Web-Passwort entfernen</button>
+      <span id="k_msg"></span>
+      <em>Neue Keys werden vor dem Speichern mit einer echten Abfrage gepr&uuml;ft und nur
+      gespeichert, wenn sie funktionieren &ndash; verschl&uuml;sselt mit einem Schl&uuml;ssel,
+      der im eFuse des Chips steckt und sich nicht auslesen l&auml;sst. Die Seite zeigt
+      gespeicherte Keys nie, nur ihre letzten vier Zeichen.</em>
+      <em>Sicherer Speicher: <span id="k_store">&ndash;</span></em>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Home Assistant (MQTT)</h2>
+    <form id="mqttform" class="grid">
+      <label>MQTT
+        <select name="enabled">
+          <option value="0">aus</option>
+          <option value="1">ein</option>
+        </select>
+        <em>sendet die Werte an den Broker</em></label>
+      <label>Broker
+        <input name="host" type="text" maxlength="63" autocomplete="off"
+               spellcheck="false">
+        <em>IP-Adresse des Rechners mit Home Assistant</em></label>
+      <label>Port
+        <input name="port" type="number" min="1" max="65535" step="1">
+        <em>Mosquitto: 1883</em></label>
+      <label>Benutzer
+        <input name="user" type="text" maxlength="32" autocomplete="off"
+               spellcheck="false">
+        <em>leer = ohne Anmeldung</em></label>
+      <label>Passwort
+        <input name="pass" type="password" maxlength="64"
+               autocomplete="new-password">
+        <em id="mq_pass">leer lassen = unver&auml;ndert</em></label>
+      <label>Topic
+        <input name="base" type="text" maxlength="48" autocomplete="off"
+               spellcheck="false">
+        <em>Pr&auml;fix aller Nachrichten</em></label>
+      <label>Intervall
+        <input name="interval_s" type="number" min="10" max="3600" step="10">
+        <em>Sekunden zwischen zwei Meldungen</em></label>
+      <label id="mq_mirror" style="display:none">Display im Browser
+        <select name="mirror">
+          <option value="0">aus</option>
+          <option value="1">ein</option>
+        </select>
+        <em>ansehen und bedienen, z.&thinsp;B. in einem Dashboard, auch ohne MQTT:
+        <a id="mq_mirror_url" href="/mirror" target="_blank">/mirror</a></em></label>
+    </form>
+    <div class="note">
+      <button class="mini" id="mq_save">Speichern</button>
+      <span id="mq_msg"></span>
+      <em>Status: <span id="mq_state">&ndash;</span></em>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>WLAN</h2>
+    <form id="wifiform" class="grid" autocomplete="off">
+      <label>Netzwerk
+        <select id="wf_pick"><option value="">&hellip;</option></select>
+        <em id="wf_scan">suche Netzwerke &hellip;</em></label>
+      <label>Netzwerkname (SSID)
+        <input name="ssid" maxlength="32" spellcheck="false">
+        <em>aus der Liste oder von Hand, z.&thinsp;B. f&uuml;r ein verstecktes Netz</em></label>
+      <label>Passwort
+        <input name="pass" type="password" maxlength="63" autocomplete="new-password">
+        <em id="wf_pass">&ndash;</em></label>
+    </form>
+    <div class="note">
+      <button class="mini" id="wf_save">Speichern</button>
+      <button class="mini" id="wf_rescan">Neu suchen</button>
+      <span id="wf_msg"></span>
+      <em>Verbunden mit <b id="wf_cur">&ndash;</b>. Nach dem Speichern startet das
+      Display neu und verbindet sich mit dem neuen Netz; danach ist es unter
+      <b id="wf_host">&ndash;</b> erreichbar. Klappt die Verbindung nicht, bleibt es beim
+      bisherigen Netz und meldet das hier.</em>
+    </div>
+    <div class="note">
+      <button class="mini" id="act_wifi">WLAN neu einrichten</button>
+      <span id="wf_act"></span>
+      <em>Nur f&uuml;r ein Netz, das von hier aus nicht erreichbar ist: l&ouml;scht die
+      Zugangsdaten und &ouml;ffnet das Einrichtungs-WLAN des Displays.</em>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Wartung</h2>
+    <div class="note">
+      <input type="file" id="fw_file" accept=".bin,.zip">
+      <button class="mini" id="fw_upload">Firmware / Daten aufspielen</button>
+      <span id="fw_msg"></span>
+      <em>firmware.bin aus .pio/build/&lt;Umgebung&gt;/ &ndash; f&uuml;r dieses Display:
+      <span id="fw_panel">&mdash;</span>. Oder littlefs.bin (&bdquo;Build Filesystem
+      Image&ldquo;) mit Symbolen und Bildern, gleich f&uuml;r alle Displays. Welche der
+      beiden Dateien es ist, erkennt das Display selbst. Beide gehen auch als Zip, einzeln
+      oder zusammen. Es startet danach neu; der Klimaverlauf und die Einstellungen bleiben
+      erhalten.</em>
+    </div>
+    <div class="note">
+      <button class="mini" id="act_restart">Neustart</button>
+      <button class="mini" id="act_loc">Standort neu bestimmen</button>
+      <span id="act_msg"></span>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>Protokoll</h2>
+    <pre id="logbox">&mdash;</pre>
+    <div class="note">
+      <button class="mini" id="log_reload">Neu laden</button>
+      <button class="mini" id="log_follow">Folgen: aus</button>
+      <a href="/api/log" target="_blank">Ganzes Protokoll</a>
+      <span id="log_meta"></span>
+      <em>Es liegt im Arbeitsspeicher des Displays und beginnt nach einem Neustart neu.</em>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Wetterdaten OpenWeather &middot; Radar und Pollen &copy; Deutscher Wetterdienst
+  &middot; Warnungen: Bundesamt f&uuml;r Bev&ouml;lkerungsschutz (NINA) &middot; Landkreise &copy; BKG (2026)
+  <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>
+  &middot; <a href="/api/status">/api/status</a>
+  &middot; <a href="/api/history?span=24h">/api/history</a>
+  &middot; <a href="/metrics">/metrics</a>
+  &middot; <a href="/api/log">/api/log</a>
+  &middot; <a href="/climate.dat">climate.dat</a>
+</footer>
+
+<script>
+/*  ---- language -----------------------------------------------------------------
+ *  The page is written in German; EN maps each German text to its English one.
+ *  T() is the lookup for what the script writes, translatePage() the one for what
+ *  is in the markup. The language is the display's own setting (/api/settings,
+ *  "lang"); it is remembered in the browser only so that the next visit does not
+ *  start in German for a moment. A text missing from EN stays German. */
+var LANG = 0;
+try { LANG = +(localStorage.getItem("wd_lang") || 0); } catch (e) {}
+var EN = /*<EN>*/{
+"Das ist ein Firmware-Update, kein Gast. Bitte weiter unten im Bereich „Wartung“ wählen, bei „Firmware / Daten aufspielen“.": "This is a firmware update, not a guest. Please choose it further down under “Maintenance”, at “Install firmware / data”.",
+"Datei": "File",
+"Datei gelöscht": "file deleted",
+"Datei zu groß": "file too large",
+"Der Wetterhimmel steht still (siehe Einstellungen), so kommt keiner.": "The weather sky stands still (see the settings), so none comes.",
+"Die Zip-Datei enthält mehrere passende Dateien. Bitte nur eine davon hineinpacken.": "The zip file contains more than one file that fits. Please pack only one of them.",
+"Die Zip-Datei ist auf eine Art gepackt, die diese Seite nicht kennt. Bitte als normales Zip packen.": "The zip file is packed in a way this page does not know. Please pack it as an ordinary zip.",
+"Die Zip-Datei ist beschädigt.": "The zip file is damaged.",
+"Die Zip-Datei ist mit einem Passwort geschützt.": "The zip file is protected by a password.",
+"Dieser Browser kann keine Zip-Dateien entpacken. Bitte die entpackte Datei wählen.": "This browser cannot unpack zip files. Please choose the unpacked file.",
+"Eigene:": "Own:",
+"Ein Gast ist eine kleine .json-Datei: was sie zeichnet, wie es sich bewegt und bei welchem Wetter es kommt. Geladen wird nur diese eine Datei, ohne neues Dateisystem und ohne Neustart; mehrere Dateien oder ein Zip gehen auch. Eigene Gäste bleiben erhalten, wenn ein neues Dateisystem aufgespielt wird.": "A guest is a small .json file: what it draws, how that moves, and in which weather it comes. Only this one file is loaded, without a new filesystem and without a restart; several files or a zip work too. Your own guests are kept when a new filesystem is installed.",
+"Erst die Firmware und dann das Dateisystem (Symbole und Bilder) aufspielen?\n\nDas dauert etwa zwei Minuten, und das Display startet dabei zweimal neu. Bitte diese Seite so lange offen lassen. Klimaverlauf und Einstellungen bleiben erhalten.": "Install the firmware first and then the filesystem (symbols and pictures)?\n\nThis takes about two minutes, and the display restarts twice. Please keep this page open until then. The climate history and the settings are kept.",
+"Gäste am Himmel": "Guests in the sky",
+"Gäste laden": "Load guests",
+"Im Dateisystem dieses Displays fehlen die mitgelieferten Gäste. Entweder unten littlefs.bin aufspielen oder hier die Dateien aus data/guests laden, auch alle zusammen oder als Zip.": "The filesystem of this display lacks the guests that come with it. Either install littlefs.bin below, or load the files from data/guests here, also all at once or as a zip.",
+"In der Zip-Datei ist keine Firmware für dieses Display:": "The zip file has no firmware for this display:",
+"In der Zip-Datei sind keine Gäste (.json).": "There are no guests (.json) in the zip file.",
+"Kein OpenWeather-Key gespeichert – ohne ihn gibt es keine Vorhersage und keine Luftqualität. Bitte unten unter": "No OpenWeather key stored – without it there is no forecast and no air quality. Please enter it below under",
+"Löschen": "Delete",
+"Zeigen": "Show",
+"Zugangsdaten": "Credentials",
+"ausgeschaltet": "switched off",
+"eigener": "own",
+"eingeschaltet": "switched on",
+"eintragen.": ".",
+"OpenWeather-Key": "OpenWeather key",
+"Google-Key": "Google key",
+"Web-Passwort": "Web password",
+"Web-Passwort wiederholen": "Repeat web password",
+"Benutzer: admin": "User: admin",
+"Prüfen und speichern": "Check and save",
+"Google-Key löschen": "Remove Google key",
+"FlightAware-Key (AeroAPI)": "FlightAware key (AeroAPI)",
+"FlightAware-Key löschen": "Remove FlightAware key",
+"ersetzt den mitgelieferten": "replaces the one that came with the display",
+"jetzt nicht:": "not now:",
+"kann jetzt kommen": "can come now",
+"keiner – optional: Strecken, die hexdb.io und adsbdb.com nicht kennen; die Prüfung kostet eine Abfrage": "none – optional: routes that hexdb.io and adsbdb.com do not know; the check costs one query",
+"FlightAware-Key löschen?\n\nOhne ihn zeigt die Flugzeugseite nur Strecken von hexdb.io und adsbdb.com.": "Remove the FlightAware key?\n\nWithout it the aircraft page shows only routes from hexdb.io and adsbdb.com.",
+"FlightAware-Abfragen pro Tag": "FlightAware queries per day",
+"kommt gleich, sobald die Wetterseite mit animiertem Himmel zu sehen ist": "comes in a moment, once the weather page with its moving sky is visible",
+"löschen?": "– delete it?",
+"löschen? Danach kommt wieder der mitgelieferte.": "– delete it? The one that came with the display then takes its place again.",
+"mitgeliefert": "comes with the display",
+"normal": "normal",
+"nur mit FlightAware-Key und nur, wenn hexdb.io und adsbdb.com keine Strecke kennen; 0 = nie": "only with a FlightAware key and only when hexdb.io and adsbdb.com know no route; 0 = never",
+"kein Key gespeichert": "no key stored",
+"heute %1 von %2 Abfragen, %3 Strecken gefunden": "today %1 of %2 queries, %3 routes found",
+"Web-Passwort entfernen": "Remove web password",
+"Neue Keys werden vor dem Speichern mit einer echten Abfrage geprüft und nur gespeichert, wenn sie funktionieren – verschlüsselt mit einem Schlüssel, der im eFuse des Chips steckt und sich nicht auslesen lässt. Die Seite zeigt gespeicherte Keys nie, nur ihre letzten vier Zeichen.": "New keys are checked with a real request before they are stored, and stored only if they work – encrypted with a key that sits in the chip's eFuse and cannot be read out. The page never shows a stored key, only its last four characters.",
+"Sicherer Speicher:": "Secure storage:",
+"noch keiner – nötig für Vorhersage und Luftqualität": "none yet – needed for the forecast and air quality",
+"keiner – optional: Standort per WLAN und Ortsname": "none – optional: position from WiFi, and the place name",
+"gesetzt – leer lassen = unverändert": "set – leave empty = unchanged",
+"keines – Änderungen sind ohne Anmeldung möglich": "none – changes need no login",
+"eingerichtet, Schlüssel in eFuse": "set up, key in eFuse",
+"oft": "often",
+"selten": "rarely",
+"virtuelles eFuse – nur zum Test, nach einem Reset weg": "virtual eFuse – for testing only, gone after a reset",
+"noch nicht eingerichtet – wird beim ersten Speichern angelegt": "not set up yet – created at the first save",
+"von": "of",
+"von 6 eFuse-Schlüsselblöcken frei": "of 6 eFuse key blocks free",
+"Kein freier eFuse-Schlüsselblock – verschlüsseltes Speichern ist nicht möglich.": "No free eFuse key block – encrypted storage is not possible.",
+"Erstes Speichern: sicheren Speicher einrichten?": "First save: set up secure storage?",
+"Dafür schreibt das Display einmalig einen Zufallsschlüssel in einen freien eFuse-Schlüsselblock des Chips. Das ist endgültig: der Block bleibt belegt, und der Schlüssel lässt sich nie auslesen, auch nicht über USB. Wird die Platine getauscht oder ihr Flash gelöscht, müssen die Keys neu eingegeben werden.\n\nGeschrieben wird nur, wenn die Prüfung erfolgreich ist.": "For this the display writes a random key, once, into a free eFuse key block of the chip. This is permanent: the block stays used, and the key can never be read out, not even over USB. If the board is replaced or its flash erased, the keys have to be entered again.\n\nIt is only written if the check succeeds.",
+"nicht gespeichert": "not stored",
+"prüfe ...": "checking ...",
+"keine Antwort vom Display": "no answer from the display",
+"Web-Passwörter stimmen nicht überein": "the web passwords do not match",
+"Web-Passwort: mindestens 8 Zeichen": "web password: at least 8 characters",
+"nichts eingegeben": "nothing entered",
+"Google-Key löschen?\n\nOhne ihn bestimmt das Display seinen Standort nicht mehr neu und benutzt den gespeicherten.": "Remove the Google key?\n\nWithout it the display no longer determines its position and uses the stored one.",
+"Web-Passwort entfernen?\n\nDanach kann jeder im Netz die Einstellungen ändern und Firmware aufspielen.": "Remove the web password?\n\nAfterwards anyone on the network can change the settings and upload firmware.",
+"%RH, 0 = keine Korrektur": "%RH, 0 = no correction",
+"(leer)": "(empty)",
+", lade neu": ", reloading",
+", pausiert": ", paused",
+", veraltet": ", stale",
+". Oder littlefs.bin („Build Filesystem Image“) mit Symbolen und Bildern, gleich für alle Displays. Welche der beiden Dateien es ist, erkennt das Display selbst. Beide gehen auch als Zip, einzeln oder zusammen. Es startet danach neu; der Klimaverlauf und die Einstellungen bleiben erhalten.": ". Or littlefs.bin (“Build Filesystem Image”) with the symbols and pictures, the same for all displays. The display tells the two apart by itself. Either may come in a zip, or both in one. It restarts afterwards; the climate history and the settings are kept.",
+". Die Werkskalibrierung des Sensors steckt bereits im Rohwert; das hier korrigiert nur den Rest. Ein Punkt — gesättigtes Kochsalz hält 75,5 %RH bei 20 °C — ergibt den Offset, zwei Punkte trennen Faktor und Offset.": ". The sensor's factory calibration is already in the raw value; this only corrects the rest. One point — saturated table salt holds 75.5 %RH at 20 °C — gives the offset, two points separate factor and offset.",
+". Nach dem Speichern startet das Display neu und verbindet sich mit dem neuen Netz; danach ist es unter": ". After saving, the display restarts and joins the new network; it can then be reached at",
+". gezeigt)": " shown)",
+"0 = durch jeden Stundenwert, 6 = am ruhigsten": "0 = through every hourly value, 6 = smoothest",
+"1 = keine Korrektur": "1 = no correction",
+"1 = nur die hellsten, 4 = Stadthimmel, 5,5 = sehr dunkler Ort": "1 = only the brightest, 4 = town sky, 5.5 = very dark site",
+"1 Jahr": "1 year",
+"24 Stunden": "24 hours",
+"7 Tage": "7 days",
+"Adresse": "Address",
+"Angezeigt wird": "Shown is",
+"Automatisch: 30 s": "Automatic: 30 s",
+"Automatisch: aus": "Automatic: off",
+"Außen": "Outdoor",
+"Bahndaten von CelesTrak, einmal am Tag": "orbit data from CelesTrak, once a day",
+"Beginn": "Start",
+"Benutzer": "User",
+"Bilddauer": "Frame time",
+"Bilder": "Frames",
+"Bildern": "frames",
+"CO₂ ppm": "CO₂ ppm",
+"CO₂-Sensor": "CO₂ sensor",
+"DWD-Id, 10 bis 120 in Zehnerschritten": "DWD id, 10 to 120 in steps of ten",
+"Das Display startet neu und versucht das neue Netz. Klappt die Verbindung nicht, kehrt es zum bisherigen Netz zurück; diese Seite sagt dann, warum.": "The display restarts and tries the new network. If the connection fails, it goes back to the previous network; this page then says why.",
+"Dekodierzeit": "Decode time",
+"Di": "Tu",
+"Die Grenzen gelten für Anzeige, Lüftungsempfehlung und Home Assistant. Zeigt das Display mehr als ein Vergleichsthermometer, den Offset um die Differenz erhöhen.": "The limits apply to the display, the ventilation advice and Home Assistant. If the display reads higher than a reference thermometer, raise the offset by the difference.",
+"Display neu starten?": "Restart the display?",
+"Display, Statusseite und Home Assistant": "Display, status page and Home Assistant",
+"Do": "Th",
+"Druck & Lüften": "Pressure & airing",
+"Druck-Faktor": "Pressure factor",
+"Druck-Offset": "Pressure offset",
+"Einstellungen": "Settings",
+"Empfehlung": "Advice",
+"Ende": "End",
+"Endpause": "End pause",
+"Fehler": "error",
+"Feuchte-Faktor": "Humidity factor",
+"Feuchte-Offset": "Humidity offset",
+"Firmware / Daten aufspielen": "Install firmware / data",
+"Folgen: 5 s": "Follow: 5 s",
+"Folgen: aus": "Follow: off",
+"Ganzes Protokoll": "Full log",
+"Wie oft einer kommt:": "How often one comes:",
+"alle 1 bis 2 Minuten einer, je nach Wetter, Uhrzeit und Jahreszeit": "one every 1 to 2 minutes, by the weather, the hour and the season",
+"alle 3 bis 5 Minuten einer, je nach Wetter, Uhrzeit und Jahreszeit": "one every 3 to 5 minutes, by the weather, the hour and the season",
+"alle 8 bis 15 Minuten einer, je nach Wetter, Uhrzeit und Jahreszeit": "one every 8 to 15 minutes, by the weather, the hour and the season",
+"keine Gäste, nachts auch keine Planeten": "no guests, and no planets at night",
+"von höchstens": "of at most",
+"von insgesamt": "of",
+"Es liegt im Arbeitsspeicher des Displays und beginnt nach einem Neustart neu.":
+  "It is kept in the display's memory and starts anew after a restart.",
+"Fr": "Fr",
+"Gesamten Klimaverlauf löschen?\n\n24 h und 365 d samt Datei. Das kann nicht rückgängig gemacht werden.": "Clear the whole climate history?\n\n24 h and 365 d including the file. This cannot be undone.",
+"Geschwindigkeit der Animation": "Speed of the animation",
+"Gespeicherten Standort verwerfen?\n\nDas Display startet neu und bestimmt ihn dabei neu.": "Discard the stored location?\n\nThe display restarts and determines it again.",
+"Grenze „erhöht“": "Limit “raised”",
+"Grenze „hoch“": "Limit “high”",
+"Heap frei": "Heap free",
+"Hintergrundbeleuchtung nachts aus": "backlight off at night",
+"Home Assistant (MQTT)": "Home Assistant (MQTT)",
+"Display im Browser": "Display in the browser",
+"ansehen und bedienen, z. B. in einem Dashboard, auch ohne MQTT:": "look at it and operate it, e.g. in a dashboard; works without MQTT, too:",
+"Höchstes HW": "Highest high water",
+"Höhe über dem Meer": "Altitude above sea level",
+"IP-Adresse des Rechners mit Home Assistant": "IP address of the computer running Home Assistant",
+"ISS, Tiangong, Hubble": "ISS, Tiangong, Hubble",
+"Innen": "Indoor",
+"Intervall": "Interval",
+"Keine Korrektur": "No correction",
+"Klima": "Climate",
+"Lage": "Outlook",
+"Laufzeit": "Uptime",
+"Luft": "Air",
+"Luftdruck": "Pressure",
+"Luftdruck hPa": "Pressure hPa",
+"Luftdruck, 3 h": "Pressure, 3 h",
+"Luftfeuchte": "Humidity",
+"Luftfeuchte %": "Humidity %",
+"Luftqualität": "Air quality",
+"Löscht 24 h und 365 d Verlauf samt Datei. Alte Messwerte sind mit der alten Korrektur gespeichert und werden nicht umgerechnet.": "Clears the 24 h and 365 d history and its file. Old readings are stored with the old correction and are not converted.",
+"Mi": "We",
+"Minuten je Bild, Vielfaches von 5": "minutes per frame, multiple of 5",
+"Minuten ohne Berührung": "minutes without a touch",
+"Minuten voraus,": "minutes ahead,",
+"Mit diesem Netz verbinden?": "Join this network?",
+"Mo": "Mo",
+"Mondphase": "Moon phase",
+"Mosquitto: 1883": "Mosquitto: 1883",
+"NORAD-Nummern, durch Komma getrennt, bis zu 8": "NORAD numbers, comma-separated, up to 8",
+"Nachrichten gesendet": "messages sent",
+"Nachtmodus": "Night mode",
+"Nachts schaltet ein Tippen die Beleuchtung ein. Dann lässt sich das Display bedienen wie am Tag, bis es wieder dunkel wird.": "At night a tap switches the backlight on. The display then works as during the day until it goes dark again.",
+"Netzwerk": "Network",
+"Netzwerke gefunden": "networks found",
+"Netzwerkname (SSID)": "Network name (SSID)",
+"Netzwerkname fehlt": "network name missing",
+"Neu laden": "Reload",
+"Neu suchen": "Search again",
+"Neumond": "new moon",
+"Neustart": "Restart",
+"Neustart …": "Restarting …",
+"Nur für ein Netz, das von hier aus nicht erreichbar ist: löscht die Zugangsdaten und öffnet das Einrichtungs-WLAN des Displays.": "Only for a network that cannot be reached from here: deletes the credentials and opens the display's setup WiFi.",
+"Nächstes HW": "Next high water",
+"Nächstes NW": "Next low water",
+"PSRAM frei": "PSRAM free",
+"Passwort": "Password",
+"Passwort: 8 bis 63 Zeichen": "Password: 8 to 63 characters",
+"Pegel": "Gauge",
+"Pegel (BSH-Id)": "Tide gauge (BSH id)",
+"Pollenflug": "Pollen",
+"Pollenregion": "Pollen region",
+"Protokoll": "Log",
+"Prozent, 25 bis 200, 100 = normal": "Percent, 25 to 200, 100 = normal",
+"Präfix aller Nachrichten": "prefix of all messages",
+"Punkte,": "points,",
+"Radar": "Radar",
+"Radar-Maßstab": "Radar scale",
+"Radarbild": "Radar image",
+"Regen jetzt": "rain now",
+"Regen, Schnee und Wolken hinter dem Sonnenbogen; aus = stehendes Bild": "Rain, snow and clouds behind the arc of the sun; off = still picture",
+"Regenradar": "Rain radar",
+"Region + 1 bis 9, oder -1": "region + 1 to 9, or -1",
+"Rohwert × Faktor + Offset": "raw value × factor + offset",
+"Sa": "Sa",
+"Satelliten": "Satellites",
+"Flugzeuge": "Aircraft",
+"Raumklima": "Indoor climate",
+"Luft & Pollen": "Air & pollen",
+"Seiten und Warnungen": "Pages and warnings",
+"Seiten auf dem Display": "Pages on the display",
+"mit den Wetterwarnungen; DWD, alle 5 min": "with the weather warnings; DWD, every 5 min",
+"kein eigener Abruf": "no request of its own",
+"BSH, alle 15 min": "BSH, every 15 min",
+"kein Abruf; der Verlauf wird immer aufgezeichnet": "no request; the history is always recorded",
+"OpenWeather und DWD, alle 30 min und alle 3 h": "OpenWeather and DWD, every 30 min and every 3 h",
+"Amtliche Warnungen": "Official warnings",
+"Katastrophenwarnungen (NINA)": "Civil protection warnings (NINA)",
+"als rotes Band auf der Wetterseite, wenn der Standort im Warngebiet liegt oder höchstens 5 km entfernt": "as a red band on the weather page, if the position is in the warned area or at most 5 km from it",
+"Dunkles Display einschalten": "Light a dark display",
+"nie": "never",
+"bei schweren Warnungen": "for severe warnings",
+"bei jeder Warnung": "for every warning",
+"nachts; es bleibt an, bis die Warnung geschlossen oder aufgehoben ist": "at night; it stays on until the warning has been closed or lifted",
+"Abgeschaltete Seiten werden beim Wischen übersprungen und rufen nichts ab; ihre Werte fehlen dann auch hier und in Home Assistant. Die Wetterseite bleibt immer an.": "Pages that are switched off are skipped when swiping and request nothing; their values are then missing here and in Home Assistant as well. The weather page always stays on.",
+"Warnungen:": "Warnings:",
+"Seite abgeschaltet": "page switched off",
+"abgeschaltet": "switched off",
+"noch nicht abgefragt": "not asked yet",
+"keine für": "none for",
+"für": "for",
+"geprüft": "checked",
+"gültig bis": "valid until",
+"am Display geschlossen": "closed on the display",
+"im Warngebiet": "in the warned area",
+"km entfernt": "km away",
+"Gebiet:": "Area:",
+"Was zu tun ist": "What to do",
+"Der Text wird noch geladen.": "The text is still being loaded.",
+"fragt nur ab, solange sie offen ist; Daten:": "only asks while it is open; data:",
+"Seite": "Page",
+"Sekunden zwischen zwei Meldungen": "seconds between two messages",
+"Sensorkorrektur BME280": "BME280 sensor correction",
+"So": "Su",
+"Sonne": "Sun",
+"Speichern": "Save",
+"Standort neu bestimmen": "Determine location again",
+"Standort verworfen, Neustart …": "Location discarded, restarting …",
+"Status:": "Status:",
+"Stauwasser": "slack water",
+"Sternkarte: Sterne bis Größe": "Star map: stars down to magnitude",
+"Stunden": "Hourly",
+"Stundenkurve glätten": "Smooth hourly curve",
+"System": "System",
+"Taupunkt": "Dew point",
+"Teilregion": "Subregion",
+"Temperatur °C": "Temperature °C",
+"Temperatur-Faktor": "Temperature factor",
+"Temperatur-Offset": "Temperature offset",
+"UV-Index": "UV index",
+"Verbindung abgebrochen": "connection lost",
+"das Display antwortet nicht": "the display does not answer",
+"das Display antwortet nicht, neuer Versuch": "the display does not answer, trying again,",
+"Verbunden mit": "Connected to",
+"Verlauf": "History",
+"Verlauf löschen": "Clear history",
+"Vollmond": "full moon",
+"WLAN": "WiFi",
+"WLAN neu einrichten": "Set up WiFi again",
+"WLAN-Abbrüche": "WiFi drops",
+"WLAN-Zugangsdaten löschen?\n\nDas Display startet neu, ist dann NICHT mehr unter dieser Adresse erreichbar und öffnet sein Einrichtungs-WLAN. Name und Passwort dafür stehen auf dem Display.": "Delete the WiFi credentials?\n\nThe display restarts, can then NO longer be reached at this address and opens its setup WiFi. Its name and password are shown on the display.",
+"Wartung": "Maintenance",
+"Wasserstand": "Water level",
+"Weitere Satelliten": "More satellites",
+"Werte angemeldet,": "values announced,",
+"Wetter": "Weather",
+"Wetterdaten OpenWeather · Radar und Pollen © Deutscher Wetterdienst · Warnungen: Bundesamt für Bevölkerungsschutz (NINA) · Landkreise © BKG (2026)": "Weather data OpenWeather · radar and pollen © Deutscher Wetterdienst · warnings: Bundesamt für Bevölkerungsschutz (NINA) · counties © BKG (2026)",
+"Wetterhimmel animieren": "Animate the weather sky",
+"Wieder dunkel nach": "Dark again after",
+"Wind": "Wind",
+"Zeitraum": "Span",
+"Zeitschritt": "Time step",
+"Zugangsdaten gelöscht – weiter am Display": "Credentials deleted – continue at the display",
+"Zurücksetzen": "Reset",
+"ab dann dunkel": "dark from then on",
+"ab dann wieder hell": "lit again from then on",
+"abnehmend halb": "waning gibbous",
+"abnehmende Sichel": "waning crescent",
+"abs. Feuchte": "Abs. humidity",
+"als neue Firmware aufspielen?\n\nDas Display startet danach neu.": "install as new firmware?\n\nThe display restarts afterwards.",
+"als neues Dateisystem (Symbole und Bilder) aufspielen?\n\nDer Klimaverlauf bleibt erhalten. Das Display startet danach neu.": "install as new filesystem (symbols and pictures)?\n\nThe climate history is kept. The display restarts afterwards.",
+"weder Firmware noch Dateisystem – firmware.bin oder littlefs.bin wählen": "neither firmware nor filesystem – choose firmware.bin or littlefs.bin",
+" kB belegt": " kB in use",
+"lese Datei …": "reading file …",
+"Diese Firmware ist für ein anderes Board:": "This firmware is for another board:",
+"Dieses Display ist:": "This display is:",
+"Die Datei sagt nicht, für welches Board sie ist: eine Firmware von vor dem 5.12.2026 oder ein anderes Programm.": "The file does not say which board it is for: a firmware from before 5 Dec 2026, or another program.",
+"Mit der falschen Firmware bleibt der Bildschirm dunkel oder das Display startet nicht mehr. Dann hilft nur noch das USB-Kabel.\n\nTrotzdem aufspielen?": "With the wrong firmware the screen stays dark, or the display does not start any more. Then only the USB cable helps.\n\nInstall it anyway?",
+"aus": "off",
+"aus der Liste oder von Hand, z. B. für ein verstecktes Netz": "from the list or by hand, e.g. for a hidden network",
+"außen": "outdoor",
+"die ca. 160 hellsten": "the ~160 brightest",
+"ein": "on",
+"erhöht": "raised",
+"erreichbar. Klappt die Verbindung nicht, bleibt es beim bisherigen Netz und meldet das hier.": ". If the connection fails, it stays on the previous network and says so here.",
+"erstes Viertel": "first quarter",
+"fallend": "falling",
+"fehlgeschlagen": "failed",
+"firmware.bin aus .pio/build/<Umgebung>/ – für dieses Display:": "firmware.bin from .pio/build/<environment>/ – for this display:",
+"geladen": "loaded",
+"gelöscht": "cleared",
+"gering": "low",
+"gering-mittel": "low-moderate",
+"geschrieben": "written",
+"gespeichert": "saved",
+"gespeichert – leer lassen = unverändert": "saved – leave empty = unchanged",
+"gespeichert, Neustart …": "saved, restarting …",
+"gut": "good",
+"hPa, 0 = keine Korrektur": "hPa, 0 = no correction",
+"hoch": "high",
+"innen": "indoor",
+"kB geschrieben, Neustart …": "kB written, restarting …",
+"kB von": "kB of",
+"kein Pegel eingestellt": "no tide gauge set",
+"kein Regen": "no rain",
+"keine": "none",
+"keine Datei gewählt": "no file chosen",
+"keine Daten": "no data",
+"keine-gering": "none-low",
+"keines gespeichert (offenes Netz)": "none saved (open network)",
+"leer": "empty",
+"leer = ohne Anmeldung": "empty = no login",
+"leer lassen = unverändert": "leave empty = unchanged",
+"letztes Viertel": "last quarter",
+"lösche ...": "clearing ...",
+"m je Pixel, 50 bis 2000": "m per pixel, 50 to 2000",
+"m, für die Druckkorrektur des CO₂-Werts": "m, for the pressure correction of the CO₂ reading",
+"min je Punkt, ab": "min per point, since",
+"mittel": "moderate",
+"mittel-hoch": "moderate-high",
+"ms extra auf dem letzten Bild": "ms extra on the last frame",
+"ms je Bild": "ms per frame",
+"noch keines gespeichert": "none saved yet",
+"nur ISS": "ISS only",
+"offen": "open",
+"ordentlich": "fair",
+"ppm, ab hier gelb – Vorgabe 1000": "ppm, amber from here – default 1000",
+"ppm, ab hier rot – Vorgabe 2000": "ppm, red from here – default 2000",
+"schlecht": "poor",
+"sehr schlecht": "very poor",
+"sendet die Werte an den Broker": "sends the values to the broker",
+"setze zurück ...": "resetting ...",
+"speichere ...": "saving ...",
+"steigend": "rising",
+"suche Netzwerke …": "searching for networks …",
+"unverändert": "unchanged",
+"volle Auflösung": "full resolution",
+"von max": "of max",
+"warte auf Daten": "waiting for data",
+"wie in wasserstand.bsh.de/…, Vorgabe hamburg_st-pauli, leer = aus": "as in wasserstand.bsh.de/…, default hamburg_st-pauli, empty = off",
+"zunehmend halb": "waxing gibbous",
+"zunehmende Sichel": "waxing crescent",
+"zurückgesetzt": "reset",
+"°C Eigenerwärmung, Vorgabe 4 – größer = kühlere Anzeige": "°C self-heating, default 4 – larger = cooler reading",
+"°C, 0 = keine Korrektur": "°C, 0 = no correction",
+"µg/m³, voller Balken = Grenzwert": "µg/m³, full bar = limit",
+"übertrage …": "uploading …",
+"– auswählen –": "– choose –",
+"– das Display meldet sich nicht zurück": "– the display does not respond",
+"– die Firmware davor ist aufgespielt": "– the firmware before it is installed",
+"— angepasst:": "— adjusted:"
+}/*</EN>*/;
+var _dec = document.createElement("textarea");
+function plain(s){ _dec.innerHTML = s; return _dec.value; }
+function T(s){
+  if (!LANG || s === null || s === undefined) return s;
+  var k = plain(String(s));
+  if (EN.hasOwnProperty(k)) return EN[k];
+  var t = k.replace(/^\s+|\s+$/g, "");
+  if (t && EN.hasOwnProperty(t)) return k.replace(t, EN[t]);
+  return s;
+}
+function loc(){ return LANG ? "en-GB" : "de-DE"; }
+/*  Every text node and the attributes people read, translated from the German
+ *  that is kept on the node - so the page can switch back and forth in place. */
+function translatePage(){
+  document.documentElement.lang = LANG ? "en" : "de";
+  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), n;
+  while ((n = w.nextNode())){
+    var p = n.parentNode && n.parentNode.nodeName;
+    if (p === "SCRIPT" || p === "STYLE" || p === "PRE") continue;
+    if (n._de === undefined){
+      if (!/[A-Za-z\u00c0-\u017f]{2}/.test(n.nodeValue)) continue;
+      n._de = n.nodeValue;
+    }
+    var de = n._de, key = de.replace(/\s+/g, " ").replace(/^ | $/g, "");
+    if (LANG && EN.hasOwnProperty(key)){
+      var lead = de.match(/^\s*/)[0], tail = de.match(/\s*$/)[0];
+      if (/^[.,;:)]/.test(EN[key])) lead = "";   /* "<b>x</b> erreichbar." -> "<b>x</b>." */
+      n.nodeValue = lead + EN[key] + tail;
+    }
+    else n.nodeValue = de;
+  }
+  var a = document.querySelectorAll("[placeholder],[title]");
+  for (var i = 0; i < a.length; i++){
+    ["placeholder", "title"].forEach(function(at){
+      if (!a[i].hasAttribute(at)) return;
+      var de = a[i]["_de_" + at] = a[i]["_de_" + at] || a[i].getAttribute(at);
+      a[i].setAttribute(at, LANG && EN[de] ? EN[de] : de);
+    });
+  }
+}
+/*  Called with the language the display reports. Switches in place, without a
+ *  reload: the markup from the German kept on each node, the rest by asking the
+ *  device again, whose answers then come in the new language. */
+function setLang(l){
+  l = +l ? 1 : 0;
+  try { localStorage.setItem("wd_lang", String(l)); } catch (e) {}
+  if (l === LANG) return;
+  LANG = l;
+  translatePage();
+  /*  settingsLoad() calls back here with the same language, which returns above. */
+  civGen = -1;
+  poll(); history(); settingsLoad(); mqttLoad(false); wifiLoad(false); radarLoad();
+  secretsLoad();
+}
+
+var PAGES = ["Wetter","Radar","Stunden","Klima","Luft","Pegel","Flugzeuge"];
+var AQI   = ["","gut","ordentlich","mittel","schlecht","sehr schlecht"];
+var AQICOL= ["","#4ad97f","#9ed94a","#ffe24a","#ffb14a","#ff5c5c"];
+var POLLEN= ["keine","keine-gering","gering","gering-mittel","mittel",
+             "mittel-hoch","hoch"];
+var PCOL  = ["#2b3a33","#4ad97f","#9ed94a","#ffe24a","#ffb14a","#ff8a3d","#ff5c5c"];
+/*  moon_phase is the firmware's icon index, 0..23 with 0 at new moon, folded onto
+ *  the eight principal phases. */
+var MOON  = ["Neumond","zunehmende Sichel","erstes Viertel","zunehmend halb",
+             "Vollmond","abnehmend halb","letztes Viertel","abnehmende Sichel"];
+var WDAY  = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+var span = "24h", histAt = 0;
+
+function $(id){ return document.getElementById(id); }
+function set(id, txt){ var e = $(id); if (e) e.innerHTML = txt; }
+/*  Whatever comes from outside - names of networks and places, the texts of the weather
+ *  services, messages - goes through this before it becomes part of markup. */
+function esc(s){
+  return s === null || s === undefined ? "" :
+         String(s).replace(/[&<>"]/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; });
+}
+function num(v, d, unit){
+  if (v === null || v === undefined) return '<span class="na">&mdash;</span>';
+  return v.toFixed(d) + (unit || "");
+}
+function dur(s){
+  var d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+  return (d ? d + " d " : "") + h + " h " + m + " min";
+}
+function hhmm(ts){
+  if (!ts) return "&mdash;";
+  var d = new Date(ts*1000);
+  return ("0"+d.getHours()).slice(-2) + ":" + ("0"+d.getMinutes()).slice(-2);
+}
+
+function bar(label, frac, val, col){
+  var w = Math.max(0, Math.min(1, frac)) * 100;
+  return '<div class="bar"><i>' + label + '</i>' +
+         '<u><s style="width:' + w.toFixed(0) + '%;background:' + col + '"></s></u>' +
+         '<b>' + val + '</b></div>';
+}
+
+/*  The official warnings. They come with their texts from a request of their own, and
+ *  only when something about them has changed. What is written in them comes from many
+ *  hands, so it goes into the page as text, never as markup. */
+var civGen = -1;
+function el(tag, text){ var e = document.createElement(tag); e.textContent = text; return e; }
+function dayTime(ts){
+  var d = new Date(ts * 1000);
+  return T(WDAY[d.getDay()]) + " " + d.toLocaleDateString(loc(), {day: "numeric", month: "numeric"}) + " " + hhmm(ts);
+}
+/*  FlightAware, the aircraft page's third source of routes: how much of today's limit
+ *  is used. */
+function paintFa(f){
+  set("fa_state", !f.key ? T("kein Key gespeichert")
+                         : T("heute %1 von %2 Abfragen, %3 Strecken gefunden")
+                             .replace("%1", f.today).replace("%2", f.limit).replace("%3", f.found));
+}
+function paintNina(n){
+  var t = !n.on ? T("abgeschaltet")
+        : n.msg ? '<span class="bad">' + esc(n.msg) + "</span>"
+        : !n.checked ? T("noch nicht abgefragt")
+        : (n.n ? n.n + " " + T("für") : T("keine für")) + " " + esc(n.places);
+  if (n.on && n.checked) t += ", " + T("geprüft") + " " + hhmm(n.checked);
+  set("nina_state", t);
+  if (n.gen === civGen) return;
+  civGen = n.gen;
+  if (!n.n){ $("civil").innerHTML = ""; $("civil").className = ""; return; }
+  fetch("/api/warnings").then(function(r){ return r.json(); }).then(function(w){
+    var box = $("civil"), was = {};
+    [].forEach.call(box.children, function(d){ if (d.open) was[d.dataset.id] = 1; });
+    box.innerHTML = "";
+    w.forEach(function(x){
+      var d = document.createElement("details"), s = el("summary", x.title);
+      var sub = [x.severity_txt, x.sender];
+      if (x.sent)    sub.push(dayTime(x.sent));
+      if (x.expires) sub.push(T("gültig bis") + " " + dayTime(x.expires));
+      if (x.closed)  sub.push(T("am Display geschlossen"));
+      s.appendChild(el("span", sub.filter(Boolean).join(" \u00b7 ")));
+      d.appendChild(s);
+      d.dataset.id = x.id; d.open = !!was[x.id];
+      var where = x.km === null ? "" : x.km < 0.05 ? T("im Warngebiet") : x.km.toLocaleString(loc()) + " " + T("km entfernt");
+      if (x.area || where) d.appendChild(el("p", T("Gebiet:") + " " + [x.area, where].filter(Boolean).join(" \u2013 ")));
+      d.appendChild(el("p", x.text || T("Der Text wird noch geladen.")));
+      if (x.advice) d.appendChild(el("p", T("Was zu tun ist") + ":\n" + x.advice));
+      box.appendChild(d);
+    });
+    box.className = w.length ? "on" : "";
+  }).catch(function(){ civGen = -1; });
+}
+
+function paint(s){
+  $("dot").className = "dot ok";
+  set("loc", esc(s.location.address));
+  set("clock", s.time || "--:--");
+
+  set("in_t",  num(s.in.t, 1, " &deg;C"));
+  set("in_rh", num(s.in.rh, 1, " %"));
+  set("in_p",  num(s.in.p, 1, " hPa"));
+  /*  CO2 with an SCD4x, pressure with a BME280: the row the device cannot fill
+   *  is not shown, and neither is the card of settings that go with the SCD4x. */
+  var hasCo2 = !!s.in.has_co2;
+  $("row_co2").style.display = hasCo2 ? "" : "none";
+  $("row_p").style.display   = hasCo2 ? "none" : "";
+  $("scdcard").style.display = hasCo2 ? "" : "none";
+  $("bmecard").style.display = hasCo2 ? "none" : "";
+  set("scd_name", esc(s.in.sensor));
+  if (hasCo2){
+    var lv = s.in.co2_level;
+    set("in_co2", s.in.co2 === null ? '<span class="na">&mdash;</span>'
+        : '<span style="color:' + CO2COL[lv] + '">' + s.in.co2.toFixed(0)
+          + " ppm</span>" + '<span class="sub">' + T(CO2TXT[lv]) + "</span>");
+  }
+  set("in_td", num(s.in.td, 1, " &deg;C"));
+  set("in_ah", num(s.in.ah, 1, " g/m&sup3;"));
+
+  set("out_t",  num(s.out.t, 1, " &deg;C"));
+  set("out_rh", num(s.out.rh, 0, " %"));
+  set("out_td", num(s.out.td, 1, " &deg;C"));
+  set("out_w",  s.out.bft === null ? "&mdash;"
+                : (s.out.bft + " Bft " + esc(s.out.dir_txt)));
+  set("out_uvi", num(s.out.uvi, 1, ""));
+
+  var tr = s.trend_3h;
+  if (tr === null) set("trend", '<span class="na">&mdash;</span>');
+  else set("trend", (tr > 0 ? "+" : "") + tr.toFixed(1) + " hPa"
+                  + '<span class="sub">' + esc(s.trend_txt) + "</span>");
+  set("vent", esc(s.vent) || "&mdash;");
+  set("sun", hhmm(s.sunrise) + " &ndash; " + hhmm(s.sunset));
+  set("moon", T(MOON[Math.round(s.moon_phase / 3) % 8]));
+
+  var r = s.radar;
+  set("rain", r.next_rain_min === null ? '<span class="na">&mdash;</span>'
+      : (r.next_rain_min === 0 ? T("Regen jetzt")
+         : (r.next_rain_min < 0 ? T("kein Regen") : "in " + r.next_rain_min + " min")));
+  $("radcard").style.display = r.off ? "none" : "";
+  set("rad_frames", r.off ? "&mdash;" : r.frames + " (" + (r.shown + 1) + T(". gezeigt)"));
+  set("rad_ms", r.off ? "&mdash;" : r.decode_ms + " ms");
+  set("rad_state", r.off ? T("Seite abgeschaltet") : T(["leer","ok","Fehler"][r.state] || "?")
+      + (r.stale ? T(", veraltet") : "") + (r.paused ? T(", pausiert") : "")
+      + (r.msg ? " &ndash; " + esc(r.msg) : ""));
+
+  var a = s.air;
+  if (a.valid){
+    set("aqi", '<span style="color:' + AQICOL[a.aqi] + '">' + T(AQI[a.aqi])
+               + '</span><span class="sub">AQI ' + a.aqi + "</span>");
+    /*  The limits come from the firmware (air_reference), not from a second copy
+     *  here, so the bars mean the same thing on the panel and in the browser. */
+    var ref = a.ref || [25,50,40,120];
+    var vals = [["PM2.5",a.pm2_5],["PM10",a.pm10],
+                ["NO<sub>2</sub>",a.no2],["O<sub>3</sub>",a.o3]];
+    var html = "";
+    for (var i = 0; i < vals.length; i++){
+      var v = vals[i][1], f = v === null ? 0 : v / ref[i];
+      html += bar(vals[i][0], f, v === null ? "&mdash;" : v.toFixed(0),
+                  f > 1 ? "#ff5c5c" : (f > 0.6 ? "#ffb14a" : "#4ad97f"));
+    }
+    set("aq_bars", html + '<div class="note">' + T("&micro;g/m&sup3;, voller Balken = Grenzwert")
+        + "</div>");
+  } else {
+    set("aqi", '<span class="na">&mdash;</span>');
+    set("aq_bars", '<div class="note">' + (a.off ? T("Seite abgeschaltet") : esc(a.msg) || T("keine Daten")) + "</div>");
+  }
+
+  var p = s.pollen, ph = "";
+  if (p.valid){
+    for (var j = 0; j < p.names.length; j++){
+      var sev = p.today[j];
+      ph += bar(esc(p.names[j]), sev < 0 ? 0 : sev / 6,
+                sev < 0 ? "&mdash;" : T(POLLEN[sev]),
+                sev < 0 ? "#2b3a33" : PCOL[sev]);
+    }
+    set("pollen_reg", esc(p.part || p.region));
+    set("pollen_upd", esc(p.updated));
+  } else {
+    ph = '<div class="note">' + (p.off ? T("Seite abgeschaltet") : esc(p.msg) || T("keine Daten")) + "</div>";
+    set("pollen_reg", ""); set("pollen_upd", "");
+  }
+  set("pollen_bars", ph);
+
+  set("up", dur(s.uptime_s));
+  set("wifi", esc(s.wifi.ssid) || "&mdash;");
+  set("rssi", s.wifi.rssi + " dBm" + '<span class="sub">' + s.wifi.ip + "</span>");
+  set("wdrops", s.wifi.drops ? s.wifi.drops + '<span class="sub">' + esc(s.wifi.drop) + "</span>" : "0");
+  set("heap", (s.heap/1024).toFixed(0) + " kB" +
+      (s.heap_low !== undefined ? " (min " + (s.heap_low/1024).toFixed(0) + " kB)" : ""));
+  set("psram", (s.psram/1024).toFixed(0) + T(" kB von ")
+      + (s.psram_total/1048576).toFixed(0) + " MB");
+  set("page", T(PAGES[s.page]) || s.page);
+  set("build", s.build ? (s.version ? s.version + ", " : "") + s.build : "&mdash;");
+  set("host", s.host ? '<a href="http://' + s.host + '/">' + s.host + "</a>" : "&mdash;");
+  set("fw_panel", s.panel || "&mdash;");
+  ownBoard = s.board || "";
+
+  /*  Water level: metres above NHN, times as the panel prints them. A tide more
+   *  than a day ahead gets its weekday, so "03:15" cannot be read as tonight. */
+  var E = s.elbe || {};
+  function dhm(ts){
+    if (!ts) return "&mdash;";
+    var d = new Date(ts * 1000), far = (ts * 1000 - Date.now()) > 20 * 3600 * 1000;
+    return (far ? T(WDAY[d.getDay()]) + " " : "") + hhmm(ts);
+  }
+  function mm(v){ return v === null || v === undefined ? "&mdash;"
+                         : (v >= 0 ? "+" : "") + v.toFixed(2) + " m"; }
+  if (E.valid){
+    var tr = E.trend > 0.05 ? T("steigend") : (E.trend < -0.05 ? T("fallend") : T("Stauwasser"));
+    set("tide_now", mm(E.now) + " NHN" + '<span class="sub">' + tr + "</span>");
+    var cc = ["#4ad97f", "#ffb14a", "#ff5c5c", "#ff4dff"][E.cls] || "#9aa4ad";
+    set("tide_cls", '<span style="color:' + cc + '">' + (esc(E.cls_txt) || "&mdash;") + "</span>");
+    var hw = null, nw = null;
+    for (var q = 0; q < (E.tides || []).length; q++){
+      if (E.tides[q].hw && !hw) hw = E.tides[q];
+      if (!E.tides[q].hw && !nw) nw = E.tides[q];
+    }
+    set("tide_hw",   hw ? dhm(hw.t) + " &middot; " + mm(hw.m) : "&mdash;");
+    set("tide_nw",   nw ? dhm(nw.t) + " &middot; " + mm(nw.m) : "&mdash;");
+    set("tide_peak", E.peak === null || E.peak === undefined ? "&mdash;"
+                     : dhm(E.peak_t) + " &middot; " + mm(E.peak));
+    set("tide_src", esc(E.label || E.station) + " &middot; BSH"
+                    + (E.warning ? ": " + esc(E.warning) : "")
+                    + (E.msg ? ' <span class="bad">' + esc(E.msg) + "</span>" : ""));
+  }
+  else {
+    set("tide_now", '<span class="na">&mdash;</span>');
+    ["tide_cls","tide_hw","tide_nw","tide_peak"].forEach(function(k){ set(k, "&mdash;"); });
+    set("tide_src", E.off ? T("Seite abgeschaltet")
+                    : E.station ? (esc(E.msg) || T("warte auf Daten")) : T("kein Pegel eingestellt"));
+  }
+
+  if (s.nina) paintNina(s.nina);
+  if (s.fa) paintFa(s.fa);
+
+  var w = $("warn");
+  if (s.alerts && s.alerts.length){
+    var t = "";
+    for (var k = 0; k < s.alerts.length; k++){
+      t += "<b>" + esc(s.alerts[k].event) + "</b>" + hhmm(s.alerts[k].start)
+           + " &ndash; " + hhmm(s.alerts[k].end) + " &middot; "
+           + esc(s.alerts[k].sender);
+    }
+    w.innerHTML = t; w.className = "on";
+  } else { w.className = ""; }
+}
+
+/*  A sparkline per channel: two polylines over a shared, auto-scaled axis, with a
+ *  gap wherever the log has no data so a power cut is not drawn as a straight
+ *  line across it. */
+function spark(svgId, rangeId, a, b, dp){
+  var svg = $(svgId), W = 600, H = 58, lo = Infinity, hi = -Infinity, i, v;
+  for (i = 0; i < a.length; i++){
+    v = a[i]; if (v !== null){ if (v < lo) lo = v; if (v > hi) hi = v; }
+    v = b[i]; if (v !== null){ if (v < lo) lo = v; if (v > hi) hi = v; }
+  }
+  if (lo > hi){ svg.innerHTML = ""; set(rangeId, ""); return; }
+  if (hi - lo < 1e-6){ lo -= 1; hi += 1; }
+  var pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+  set(rangeId, lo.toFixed(dp) + " &hellip; " + hi.toFixed(dp));
+
+  function path(arr, col){
+    var segs = [], cur = [];
+    for (var k = 0; k < arr.length; k++){
+      if (arr[k] === null){ if (cur.length > 1) segs.push(cur); cur = []; continue; }
+      var x = arr.length < 2 ? 0 : k * W / (arr.length - 1);
+      var y = H - 3 - (arr[k] - lo) / (hi - lo) * (H - 6);
+      cur.push(x.toFixed(1) + "," + y.toFixed(1));
+    }
+    if (cur.length > 1) segs.push(cur);
+    var out = "";
+    for (var m = 0; m < segs.length; m++){
+      out += '<polyline fill="none" stroke="' + col + '" stroke-width="1.6" '
+           + 'vector-effect="non-scaling-stroke" points="' + segs[m].join(" ")
+           + '"/>';
+    }
+    return out;
+  }
+  svg.innerHTML = '<rect width="600" height="58" fill="#10151b"/>'
+                + path(b, "#86cfe8") + path(a, "#ffe24a");
+}
+
+/*  The CO2 trace: one series, drawn in the colour of the band each stretch lies in,
+ *  with the two limits as dashed lines. The axis starts at 400 ppm and always
+ *  reaches past the first limit, as on the panel. */
+var CO2COL = ["#4ad97f", "#ffb14a", "#ff5c5c"];
+var CO2TXT = ["gut", "erh&ouml;ht", "hoch"];
+function sparkCo2(a, warn, alarm){
+  var svg = $("c_c"), W = 600, H = 58, lo = 400, hi = warn + 200, i, any = false;
+  for (i = 0; i < a.length; i++) if (a[i] !== null){ any = true; if (a[i] > hi) hi = a[i]; }
+  $("chart_c").style.display = any ? "" : "none";
+  if (!any){ svg.innerHTML = ""; return; }
+  hi = Math.ceil(hi / 200) * 200;
+  set("r_c", lo + " &hellip; " + hi);
+  function X(k){ return a.length < 2 ? 0 : k * W / (a.length - 1); }
+  function Y(v){ if (v < lo) v = lo; return H - 3 - (v - lo) / (hi - lo) * (H - 6); }
+  function lvl(v){ return v >= alarm ? 2 : (v >= warn ? 1 : 0); }
+  var out = '<rect width="600" height="58" fill="#10151b"/>', lim = [warn, alarm];
+  for (i = 0; i < 2; i++) if (lim[i] < hi)
+    out += '<line x1="0" x2="600" y1="' + Y(lim[i]).toFixed(1) + '" y2="'
+         + Y(lim[i]).toFixed(1) + '" stroke="' + CO2COL[i + 1]
+         + '" stroke-width="1" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>';
+  for (i = 1; i < a.length; i++){
+    if (a[i] === null || a[i - 1] === null) continue;
+    out += '<line x1="' + X(i - 1).toFixed(1) + '" y1="' + Y(a[i - 1]).toFixed(1)
+         + '" x2="' + X(i).toFixed(1) + '" y2="' + Y(a[i]).toFixed(1)
+         + '" stroke="' + CO2COL[lvl(a[i])]
+         + '" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  }
+  svg.innerHTML = out;
+}
+
+function history(){
+  fetch("/api/history?span=" + span).then(function(r){ return r.json(); })
+    .then(function(h){
+      spark("c_t", "r_t", h.t_in, h.t_out, 1);
+      spark("c_h", "r_h", h.h_in, h.h_out, 0);
+      spark("c_p", "r_p", h.p_in, h.p_out, 0);
+      sparkCo2(h.co2 || [], h.co2_warn || 1000, h.co2_alarm || 2000);
+      set("h_meta", h.n + T(" Punkte, ") + (h.dt / 60).toFixed(0)
+                    + T(" min je Punkt, ab ") + new Date(h.first * 1000)
+                      .toLocaleString(loc()));
+      histAt = Date.now();
+    }).catch(function(){});
+}
+
+/*  Around everything the page asks for by itself every few seconds: not while an image is
+ *  uploaded. The display answers one connection after the other and lets four wait; what
+ *  comes on top of them it drops without a word, the upload as well. */
+function unlessUploading(f){ return function(){ if (!$("fw_upload").disabled) f(); }; }
+/*  And for what is asked again in a moment, because the answer is not complete yet: that
+ *  waits until the upload is over. */
+function askAgain(f, ms){
+  var t = setInterval(unlessUploading(function(){ clearInterval(t); f(); }), ms);
+  return t;
+}
+
+function poll(){
+  fetch("/api/status").then(function(r){ return r.json(); })
+    .then(function(s){
+      paint(s);
+      if (Date.now() - histAt > 60000) history();
+    })
+    .catch(function(){ $("dot").className = "dot bad"; });
+}
+
+var tb = $("tabs").getElementsByTagName("button");
+for (var i = 0; i < tb.length; i++){
+  tb[i].onclick = function(){
+    for (var j = 0; j < tb.length; j++) tb[j].className = "";
+    this.className = "on"; span = this.getAttribute("data-span"); history();
+  };
+}
+
+/*  ---- radar image -----------------------------------------------------------
+ *  scale=2 is a quarter of the pixels: 115 kB from the 480 x 320 panel, 290 kB from
+ *  the 800 x 480 one. The cache-buster is required: without it the browser serves
+ *  the first frame forever, since the URL never changes. One at a time: the display
+ *  answers one request after the other, and an image can take longer than the 30 s. */
+var radAuto = 0, radBusy = false;
+function radarLoad(){
+  if (radBusy) return;
+  radBusy = true;
+  $("radimg").src = "/api/radar.bmp?scale=2&t=" + Date.now();
+}
+$("radimg").onload = function(){
+  radBusy = false;
+  set("rad_when", T("geladen ") + new Date().toLocaleTimeString(loc()));
+};
+$("radimg").onerror = function(){
+  radBusy = false;
+  set("rad_when", T("fehlgeschlagen"));
+};
+$("rad_reload").onclick = radarLoad;
+$("rad_auto").onclick = function(){
+  if (radAuto){ clearInterval(radAuto); radAuto = 0;
+                this.className = "mini"; this.textContent = T("Automatisch: aus"); }
+  else { radAuto = setInterval(unlessUploading(radarLoad), 30000); radarLoad();
+         this.className = "mini on"; this.textContent = T("Automatisch: 30 s"); }
+};
+
+/*  ---- settings ---------------------------------------------------------------
+ *  The form is filled from the device, never from what was typed last, so after a
+ *  save it shows what was actually stored — including anything the firmware
+ *  clamped on the way in. */
+function settingsLoad(){
+  fetch("/api/settings").then(function(r){ return r.json(); }).then(function(c){
+    /*  All forms are filled from the one endpoint: /api/settings carries the whole
+     *  settings_t, and which card a field is drawn on is a layout decision, not a
+     *  reason for a second request. */
+    var fs = [$("setform"), $("bmeform"), $("nightform"), $("scdform"), $("pageform")];
+    for (var i = 0; i < fs.length; i++)
+      if (fs[i]) for (var k in c) if (fs[i][k]){
+        if (fs[i][k].type === "checkbox") fs[i][k].checked = !!c[k];
+        else                              fs[i][k].value   = c[k];
+      }
+    set("framecount", c.radar_frames + T(" von max ") + c.radar_frames_max
+                      + T(" Bildern"));
+    /*  Only a board that paints the weather behind the arc of the sun sends these two. */
+    var sk = document.querySelectorAll(".skyonly");
+    for (i = 0; i < sk.length; i++) sk[i].style.display = c.sky_anim === undefined ? "none" : "";
+    if (c.lang !== undefined) setLang(c.lang);
+    if (c.sky_anim !== undefined){ GUESTS.anim = c.sky_anim; guestsOften(c.sky_guests); guestsLoad(); }
+  }).catch(function(){});
+}
+/*  One poster for all forms. Each sends only its own fields, and the handler keeps
+ *  the current value of anything absent, so saving the correction factors cannot
+ *  disturb the radar settings and the other way round. */
+function settingsPost(fid, mid){
+  var f = $(fid), b = [];
+  for (var i = 0; i < f.elements.length; i++){
+    var e = f.elements[i];
+    if (e.name) b.push(encodeURIComponent(e.name) + "="
+                       + encodeURIComponent(e.type === "checkbox" ? (e.checked ? 1 : 0) : e.value));
+  }
+  set(mid, T("speichere ..."));
+  fetch("/api/settings", {method: "POST", body: b.join("&"),
+        headers: {"Content-Type": "application/x-www-form-urlencoded"}})
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      var m = res.changed ? T("gespeichert") : T("unverändert");
+      if (res.refetching) m += T(", lade neu");
+      if (res.adjusted)   m += T(" — angepasst: ") + esc(res.adjusted);
+      set(mid, '<span class="' + (res.adjusted ? "bad" : "ok") + '">'
+               + m + "</span>");
+      settingsLoad();
+    })
+    .catch(function(){ set(mid, '<span class="bad">' + T("fehlgeschlagen") + '</span>'); });
+}
+$("set_save").onclick = function(){ settingsPost("setform", "set_msg"); };
+$("page_save").onclick = function(){ settingsPost("pageform", "page_msg"); };
+
+/*  ---- WLAN ---------------------------------------------------------------------
+ *  The list comes from a scan the display runs in the background; while it runs
+ *  the page asks again every two seconds. Picking a network fills the name field,
+ *  which stays editable for a hidden network. */
+var wfTimer = 0;
+function bars(rssi){
+  return rssi >= -55 ? "\u2582\u2584\u2586\u2588" : rssi >= -67 ? "\u2582\u2584\u2586"
+       : rssi >= -78 ? "\u2582\u2584" : "\u2582";
+}
+function wifiLoad(scan){
+  fetch("/api/wifi" + (scan ? "?scan=1" : "")).then(function(r){ return r.json(); })
+  .then(function(w){
+    var f = $("wifiform");
+    if (!f.ssid.value) f.ssid.value = w.ssid;
+    $("wf_cur").textContent = w.current ? w.current + " (" + w.rssi + " dBm, " + w.ip + ")" : "\u2013";
+    if (w.note && !$("wf_msg").textContent)
+      flag("wf_msg", /nicht übernommen|not taken/.test(w.note) ? "bad" : "ok", w.note);
+    $("wf_host").textContent = "http://" + w.host + "/";
+    set("wf_pass", w.pass_set ? T("gespeichert &ndash; leer lassen = unver&auml;ndert")
+                              : T("keines gespeichert (offenes Netz)"));
+    var p = $("wf_pick");
+    if (w.scanning){
+      set("wf_scan", T("suche Netzwerke &hellip;"));
+      clearInterval(wfTimer); wfTimer = askAgain(function(){ wifiLoad(false); }, 2000);
+      return;
+    }
+    p.innerHTML = "";
+    var o = document.createElement("option");
+    o.value = ""; o.textContent = T("– auswählen –"); p.appendChild(o);
+    for (var i = 0; i < w.networks.length; i++){
+      var n = w.networks[i];
+      o = document.createElement("option");
+      o.value = n.ssid;
+      o.textContent = bars(n.rssi) + "  " + n.ssid + (n.open ? "  (" + T("offen") + ")" : "");
+      if (n.ssid === f.ssid.value) o.selected = true;
+      p.appendChild(o);
+    }
+    set("wf_scan", w.networks.length + " " + T("Netzwerke gefunden"));
+  }).catch(function(){});
+}
+$("wf_pick").onchange = function(){
+  if (this.value) $("wifiform").ssid.value = this.value;
+};
+$("wf_rescan").onclick = function(){ wifiLoad(true); };
+$("wf_save").onclick = function(){
+  var f = $("wifiform");
+  var ssid = f.ssid.value.trim(), pass = f.pass.value;
+  if (!ssid){ set("wf_msg", '<span class="bad">' + T("Netzwerkname fehlt") + "</span>"); return; }
+  if (pass && (pass.length < 8 || pass.length > 63)){
+    set("wf_msg", '<span class="bad">' + T("Passwort: 8 bis 63 Zeichen") + "</span>"); return; }
+  if (!confirm(T("Mit diesem Netz verbinden?") + "\n\n" + ssid + "\n\n"
+               + T("Das Display startet neu und versucht das neue Netz. Klappt die Verbindung nicht, kehrt es zum bisherigen Netz zurück; diese Seite sagt dann, warum."))) return;
+  var burn = pass ? burnOk() : "";
+  if (burn === null){ flag("wf_msg", "bad", T("nicht gespeichert")); return; }
+  set("wf_msg", T("speichere ..."));
+  fetch("/api/wifi", {method: "POST",
+        body: "ssid=" + encodeURIComponent(ssid) + "&pass=" + encodeURIComponent(pass) + burn,
+        headers: {"Content-Type": "application/x-www-form-urlencoded"}})
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      f.pass.value = "";
+      if (res.saved){ set("wf_msg", '<span class="ok">' + T("gespeichert, Neustart …") + "</span>");
+                      waitBack("wf_msg", T("gespeichert")); }
+      else set("wf_msg", '<span class="bad">' + esc(T(res.error || "fehlgeschlagen")) + "</span>");
+    })
+    .catch(function(){ set("wf_msg", '<span class="bad">' + T("fehlgeschlagen") + "</span>"); });
+};
+$("bme_save").onclick = function(){ settingsPost("bmeform", "bme_msg"); };
+$("scd_save").onclick = function(){ settingsPost("scdform", "scd_msg"); };
+$("night_save").onclick = function(){ settingsPost("nightform", "night_msg"); };
+
+/*  "Keine Korrektur" writes the identity straight into the fields and saves, rather
+ *  than calling /api/settings/reset — that one forgets the whole namespace, radar
+ *  and pollen included, which is not what a button on the sensor card should do. */
+$("bme_reset").onclick = function(){
+  var f = $("bmeform");
+  f.bme_t_gain.value = 1; f.bme_t_off.value = 0;
+  f.bme_h_gain.value = 1; f.bme_h_off.value = 0;
+  f.bme_p_gain.value = 1; f.bme_p_off.value = 0;
+  settingsPost("bmeform", "bme_msg");
+};
+
+$("clim_clear").onclick = function(){
+  if (!confirm(T("Gesamten Klimaverlauf löschen?\n\n24 h und 365 d samt Datei. Das kann nicht rückgängig gemacht werden."))) return;
+  set("clim_msg", T("lösche ..."));
+  fetch("/api/climate/clear", {method: "POST"})
+    .then(function(r){ return r.json(); })
+    .then(function(){
+      set("clim_msg", '<span class="ok">' + T("gelöscht") + '</span>');
+      history();                      /* so the chart empties immediately */
+    })
+    .catch(function(){ set("clim_msg", '<span class="bad">' + T("fehlgeschlagen") + '</span>'); });
+};
+$("set_reset").onclick = function(){
+  set("set_msg", T("setze zurück ..."));
+  fetch("/api/settings/reset", {method: "POST"})
+    .then(function(){ set("set_msg", '<span class="ok">' + T("zurückgesetzt") + '</span>');
+                      settingsLoad(); })
+    .catch(function(){ set("set_msg", '<span class="bad">' + T("fehlgeschlagen") + '</span>'); });
+};
+
+/*  ---- maintenance ------------------------------------------------------------
+ *  After anything that restarts the device the page waits for it to answer again
+ *  and then reloads itself, so what is on screen afterwards is the new firmware's
+ *  page and not the old one still sitting in the tab. With `next` it does that instead,
+ *  and only once: while the display is away several questions can be waiting, and all of
+ *  them are answered when it is back. */
+function waitBack(mid, what, next){
+  var n = 0, back = false;
+  setTimeout(function(){
+    var t = setInterval(function(){
+      fetch("/api/status", {cache: "no-store"}).then(function(r){
+        if (!r.ok || back) return;
+        back = true;
+        clearInterval(t);
+        if (next) next(); else location.reload();
+      }).catch(function(){});
+      if (++n > 90){ clearInterval(t);
+        back = true;
+        $("fw_upload").disabled = false;
+        set(mid, '<span class="bad">' + what + T(" – das Display meldet sich nicht zurück")
+                 + "</span>"); }
+    }, 2000);
+  }, 6000);
+}
+
+/*  The device tells a firmware image from a filesystem image by their first bytes
+ *  (webserver.cpp); the page reads them too, to ask the right question first. A
+ *  filesystem image is the whole partition, about half of it empty (0xFF) at the
+ *  end: that tail is cut off, in whole 4 kB blocks, before the upload.
+ *
+ *  Either may come in a zip, or both in one. The zip is unpacked here, so the display
+ *  gets the same bytes as without it and its update code knows nothing of zips. With
+ *  both, the firmware goes first and the filesystem after the restart: the new images may
+ *  need the new firmware, and a firmware for another board is refused before anything else
+ *  is touched.
+ *
+ *  XMLHttpRequest rather than fetch(), because only it reports upload progress,
+ *  and several megabytes over WiFi is long enough to want it. */
+var FW_MAX = 16 << 20;                 /* the flash of every board: nothing larger fits */
+function fwKind(b){
+  if (b.length >= 1 && b[0] == 0xE9) return "app";
+  if (b.length >= 16 && String.fromCharCode.apply(null, b.subarray(8, 16)) == "littlefs") return "fs";
+  return "";
+}
+/*  The board a firmware image says it is for, or "": board_mark in webserver.cpp. */
+var ownBoard = "";
+function fwBoard(b){
+  var t = String.fromCharCode.apply(null, b.subarray(288, 320));
+  return t.indexOf("S3T-BRD\0") == 0 ? t.slice(8).split("\0")[0] : "";
+}
+/*  What fwRead() and fwPick() throw is a text for the user. */
+function fwBad(text){ return {text: text}; }
+function fwCrc(b){
+  var tab = new Int32Array(256), i, k, c;
+  for (i = 0; i < 256; i++){
+    for (c = i, k = 0; k < 8; k++) c = c & 1 ? c >>> 1 ^ 0xEDB88320 : c >>> 1;
+    tab[i] = c;
+  }
+  for (c = -1, i = 0; i < b.length; i++) c = tab[(c ^ b[i]) & 255] ^ c >>> 8;
+  return ~c >>> 0;
+}
+/*  One file of a zip, `size` bytes when unpacked. The browser's own inflate does it (all of
+ *  them since 2023, also without https). */
+function fwInflate(raw, size){
+  var un;
+  try { un = new DecompressionStream("deflate-raw"); }
+  catch (e) { throw fwBad(T("Dieser Browser kann keine Zip-Dateien entpacken. Bitte die entpackte Datei wählen.")); }
+  var rd = new Blob([raw]).stream().pipeThrough(un).getReader(), out = new Uint8Array(size), at = 0;
+  function more(){
+    return rd.read().then(function(r){
+      if (r.done) return at == size ? out : null;
+      if (at + r.value.length > size){ rd.cancel(); return null; }
+      out.set(r.value, at);
+      at += r.value.length;
+      return more();
+    });
+  }
+  return more().catch(function(){ return null; });
+}
+/*  The files in a zip that fits() by name and size, by the directory at its end: [{name, b}].
+ *  What is not one of ours after all, by keep(), is left out. */
+function unzip(b, fits, keep){
+  var v = new DataView(b.buffer, b.byteOffset, b.length), broken = T("Die Zip-Datei ist beschädigt."),
+      end = b.length - 22, low = Math.max(0, end - 65535), list = [], found = [], n, p, i;
+  while (end >= low && v.getUint32(end, true) != 0x06054B50) end--;
+  if (end < low) throw fwBad(broken);
+  n = v.getUint16(end + 10, true);
+  p = v.getUint32(end + 16, true);
+  for (i = 0; i < n; i++){
+    if (p + 46 > end || v.getUint32(p, true) != 0x02014B50) throw fwBad(broken);
+    var e = {flags: v.getUint16(p + 8, true), how: v.getUint16(p + 10, true), crc: v.getUint32(p + 16, true),
+             packed: v.getUint32(p + 20, true), size: v.getUint32(p + 24, true), at: v.getUint32(p + 42, true)},
+        nl = v.getUint16(p + 28, true);
+    e.name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)).split("/").pop();
+    if (fits(e)) list.push(e);
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return list.reduce(function(before, e){
+    return before.then(function(){
+      if (e.flags & 1) throw fwBad(T("Die Zip-Datei ist mit einem Passwort geschützt."));
+      if (e.how != 0 && e.how != 8)
+        throw fwBad(T("Die Zip-Datei ist auf eine Art gepackt, die diese Seite nicht kennt. Bitte als normales Zip packen."));
+      if (e.at + 30 > b.length || v.getUint32(e.at, true) != 0x04034B50) throw fwBad(broken);
+      var from = e.at + 30 + v.getUint16(e.at + 26, true) + v.getUint16(e.at + 28, true),
+          raw = b.subarray(from, from + e.packed);
+      if (raw.length != e.packed) throw fwBad(broken);
+      return e.how ? fwInflate(raw, e.size) : raw;
+    }).then(function(o){
+      if (!o || o.length != e.size || fwCrc(o) != e.crc) throw fwBad(broken);
+      if (keep(o)) found.push({name: e.name, b: o});
+    });
+  }, Promise.resolve()).then(function(){ return found; });
+}
+function isZip(b){ return b[0] == 0x50 && b[1] == 0x4B; }
+/*  Which of the images to install: {app, fs}, either may be missing. A build folder holds
+ *  more that looks like a firmware (bootloader.bin), and a zip may hold the firmware of
+ *  several boards: this display's own is taken. */
+function fwPick(files){
+  var fs   = files.filter(function(f){ return fwKind(f.b) == "fs"; }),
+      app  = files.filter(function(f){ return fwKind(f.b) == "app"; }),
+      mark = app.filter(function(f){ return fwBoard(f.b); }),
+      own  = mark.filter(function(f){ return fwBoard(f.b) == ownBoard; });
+  if (mark.length) app = mark;
+  if (own.length) app = own;
+  if (app.length > 1 && !own.length)
+    throw fwBad(T("In der Zip-Datei ist keine Firmware für dieses Display:") + " " + ownBoard);
+  if (app.length > 1 || fs.length > 1)
+    throw fwBad(T("Die Zip-Datei enthält mehrere passende Dateien. Bitte nur eine davon hineinpacken."));
+  if (!app.length && !fs.length)
+    throw fwBad(T("weder Firmware noch Dateisystem – firmware.bin oder littlefs.bin wählen"));
+  return {app: app[0], fs: fs[0]};
+}
+/*  Sends the jobs one after the other, each after the restart of the one before.
+ *
+ *  A display whose queue is full (unlessUploading() above) does not answer, and the browser
+ *  gives up, on Windows after 21 s; or it turns the connection down at once. Then the page
+ *  tries again by itself. Not once more than FW_UNSURE bytes are gone: from there on the
+ *  display is writing, and what became of it is for the user to see. Fewer say nothing: the
+ *  browser counts what it has handed to the computer's send buffer, about 100 kB, and that
+ *  before the display has taken any of it. `n` counts the new tries, FW_PAUSE_S has the
+ *  seconds before each: a queue full of silent connections takes up to half a minute to
+ *  empty, five seconds for each of them. */
+var FW_PAUSE_S = [2, 8, 15], FW_UNSURE = 131072;
+function fwSend(jobs, i, n){
+  n = n || 0;
+  var j = jobs[i], sent = false, step = jobs.length > 1 ? (i + 1) + "/" + jobs.length + " " + esc(j.name) + ": " : "";
+  function end(why){
+    $("fw_upload").disabled = false;
+    set("fw_msg", '<span class="bad">' + step + why + (i ? " " + T("– die Firmware davor ist aufgespielt") : "") + "</span>");
+  }
+  var fd = new FormData();
+  fd.append("firmware", j.blob, j.name);
+  var x = new XMLHttpRequest();
+  x.open("POST", "/update" + (j.force ? "?force=1" : ""));
+  x.upload.onprogress = function(ev){
+    if (ev.loaded > FW_UNSURE) sent = true;
+    if (ev.lengthComputable)
+      set("fw_msg", step + T("übertrage … ") + Math.round(100 * ev.loaded / ev.total) + " %");
+  };
+  x.onload = function(){
+    var r = {};
+    try { r = JSON.parse(x.responseText); } catch (e) {}
+    if (x.status == 200 && r.ok){
+      set("fw_msg", '<span class="ok">' + step + (r.bytes / 1024).toFixed(0)
+                    + T(" kB geschrieben, Neustart …") + "</span>");
+      waitBack("fw_msg", step + T("geschrieben"),
+               i + 1 < jobs.length ? function(){ fwSend(jobs, i + 1); } : null);
+    }
+    else end(T("fehlgeschlagen") + ": " + esc(r.error || ("HTTP " + x.status)));
+  };
+  x.onerror = function(){
+    if (sent) end(T("Verbindung abgebrochen"));
+    else if (n >= FW_PAUSE_S.length) end(T("das Display antwortet nicht"));
+    else {
+      set("fw_msg", step + T("das Display antwortet nicht, neuer Versuch") + " " + (n + 1) + "/" + FW_PAUSE_S.length + " …");
+      setTimeout(function(){ fwSend(jobs, i, n + 1); }, FW_PAUSE_S[n] * 1000);
+    }
+  };
+  if (!n) set("fw_msg", step + T("übertrage …"));
+  x.send(fd);
+}
+$("fw_upload").onclick = function(){
+  var f = $("fw_file").files[0];
+  if (!f){ set("fw_msg", '<span class="bad">' + T("keine Datei gewählt") + '</span>'); return; }
+  set("fw_msg", T("lese Datei …"));
+  f.arrayBuffer().then(function(buf){
+    var b = new Uint8Array(buf);
+    return isZip(b) ? unzip(b, function(e){ return e.size >= 4096 && e.size <= FW_MAX; }, fwKind)
+                    : [{name: f.name, b: b}];
+  }).then(fwPick).then(function(got){
+    var app = got.app, fs = got.fs, jobs = [], wrong = false, brd, end,
+        kB = function(n){ return (n / 1024).toFixed(0); }, head;
+    set("fw_msg", "");
+    if (app){
+      brd = fwBoard(app.b);
+      wrong = !brd || brd != ownBoard;
+      jobs.push({name: app.name, blob: new Blob([app.b]), force: wrong});
+      head = "„" + app.name + "“ (" + kB(app.b.length) + " kB)";
+      if (wrong && !confirm(head + "\n\n" + (brd
+                    ? T("Diese Firmware ist für ein anderes Board:") + " " + brd + "\n"
+                      + T("Dieses Display ist:") + " " + ownBoard
+                    : T("Die Datei sagt nicht, für welches Board sie ist: eine Firmware von vor dem 5.12.2026 oder ein anderes Programm."))
+                    + "\n\n" + T("Mit der falschen Firmware bleibt der Bildschirm dunkel oder das Display startet nicht mehr. Dann hilft nur noch das USB-Kabel.\n\nTrotzdem aufspielen?"))) return;
+      if (!wrong && !fs && !confirm(head + " " + T("als neue Firmware aufspielen?\n\nDas Display startet danach neu."))) return;
+    }
+    if (fs){
+      for (end = fs.b.length; end > 0 && fs.b[end - 1] == 0xFF; ) end--;
+      end = Math.min(fs.b.length, Math.ceil(end / 4096) * 4096);
+      jobs.push({name: fs.name, blob: new Blob([fs.b.subarray(0, end)])});
+      head = (app ? head + "\n" : "")
+             + "„" + fs.name + "“ (" + kB(fs.b.length) + " kB, " + kB(end) + T(" kB belegt") + ")";
+      if (!confirm(app
+            ? head + "\n\n" + T("Erst die Firmware und dann das Dateisystem (Symbole und Bilder) aufspielen?\n\nDas dauert etwa zwei Minuten, und das Display startet dabei zweimal neu. Bitte diese Seite so lange offen lassen. Klimaverlauf und Einstellungen bleiben erhalten.")
+            : head + " " + T("als neues Dateisystem (Symbole und Bilder) aufspielen?\n\nDer Klimaverlauf bleibt erhalten. Das Display startet danach neu."))) return;
+    }
+    $("fw_upload").disabled = true;
+    fwSend(jobs, 0);
+  }).catch(function(e){
+    set("fw_msg", '<span class="bad">' + esc(e && e.text || T("fehlgeschlagen")) + '</span>'); });
+};
+
+/*  ---- guests of the sky -------------------------------------------------------
+ *  The list comes with the reasons in the display's language. Names and reasons can come
+ *  out of a file somebody wrote, so nothing of them goes into the page unescaped. */
+var GUESTS = {list: [], bytes_max: 16384}, guestBusy = false;
+function guestsOften(v){
+  var l = $("g_often").querySelectorAll("button");
+  for (var i = 0; i < l.length; i++){
+    l[i].className = i == v ? "mini on" : "mini";
+    l[i].setAttribute("aria-pressed", i == v);
+  }
+  set("g_pause", [T("keine Gäste, nachts auch keine Planeten"), T("alle 8 bis 15 Minuten einer, je nach Wetter, Uhrzeit und Jahreszeit"),
+                  T("alle 3 bis 5 Minuten einer, je nach Wetter, Uhrzeit und Jahreszeit"),
+                  T("alle 1 bis 2 Minuten einer, je nach Wetter, Uhrzeit und Jahreszeit")][v]
+      + (v && !+GUESTS.anim ? '<br><span class="bad">' + T("Der Wetterhimmel steht still (siehe Einstellungen), so kommt keiner.") + "</span>" : ""));
+}
+/*  Kept at once and on its own, so that nothing typed into the forms gets lost. */
+$("g_often").onclick = function(ev){
+  var v = ev.target.getAttribute("data-v");
+  if (v === null) return;
+  fetch("/api/settings", {method: "POST", body: "sky_guests=" + v, headers: {"Content-Type": "application/x-www-form-urlencoded"}})
+    .then(function(r){ if (!r.ok) throw 0; guestsOften(+v); })
+    .catch(function(){ set("g_pause", '<span class="bad">' + T("fehlgeschlagen") + "</span>"); });
+};
+function guestsLoad(){
+  fetch("/api/guests", {cache: "no-store"}).then(function(r){ if (!r.ok) throw 0; return r.json(); })
+  .then(function(g){
+    var FROM = {firmware: "Firmware", image: T("mitgeliefert"), own: T("eigener")};
+    g.anim = GUESTS.anim;
+    GUESTS = g;
+    set("g_list", g.list.map(function(x, i){
+      var file = x.from != "firmware",
+          why = x.error ? '<em class="bad">' + esc(x.error) + "</em>"
+              : !x.on ? "<em>" + T("ausgeschaltet") + "</em>"
+              : !file ? "<em>" + esc(x.when) + "</em>"
+              : x.when ? "<em>" + T("jetzt nicht:") + " " + esc(x.when) + "</em>"
+              : '<em class="ok">' + T("kann jetzt kommen") + "</em>";
+      return '<div class="guest"><input type="checkbox" data-do="on" data-i="' + i + '"' + (x.on ? " checked" : "")
+        + ' aria-label="' + esc(x.name) + '"><span>' + esc(x.name) + '<span class="sub">' + FROM[x.from]
+        + (x.hides ? ", " + T("ersetzt den mitgelieferten") : "") + "</span></span><span>"
+        + (x.error ? "" : '<button class="mini" data-do="show" data-i="' + i + '">' + T("Zeigen") + "</button>")
+        + (file ? '<a class="mini" href="/api/guests/file?id=' + encodeURIComponent(x.id) + '">' + T("Datei") + "</a>" : "")
+        + (x.from == "own" ? '<button class="mini" data-do="del" data-i="' + i + '">' + T("Löschen") + "</button>" : "")
+        + "</span>" + why + "</div>";
+    }).join(""));
+    set("g_sum", T("Eigene:") + " " + g.own + " " + T("von höchstens") + " " + g.own_max + ", " + g.kb + " "
+                 + T("von") + " " + g.kb_max + " kB.");
+    $("g_none").style.display = g.shipped || g.own ? "none" : "";
+    if (g.unread) askAgain(guestsLoad, 1500);
+  }).catch(function(){});
+}
+function guestDo(what, x, done){
+  fetch("/api/guests/act", {method: "POST", body: "do=" + what + "&id=" + encodeURIComponent(x.id),
+        headers: {"Content-Type": "application/x-www-form-urlencoded"}})
+    .then(function(r){ return r.json(); })
+    .then(function(r){
+      set("g_msg", r.ok ? '<span class="ok">' + esc(x.name) + ": " + done + "</span>"
+                        : '<span class="bad">' + esc(x.name) + ": " + esc(r.error) + "</span>");
+      guestsLoad(); })
+    .catch(function(){ set("g_msg", '<span class="bad">' + T("fehlgeschlagen") + "</span>"); guestsLoad(); });
+}
+$("g_list").onclick = function(ev){
+  var e = ev.target, x = GUESTS.list[e.getAttribute("data-i")], what = e.getAttribute("data-do");
+  if (!x || !what) return;
+  if (what == "on") guestDo(e.checked ? "on" : "off", x, e.checked ? T("eingeschaltet") : T("ausgeschaltet"));
+  else if (what == "show") guestDo("show", x, T("kommt gleich, sobald die Wetterseite mit animiertem Himmel zu sehen ist"));
+  else if (confirm("„" + x.name + "“ " + (x.hides ? T("löschen? Danach kommt wieder der mitgelieferte.") : T("löschen?"))))
+    guestDo("del", x, T("Datei gelöscht"));
+};
+/*  One file after the other, each with its own answer. */
+function guestSend(files, i, good, bad){
+  if (i == files.length){
+    guestBusy = false;
+    set("g_msg", (good ? '<span class="ok">' + good + " " + T("geladen") + "</span>" : "")
+        + bad.map(function(t){ return '<em class="bad">' + esc(t) + "</em>"; }).join(""));
+    guestsLoad();
+    return;
+  }
+  var f = files[i], fd = new FormData();
+  function next(why){
+    if (why) bad.push(f.name + ": " + why); else good++;
+    guestSend(files, i + 1, good, bad);
+  }
+  if (f.b.length > GUESTS.bytes_max){ next(T("Datei zu groß")); return; }
+  set("g_msg", (i + 1) + "/" + files.length + " " + esc(f.name) + " …");
+  fd.append("guest", new Blob([f.b]), f.name);
+  fetch("/api/guests", {method: "POST", body: fd})
+    .then(function(r){ return r.json(); })
+    .then(function(r){ next(r.ok ? "" : r.error || T("fehlgeschlagen")); },
+          function(){ next(T("fehlgeschlagen")); });
+}
+/*  The guests in a chosen file. A firmware update, as a zip or as the .bin itself, belongs into
+ *  the other field, and this says so; it comes before the size, which such a file exceeds too.
+ *  Of a zip that is too large only the directory is read. */
+function guestRead(f, buf){
+  var b = new Uint8Array(buf), fw = !!fwKind(b), large = f.size > 4 << 20,
+      got = isZip(b) ? unzip(b, function(e){
+                         if (/\.bin$/i.test(e.name) && e.size >= 4096) fw = true;
+                         return !large && /^[^.].*\.json$/i.test(e.name) && e.size && e.size < 1 << 20;
+                       }, function(){ return true; })
+                     : Promise.resolve(fw || large ? [] : [{name: f.name, b: b}]);
+  return got.then(function(l){
+    if (fw && !l.length)
+      throw fwBad(f.name + ": " + T("Das ist ein Firmware-Update, kein Gast. Bitte weiter unten im Bereich „Wartung“ wählen, bei „Firmware / Daten aufspielen“."));
+    if (large) throw fwBad(f.name + ": " + T("Datei zu groß"));
+    return l;
+  });
+}
+$("g_add").onclick = function(){
+  var pick = [].slice.call($("g_file").files), all = [];
+  if (guestBusy) return;
+  if (!pick.length){ set("g_msg", '<span class="bad">' + T("keine Datei gewählt") + "</span>"); return; }
+  guestBusy = true;
+  set("g_msg", T("lese Datei …"));
+  pick.reduce(function(before, f){
+    return before.then(function(){
+      if (f.size > 64 << 20) throw fwBad(f.name + ": " + T("Datei zu groß"));
+      return f.arrayBuffer();
+    }).then(function(buf){ return guestRead(f, buf); }).then(function(l){ all = all.concat(l); });
+  }, Promise.resolve()).then(function(){
+    if (!all.length) throw fwBad(T("In der Zip-Datei sind keine Gäste (.json)."));
+    guestSend(all, 0, 0, []);
+  }).catch(function(e){
+    guestBusy = false;
+    set("g_msg", '<span class="bad">' + esc(e && e.text || T("fehlgeschlagen")) + "</span>"); });
+};
+
+/*  `at` is where the message goes: beside the button. */
+function act(at, url, question, done, back){
+  if (!confirm(question)) return;
+  set(at, "…");
+  fetch(url, {method: "POST"})
+    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(function(){
+      set(at, '<span class="ok">' + done + "</span>");
+      if (back) waitBack(at, done);
+    })
+    .catch(function(){ set(at, '<span class="bad">' + T("fehlgeschlagen") + '</span>'); });
+}
+$("act_restart").onclick = function(){
+  act("act_msg", "/api/restart", T("Display neu starten?"), T("Neustart …"), true); };
+$("act_loc").onclick = function(){
+  act("act_msg", "/api/location/forget",
+      T("Gespeicherten Standort verwerfen?\n\nDas Display startet neu und bestimmt ihn dabei neu."),
+      T("Standort verworfen, Neustart …"), true); };
+$("act_wifi").onclick = function(){
+  act("wf_act", "/api/wifi/forget",
+      T("WLAN-Zugangsdaten löschen?\n\nDas Display startet neu, ist dann NICHT mehr unter dieser Adresse erreichbar und öffnet sein Einrichtungs-WLAN. Name und Passwort dafür stehen auf dem Display."),
+      T("Zugangsdaten gelöscht – weiter am Display"), false); };
+
+/*  ---- log ---------------------------------------------------------------------*/
+var logFollow = 0;
+function logLoad(){
+  var all = 0;
+  fetch("/api/log?tail=32768").then(function(r){
+    all = +r.headers.get("X-Log-Size") || 0;
+    return r.text();
+  }).then(function(t){
+    var box = $("logbox");
+    box.textContent = t || T("(leer)");
+    box.scrollTop = box.scrollHeight;
+    set("log_meta", (t.length / 1024).toFixed(1) + " " + T("von insgesamt") + " "
+                    + (Math.max(all, t.length) / 1024).toFixed(1) + " kB, "
+                    + new Date().toLocaleTimeString(loc()));
+  }).catch(function(){});
+}
+$("log_reload").onclick = logLoad;
+$("log_follow").onclick = function(){
+  if (logFollow){ clearInterval(logFollow); logFollow = 0;
+                  this.className = "mini"; this.textContent = T("Folgen: aus"); }
+  else { logFollow = setInterval(unlessUploading(logLoad), 5000); logLoad();
+         this.className = "mini on"; this.textContent = T("Folgen: 5 s"); }
+};
+
+/*  ---- keys and passwords ------------------------------------------------------
+ *  The display never sends a stored key back, only whether one is stored and its
+ *  last four characters. A save is a job: the display tests the new values in the
+ *  background, stores them only if the test passes, and the page asks every second
+ *  how it went. The very first save also writes the eFuse key - only after the
+ *  question in burnOk(). */
+var SEC = {ready: false, free: 0};
+var BURN_DE = "Dafür schreibt das Display einmalig einen Zufallsschlüssel in einen freien eFuse-Schlüsselblock des Chips. Das ist endgültig: der Block bleibt belegt, und der Schlüssel lässt sich nie auslesen, auch nicht über USB. Wird die Platine getauscht oder ihr Flash gelöscht, müssen die Keys neu eingegeben werden.\n\nGeschrieben wird nur, wenn die Prüfung erfolgreich ist.";
+function flag(mid, cls, txt){
+  var e = $(mid); if (!e) return;
+  e.textContent = "";
+  var sp = document.createElement("span");
+  if (cls) sp.className = cls;
+  sp.textContent = txt;
+  e.appendChild(sp);
+}
+function secretsLoad(){
+  return fetch("/api/secrets", {cache: "no-store"}).then(function(r){ return r.json(); })
+  .then(function(s){
+    SEC = s;
+    var d = " – ";
+    $("k_ow").textContent = s.ow ? T("gespeichert") + " " + s.ow + d + T("leer lassen = unverändert")
+                                 : T("noch keiner – nötig für Vorhersage und Luftqualität");
+    $("k_google").textContent = s.google ? T("gespeichert") + " " + s.google + d + T("leer lassen = unverändert")
+                                         : T("keiner – optional: Standort per WLAN und Ortsname");
+    $("k_aero").textContent = s.aero ? T("gespeichert") + " " + s.aero + d + T("leer lassen = unverändert")
+                                     : T("keiner – optional: Strecken, die hexdb.io und adsbdb.com nicht kennen; die Prüfung kostet eine Abfrage");
+    $("k_web").textContent = s.webpw ? T("gesetzt – leer lassen = unverändert")
+                                     : T("keines – Änderungen sind ohne Anmeldung möglich");
+    $("k_store").textContent = s.ready
+      ? T("eingerichtet, Schlüssel in eFuse") + " BLOCK_KEY" + s.block
+        + (s.virtual ? " (" + T("virtuelles eFuse – nur zum Test, nach einem Reset weg") + ")" : "")
+      : T("noch nicht eingerichtet – wird beim ersten Speichern angelegt")
+        + " (" + s.free + " " + T("von 6 eFuse-Schlüsselblöcken frei") + ")";
+    $("k_gdel").style.display = s.google ? "" : "none";
+    $("k_adel").style.display = s.aero ? "" : "none";
+    $("k_wdel").style.display = s.webpw ? "" : "none";
+    $("keywarn").className = s.ow_missing ? "on" : "";
+    return s;
+  }).catch(function(){});
+}
+/*  "" when nothing has to be asked, "&burn=1" when the user agreed, null for no. */
+function burnOk(){
+  if (SEC.ready) return "";
+  if (!SEC.free){ alert(T("Kein freier eFuse-Schlüsselblock – verschlüsseltes Speichern ist nicht möglich.")); return null; }
+  return confirm(T("Erstes Speichern: sicheren Speicher einrichten?") + "\n\n" + T(BURN_DE)) ? "&burn=1" : null;
+}
+function jobWait(id, mid, done){
+  var n = 0;
+  (function step(){
+    fetch("/api/secrets", {cache: "no-store"}).then(function(r){ return r.json(); })
+    .then(function(s){
+      var j = s.job;
+      if (j.id == id && (j.state == "ok" || j.state == "error")){
+        flag(mid, j.state == "ok" ? "ok" : "bad", j.msg);
+        secretsLoad();
+        if (done) done(j.state == "ok");
+        return;
+      }
+      flag(mid, "", j.msg || T("prüfe ..."));
+      if (++n < 90) setTimeout(step, 1000);
+      else flag(mid, "bad", T("keine Antwort vom Display"));
+    }).catch(function(){
+      if (++n < 90) setTimeout(step, 1500);
+      else flag(mid, "bad", T("keine Antwort vom Display"));
+    });
+  })();
+}
+/*  POSTs body to url; a 202 answer is a job to follow, anything else is final. */
+function jobPost(url, body, mid, done){
+  flag(mid, "", T("prüfe ..."));
+  return fetch(url, {method: "POST", body: body,
+        headers: {"Content-Type": "application/x-www-form-urlencoded"}})
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if (res.checking) jobWait(res.job, mid, done);
+      else if (res.error) flag(mid, "bad", res.error);
+      return res;
+    })
+    .catch(function(){ flag(mid, "bad", T("fehlgeschlagen")); });
+}
+$("k_save").onclick = function(){
+  var f = $("keyform"), b = [];
+  var ow = f.ow.value.trim(), g = f.google.value.trim(), a = f.aero.value.trim(), w = f.webpw.value;
+  if (w || f.webpw2.value){
+    if (w !== f.webpw2.value){ flag("k_msg", "bad", T("Web-Passwörter stimmen nicht überein")); return; }
+    if (w.length < 8){ flag("k_msg", "bad", T("Web-Passwort: mindestens 8 Zeichen")); return; }
+  }
+  if (ow) b.push("ow=" + encodeURIComponent(ow));
+  if (g)  b.push("google=" + encodeURIComponent(g));
+  if (a)  b.push("aero=" + encodeURIComponent(a));
+  if (w)  b.push("webpw=" + encodeURIComponent(w));
+  if (!b.length){ flag("k_msg", "bad", T("nichts eingegeben")); return; }
+  var burn = burnOk();
+  if (burn === null){ flag("k_msg", "bad", T("nicht gespeichert")); return; }
+  jobPost("/api/secrets", b.join("&") + burn, "k_msg", function(ok){
+    if (ok){ f.ow.value = ""; f.google.value = ""; f.aero.value = ""; f.webpw.value = ""; f.webpw2.value = ""; }
+  });
+};
+$("k_gdel").onclick = function(){
+  if (!confirm(T("Google-Key löschen?\n\nOhne ihn bestimmt das Display seinen Standort nicht mehr neu und benutzt den gespeicherten."))) return;
+  jobPost("/api/secrets", "google_clear=1", "k_msg");
+};
+$("k_adel").onclick = function(){
+  if (!confirm(T("FlightAware-Key löschen?\n\nOhne ihn zeigt die Flugzeugseite nur Strecken von hexdb.io und adsbdb.com."))) return;
+  jobPost("/api/secrets", "aero_clear=1", "k_msg");
+};
+$("k_wdel").onclick = function(){
+  if (!confirm(T("Web-Passwort entfernen?\n\nDanach kann jeder im Netz die Einstellungen ändern und Firmware aufspielen."))) return;
+  jobPost("/api/secrets", "webpw_clear=1", "k_msg");
+};
+
+/*  ---- MQTT -------------------------------------------------------------------
+ *  The form is filled once, when the page opens and after a save. The status line
+ *  under it is refreshed on a timer, and that refresh must leave the fields alone:
+ *  someone may be halfway through typing a broker address. The password field is
+ *  never filled - the display does not send it back - and is emptied after a save. */
+function mqttLoad(fill){
+  fetch("/api/mqtt").then(function(r){ return r.json(); }).then(function(c){
+    var f = $("mqttform");
+    $("mq_mirror").style.display = c.mirror === undefined ? "none" : "";
+    $("mq_mirror_url").textContent = location.host + "/mirror";
+    if (fill && f) for (var k in c) if (f[k]) f[k].value = c[k];
+    set("mq_pass", c.pass_set ? T("gespeichert &ndash; leer lassen = unver&auml;ndert")
+                              : T("noch keines gespeichert"));
+    var tag = document.createElement("span");
+    tag.className = c.connected ? "ok" : (c.enabled ? "bad" : "");
+    tag.textContent = c.status;
+    var e = $("mq_state");
+    if (e){
+      e.textContent = "";
+      e.appendChild(tag);
+      if (c.connected) e.appendChild(document.createTextNode(
+        ", " + c.entities + T(" Werte angemeldet, ") + c.sent + T(" Nachrichten gesendet")));
+    }
+  }).catch(function(){});
+}
+$("mq_save").onclick = function(){
+  var f = $("mqttform"), b = [];
+  for (var i = 0; i < f.elements.length; i++){
+    var e = f.elements[i];
+    if (e.name) b.push(encodeURIComponent(e.name) + "="
+                       + encodeURIComponent(e.value));
+  }
+  /*  A new password is tested at the broker first; that is a job like the keys. */
+  if (f.pass.value){
+    var burn = burnOk();
+    if (burn === null){ flag("mq_msg", "bad", T("nicht gespeichert")); return; }
+    jobPost("/api/mqtt", b.join("&") + burn, "mq_msg", function(){
+      f.pass.value = "";
+      mqttLoad(true);
+      setTimeout(function(){ mqttLoad(false); }, 4000);
+    });
+    return;
+  }
+  set("mq_msg", T("speichere ..."));
+  fetch("/api/mqtt", {method: "POST", body: b.join("&"),
+        headers: {"Content-Type": "application/x-www-form-urlencoded"}})
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      var m = res.changed ? T("gespeichert") : T("unver&auml;ndert");
+      if (res.adjusted) m += T(" &mdash; angepasst: ") + esc(res.adjusted);
+      set("mq_msg", '<span class="' + (res.adjusted ? "bad" : "ok") + '">'
+                    + m + "</span>");
+      f.pass.value = "";
+      mqttLoad(true);
+      setTimeout(function(){ mqttLoad(false); }, 4000);   /* the connection attempt */
+    })
+    .catch(function(){ set("mq_msg", '<span class="bad">' + T("fehlgeschlagen") + '</span>'); });
+};
+setInterval(unlessUploading(function(){ mqttLoad(false); }), 15000);
+
+translatePage();
+poll(); history(); settingsLoad(); logLoad(); radarLoad(); mqttLoad(true); wifiLoad(false);
+secretsLoad();
+setInterval(unlessUploading(poll), 5000);
+setInterval(unlessUploading(function(){  /* why each comes or not changes with the weather */
+  if (!document.hidden && !guestBusy && $("guestcard").style.display != "none") guestsLoad();
+}), 60000);
+</script>
+</body></html>

@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "id": "gulls",
+  "name": { "de": "Möwen", "en": "Gulls" },
+  "note": "One to three: some beats, then gliding, now and then a circle. The way is worked out for any time s: straight on, but for the 6 seconds of the circle.",
+
+  "when": { "sky": ["clear", "clouds", "overcast", "rain"], "light": "day" },
+  "weight": 3,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "n": "floor(rnd(1, 4))",
+    "y0": "rnd(48, 112)"
+  },
+  "functions": {
+    "own(i, k, a, b)": "mix(a, b, hash(17 * i + k))"
+  },
+  "end": "t > (W + 40 + 40 * n) / 38 + 6",
+
+  "birds": {
+    "gull": {
+      "wing": [[0, 0.055, -0.075], [0.45, 0.085, -0.045], [0.75, 0.04, -0.045], [1, -0.05, -0.062]],
+      "wrist": 0.45,
+      "wing_color": ["#d8dce3", "#d8dce3", "#42444a"],
+      "body": [[-0.215, 0.032], [-0.17, 0.022], [-0.1, 0.034], [0, 0.048], [0.075, 0.045], [0.115, 0.033], [0.15, 0.031], [0.178, 0.02], [0.212, 0.005]],
+      "color": ["#fafafa", "#cdd2da"],
+      "glide": [13, -21], "flap": [24, 22], "through": 0.75
+    }
+  },
+
+  "draw": [
+    { "times": 3, "as": "i",
+      "set": {
+        "v": "own(i, 1, 38, 46)",
+        "back": "i * own(i, 2, 26, 44)",
+        "s1": "own(i, 3, 0, 1) < 0.55 ? (own(i, 4, 120, 390) + 24 + back) / v : 99",
+        "q": "own(i, 5, 0, 1) < 0.5 ? 1 : -1",
+        "g": "clamp(t - s1, 0, 6)",
+        "loop": "smooth(0, 0.7, g) * (1 - smooth(s1 + 5.6, s1 + 6.5, t))",
+        "w": "own(i, 6, 45, 72)",
+        "a": "w * t + own(i, 7, 0, 360)",
+        "x": "d * (v * (t - g) + 0.95 * v * sin(60 * g) - 24 - back) + (d > 0 ? 0 : W)",
+        "away": "own(i, 8, -20, 60) + d * (q * 0.95 * v * (1 - cos(60 * g)) - 23.5 * v / w * cos(a))",
+        "c": "(t / own(i, 9, 3.6, 5) + own(i, 10, 0, 1)) % 1",
+        "y": "y0 + (i ? own(i, 11, -30, 34) : 0) + 0.42 * away + 4 * sin(0.7 * a) + 5 * (linear(0.4, 1, c) - linear(0, 0.4, c))"
+      },
+      "if": "i < n",
+      "repeat": [
+        { "bird": "gull", "at": ["x", "y"], "span": "own(i, 12, 36, 45) * (1 - away / 520)", "view": 36,
+          "heading": "(d > 0 ? 0 : 180) + 24 * sin(a) + 60 * q * g",
+          "bank": "-37 * q * loop - 0.26 * w * cos(a)",
+          "beat": "900 * t + 120 * i", "flap": "smooth(0, 0.12, c) * (1 - smooth(0.38, 0.52, c)) * (1 - loop)",
+          "shade": "1 - 0.34 * glare(x, y)", "alpha": 0.95 }
+      ] }
+  ]
+}

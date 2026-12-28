@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "id": "deer",
+  "name": { "de": "Hirsch im Nebel", "en": "Stag in the fog" },
+  "note": "Steps out of the fog, grazes, lifts its head, looks at you for a while, and walks on. In September and October it roars before it goes. Drawn to the right, x forward, y up, the ground at 0. ta..tb it stands.",
+
+  "when": { "sky": ["fog"], "light": "day" },
+  "weight": 4,
+  "distance": 24,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "q": "rnd(0, 60)",
+    "spot": "rnd(84, 94)",
+    "rut": "month == 9 || month == 10 ? 1 : 0",
+    "ta": "(spot + 40) / 28", "tb": "ta + 13.4 + 4.6 * rut",
+    "leave": "tb + (W - 40 - spot) / 30"
+  },
+  "functions": {
+    "soil(x)": "H - (6 + 3 * noise(x / 80 + q)) * (1 - smooth(446, 514, x))",
+    "to_x(v)": "d > 0 ? v : W - v",
+    "part(v)": "v - floor(v)",
+    "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)"
+  },
+  "each": {
+    "show": "smooth(0.4, 3.6, t) * (1 - smooth(leave - 3, leave + 1, t))",
+    "way": "-40 + 28 * min(t, ta) + 30 * max(0, t - tb)",
+    "go": "1 - from(ta - 0.35, ta + 0.1, tb - 0.1, tb + 0.4)",
+    "p": "way / 54.4",
+    "graze": "from(ta + 0.7, ta + 1.9, ta + 5.2, ta + 6)",
+    "look": "from(ta + 6.7, ta + 6.75, ta + 11.4, ta + 11.45)",
+    "roar": "rut * from(ta + 12.4, ta + 13.2, ta + 16.4, ta + 17.2)",
+    "chew": "graze * sin(700 * t)",
+    "head": "-103 * graze - 5 * chew + 15 * roar + 3.5 * go * sin(720 * p) - 5 * go",
+    "ear": "part(0.43 * t) < 0.09 ? 16 : 0",
+    "bob": "0.6 * go * cos(720 * p)",
+    "blink": "part(0.37 * t) < 0.05 ? 1 : 0"
+  },
+  "end": "t > leave + 1.1",
+
+  "parts": {
+    "leg": {
+      "note": "hx, hy its top, b which way its middle joint goes, ph its phase: on the ground for 0.6 of a step, moving back as fast as the body goes forward.",
+      "with": ["hx", "hy", "b", "ph", "col"],
+      "set": { "c": "part(ph)", "fx": "hx + go * (c < 0.6 ? 12 - 40 * c : -12 + 24 * smooth(0.6, 1, c))", "up": "c < 0.6 ? 0 : go * sin(180 * (c - 0.6) / 0.4)", "fy": "5 * up", "kx": "mix(hx, fx, 0.5) + b * (1.6 + 4 * up)", "ky": "mix(hy, fy, 0.52) + 2 * up" },
+      "draw": [
+        { "line": ["hx", "hy", "kx", "ky"], "width": "b < 0 ? 5 : 4.2", "color": "col" },
+        { "line": ["kx", "ky", "fx - 0.4", "fy + 3"], "width": 2.5, "color": "col" },
+        { "fill": ["fx - 1.8", "fy + 3.4", "fx + 1.2", "fy + 3.4", "fx + 2.8", "fy", "fx - 1.8", "fy"], "color": "#2a211a" }
+      ]
+    },
+    "antler": {
+      "note": "Side view, from the crown up and back.",
+      "with": ["s", "col"],
+      "draw": [ { "scale": ["s", "s"], "group": [
+        { "line": [0, 0, -5, 6, -8.6, 14, -7, 23, -2, 30], "round": 3, "width": 2.1, "color": "col" },
+        { "line": [-1.4, 2, 4, 4.4, 8, 9.4], "round": 2, "width": 1.6, "color": "col" },
+        { "line": [-5.4, 7, 0, 9.6, 3.6, 15], "round": 2, "width": 1.5, "color": "col" },
+        { "line": [-8.6, 15, -3, 17.4, 0.4, 22], "round": 2, "width": 1.5, "color": "col" },
+        { "line": [-7.2, 22.6, -11, 27, -11.6, 31], "round": 2, "width": 1.4, "color": "col" },
+        { "line": [-5.4, 25.6, -6.4, 30, -5.4, 33.6], "round": 2, "width": 1.3, "color": "col" } ] } ]
+    },
+    "puff": {
+      "note": "Its breath in the cold air.",
+      "with": ["x", "y", "k", "n"],
+      "draw": [ { "if": "temp < 12", "times": 6, "as": "i", "set": { "e": "part(k * t + 0.05 * i)" }, "repeat": [ { "wash": ["x + (6 + 3 * i) * n * e + 2", "y + 6 * e + 1.4 * sin(90 * i)", "2.4 + 8 * e * abs(n)"], "color": "#ffffff", "alpha": "0.6 * (1 - e) * min(1, 8 * e)" } ] } ]
+    },
+    "stag": {
+      "set": { "coat": "#bb7c4a", "low": "#875636", "dark": "#694530", "horn": "#d8c4a0", "br": "0.4 * sin(130 * t)" },
+      "draw": [
+        { "use": "leg", "with": { "hx": -14, "hy": 25, "b": -2.2, "ph": "p + 0.5", "col": "dark" } },
+        { "use": "leg", "with": { "hx": 14.4, "hy": 22, "b": 0.8, "ph": "p + 0.75", "col": "dark" } },
+        { "at": [0, "bob"], "group": [
+          { "fill": [-22.6, 32, -20.6, 37.4, -12, 40, 0, "39 + br", 10, 40.4, 18, 38, 20.4, 31, 17.4, 23.4, 8, "20 - br", -6, "21.6 - br", -14, 21.4, -21, 25], "round": 3, "color": ["coat", "low"] },
+          { "fill": [-23.6, 35.4, -20.4, 37.8, -18.6, 32, -21.4, 26.4, -23.4, 29], "round": 2, "color": "#ead8b4" },
+          { "line": [-22.4, 36.4, -24.4, 31.6], "width": 2.6, "color": "dark" },
+          { "line": [-17, 38.6, -6, 39.8, 8, 40], "round": 2, "width": 1.4, "color": "dark", "alpha": 0.7 }
+        ] },
+        { "use": "leg", "with": { "hx": -16.4, "hy": 27, "b": -2.2, "ph": "p", "col": "low" } },
+        { "fill": [-22, "30 + bob", -18, "37 + bob", -11, "34 + bob", -10.6, 25, -15, 19.6, -19.6, 22], "round": 3, "color": ["coat", "low"] },
+        { "use": "leg", "with": { "hx": 12.4, "hy": 23, "b": 0.8, "ph": "p + 0.25", "col": "low" } },
+
+        { "note": "neck and head, turned about the shoulder", "at": [14, "33 + bob"], "turn": "head", "group": [
+          { "fill": [-7, 5, -1, 15, 5.4, 23.4, 11.6, 20, 9.6, 10, 7.6, 0, 3, -8, -4, -7], "round": 3, "color": ["coat", "low"] },
+          { "fill": [3.4, 15, 9, 15.4, 9.6, 9, 8.4, 0, 4.4, -8.4, 1.4, -3, 3, 5], "round": 2, "color": ["#7a4c2c", "#4e3220"] },
+          { "times": 5, "as": "i", "repeat": [ { "line": ["7.4 - 0.5 * i", "11 - 4 * i", "9 - 0.7 * i", "7.6 - 4 * i"], "width": 1.2, "color": "#4e3220" } ] },
+          { "at": [8, 21.6], "turn": "mix(0, 74, graze) * 0.35 + 38 * roar", "group": [
+            { "if": "look < 0.5", "group": [
+              { "at": [-0.6, 4], "turn": -8, "group": [ { "use": "antler", "with": { "s": 0.94, "col": "shade(horn, 0.72)" } } ] },
+              { "at": [-3, 3], "turn": "28 + ear", "group": [ { "oval": [-4, 0, 4.6, 1.9], "color": ["coat", "low"] } ] },
+              { "if": "roar > 0.3", "fill": [4, -3, 12.4, "-6.4 - 2 * roar", 13, "-4.6 - 2 * roar", 7, 0], "round": 1, "color": "low" },
+              { "fill": [-5, 1.4, -2, 5, 3.4, 4.8, 9, 1.4, 14.4, -0.8, 15, -3.4, 12.4, -4.6, 6, -4.4, -1, -4.4, -4.8, -2.6], "round": 3, "color": ["coat", "low"] },
+              { "fill": [11.4, 0.2, 14.8, -0.8, 15.2, -3.4, 12, -4.8, 10, -4.4], "round": 2, "color": "#33261e" },
+              { "line": [9, -4.4, 13, -4.6], "width": 1, "color": "#ead8b4" },
+              { "if": "!blink", "oval": [3.6, 1.6, 1.1, 1.1], "color": "#120c08" }, { "if": "!blink", "oval": [4, 2, 0.4, 0.4], "color": "#ffffff" },
+              { "at": [0.4, 4], "group": [ { "use": "antler", "with": { "s": 1, "col": "horn" } } ] },
+              { "use": "puff", "with": { "x": 15, "y": -2, "k": "roar > 0.2 ? 1.1 : 0.36", "n": "1 + 1.6 * roar" } }
+            ] },
+            { "note": "it looks at us", "if": "look >= 0.5", "at": [3, 0], "group": [
+              { "times": 2, "as": "i", "set": { "z": "i ? 1 : -1" }, "repeat": [ { "scale": ["z", 1], "group": [
+                { "line": [2, 4.6, 7, 10, 10.4, 17, 9.6, 26, 6, 32], "round": 3, "width": 2.1, "color": "horn" },
+                { "line": [3, 5.6, 4.6, 9.4, 3.6, 13.6], "round": 2, "width": 1.5, "color": "horn" },
+                { "line": [8, 12, 5.6, 15.4, 5.4, 19.6], "round": 2, "width": 1.5, "color": "horn" },
+                { "line": [10.4, 18, 14, 21.4, 15, 26], "round": 2, "width": 1.5, "color": "horn" },
+                { "line": [9.8, 25, 12.4, 29, 12.4, 33], "round": 2, "width": 1.4, "color": "horn" },
+                { "at": [4, 2.6], "turn": "8 - (i ? ear : 0)", "group": [ { "oval": [5, 0, 5.4, 2.5], "color": ["coat", "low"] }, { "oval": [5.4, -0.1, 3.6, 1.3], "color": "#e0c49c" } ] } ] } ] },
+              { "fill": [-5, 3, 0, 5.6, 5, 3, 5.2, -2, 3.4, -8, 2.8, -11.6, 0, -12.8, -2.8, -11.6, -3.4, -8, -5.2, -2], "round": 3, "color": ["#c98d58", "low"] },
+              { "fill": [-1.6, 4, 1.6, 4, 1.8, -6, -1.8, -6], "round": 2, "color": "dark", "alpha": 0.5 },
+              { "times": 2, "as": "i", "set": { "z": "i ? 1 : -1" }, "repeat": [
+                { "if": "!blink", "oval": ["3.5 * z", -0.6, 1.2, 1.3], "color": "#120c08" }, { "if": "!blink", "oval": ["3.5 * z + 0.4", 0, 0.45, 0.45], "color": "#ffffff" },
+                { "if": "blink", "line": ["2.4 * z", -0.6, "4.5 * z", -1], "width": 0.8, "color": "#120c08" },
+                { "use": "puff", "with": { "x": "2 * z", "y": -11, "k": 0.36, "n": "z * 0.8" } } ] },
+              { "oval": [0, -10.2, 2.3, 1.7], "color": "#241a14" }
+            ] }
+          ] }
+        ] }
+      ]
+    }
+  },
+
+  "draw": [
+    { "alpha": "show", "group": [
+      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#8c9668", "#5c6844"], "alpha": 0.85 },
+      { "times": 40, "as": "i", "set": { "x": "13 * i + 9 * hash(i)", "g": "soil(x)", "z": "4 + 7 * hash(i + 50)" }, "repeat": [ { "times": 3, "as": "k", "repeat": [
+        { "line": ["x + 1.6 * k - 2", "g + 1", "x + 2.8 * k - 3.4 + 0.6 * sin(80 * t + 9 * x)", "g - z * (0.6 + 0.4 * hash(x + k))"], "width": 0.9, "color": "k % 2 ? #a8a878 : #7c8658" } ] } ] },
+      { "at": ["to_x(way)", "soil(to_x(way)) + 2"], "scale": ["1.36 * d", -1.36], "group": [ { "use": "stag" } ] },
+      { "note": "fog drifting past its legs", "times": 6, "as": "i", "set": { "v": "(i + part(0.016 * t)) / 6" }, "repeat": [ { "oval": ["-60 + (W + 120) * (side > 0 ? v : 1 - v)", "H - 12 + 3 * sin(40 * t + 70 * i)", 64, "9 + 4 * hash(i)"], "color": "#f2f5f7", "alpha": "0.34 * sin(180 * v)" } ] }
+    ] }
+  ]
+}

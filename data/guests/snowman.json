@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "id": "snowman",
+  "name": { "de": "Schneemann mit Hut", "en": "Snowman after his hat" },
+  "note": "He stands and waves. A gust takes his hat, it rolls away with the wind; he hops after it, puts it on again and waves. His tracks stay in the snow. v runs with the wind, x forward, y up, the snow at 0. th the hat goes, ts he sets off, tp he picks it up.",
+
+  "when": { "sky": ["snow"], "wind": [1, null] },
+  "weight": 4,
+
+  "start": {
+    "s": "side < 0 ? -1 : 1",
+    "q": "rnd(0, 60)",
+    "at0": "s > 0 ? rnd(44, 54) : rnd(56, 66)",
+    "far": 63,
+    "th": 5.4, "ts": "th + 2.7", "hops": 6, "one": 0.62,
+    "tp": "ts + hops * one + 0.5",
+    "leave": "tp + 8.4"
+  },
+  "functions": {
+    "snow(x)": "H - (6 + 4 * noise(x / 80 + q)) * (1 - smooth(446, 514, x))",
+    "to_x(v)": "s > 0 ? v : W - v",
+    "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)"
+  },
+  "each": {
+    "show": "smooth(0, 1.4, t) * (1 - smooth(leave, leave + 1.6, t))",
+    "h": "clamp((t - ts) / one, 0, hops)",
+    "j": "linear(0.2, 0.85, h - floor(h))",
+    "way": "at0 + (floor(h) + j) * far / hops",
+    "up": "4 * 11 * j * (1 - j)",
+    "land": "h > 0 && h < hops || (t > ts + hops * one && t < ts + hops * one + 0.2) ? max(0, 1 - abs(h - floor(h + 0.5) - 0.02) / 0.17) : 0",
+    "flat": "1 - 0.09 * land + 0.05 * (up > 3 ? 1 : 0)",
+    "u": "t - th",
+    "wave": "from(1.2, 1.7, 4.2, 4.6) + from(tp + 1.8, tp + 2.3, leave - 0.4, leave)",
+    "alarm": "from(th + 0.1, th + 0.35, ts + 0.6, ts + 1.6)",
+    "stoop": "from(tp - 0.35, tp, tp + 0.15, tp + 0.6)",
+    "worn": "t < th || t > tp + 0.75 ? 1 : 0",
+    "held": "t > tp && !worn ? 1 : 0",
+    "k": "smooth(tp + 0.1, tp + 0.72, t)",
+    "tilt": "6 * wave * sin(200 * t) + 12 * alarm",
+    "lean": "5 * sin(70 * t) * (1 - min(1, h)) + 22 * stoop + 4 * j * (h > 0 && h < hops ? 1 : 0)"
+  },
+  "end": "t > leave + 1.7",
+
+  "parts": {
+    "hat": {
+      "note": "The brim at 0, 0.",
+      "draw": [
+        { "fill": [-6, 0, -5.4, 12, 0, 13.2, 5.4, 12, 6, 0], "color": ["#3c4250", "#1c2029"] },
+        { "fill": [-6, 0.6, -5.8, 4, 5.8, 4, 6, 0.6], "color": "#d8362c" },
+        { "oval": [0, 0.2, 10, 1.7], "color": ["#454c5c", "#1c2029"] },
+        { "oval": [0, 12.4, 5.3, 1.1], "color": "#525a6c" }
+      ]
+    },
+    "ball": {
+      "with": ["y", "r"],
+      "draw": [
+        { "oval": [0, "y", "r", "0.94 * r"], "color": ["#ffffff", "#b4c4dc"] },
+        { "oval": ["-0.32 * r", "y + 0.36 * r", "0.42 * r", "0.3 * r"], "color": "#ffffff", "alpha": 0.8 }
+      ]
+    },
+    "arm": {
+      "note": "A twig from the shoulder: a the angle from straight down, b of the forearm.",
+      "with": ["x", "z", "a", "b"],
+      "set": { "ex": "x + z * 8 * sin(a)", "ey": "25 - 8 * cos(a)", "hx": "ex + z * 9 * sin(b)", "hy": "ey - 9 * cos(b)" },
+      "draw": [
+        { "line": ["x", 25, "ex", "ey", "hx", "hy"], "width": 1.7, "color": "#7a5232" },
+        { "times": 3, "as": "i", "repeat": [ { "line": ["hx", "hy", "hx + z * 4 * sin(b + 32 * (i - 1))", "hy - 4 * cos(b + 32 * (i - 1))"], "width": 1.1, "color": "#7a5232" } ] }
+      ]
+    },
+    "man": {
+      "draw": [
+        { "use": "arm", "with": { "x": -8, "z": -1, "a": "mix(mix(62, 150, alarm), 30, stoop)", "b": "mix(mix(80, 200, alarm), 20, stoop)" } },
+        { "use": "ball", "with": { "y": 10, "r": 13.4 } },
+        { "use": "ball", "with": { "y": 25, "r": 9.8 } },
+        { "times": 3, "as": "i", "repeat": [ { "oval": ["3 + 0.8 * (i == 1)", "29.4 - 5 * i", 1.1, 1.1], "color": "#22262e" } ] },
+        { "at": [0, 37.6], "turn": "-(tilt)", "group": [
+          { "use": "ball", "with": { "y": 1, "r": 7.6 } },
+          { "oval": [1.2, "2.6 + 0.4 * alarm", "0.95 + 0.4 * alarm", "1.15 + 0.4 * alarm"], "color": "#1c2028" },
+          { "oval": [5, "2.6 + 0.4 * alarm", "0.85 + 0.4 * alarm", "1.15 + 0.4 * alarm"], "color": "#1c2028" },
+          { "fill": [3, 1.5, 12.6, -0.6, 3, -1.2], "color": ["#ff9a3a", "#e06a14"] },
+          { "if": "alarm < 0.5", "times": 5, "as": "i", "repeat": [ { "oval": ["0.2 + 1.35 * i", "-2.6 - 1 * sin(45 * i)", 0.55, 0.55], "color": "#1c2028" } ] },
+          { "if": "alarm >= 0.5", "oval": [3.2, -3.4, 1.3, 1.6], "color": "#1c2028" },
+          { "if": "worn", "at": [-0.6, 7], "turn": 7, "group": [ { "use": "hat" } ] }
+        ] },
+        { "fill": [-7.4, 32.6, 0, 30.6, 7.4, 32.6, 7, 35.4, 0, 33.6, -7, 35.4], "round": 2, "color": ["#e23c3c", "#a82424"] },
+        { "warp": ["x + 0.12 * (31 - y) * wind * 0.6", "y + 0.7 * sin(600 * t + 20 * y)"], "group": [ { "fill": [-5.4, 33, -2, 32, -1.6, 21.4, -5.2, 21.8], "color": ["#e23c3c", "#a82424"] }, { "line": [-5, 23.8, -1.8, 23.4], "width": 1.2, "color": "#ffe2a0" }, { "line": [-5.2, 26.8, -2, 26.4], "width": 1.2, "color": "#ffe2a0" } ] },
+        { "use": "arm", "with": { "x": 8, "z": 1, "a": "mix(mix(mix(62, 118, wave), 100, alarm), mix(24, 150, k), max(stoop, held))", "b": "mix(mix(mix(84, 168 + 26 * sin(640 * t), wave), 96, alarm), mix(10, 205, k), max(stoop, held))" } }
+      ]
+    }
+  },
+
+  "draw": [
+    { "alpha": "show", "group": [
+      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "snow(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#ffffff", "#c3d2e6"] },
+      { "times": 7, "as": "i", "set": { "v": "at0 + i * far / hops" }, "repeat": [ { "if": "h >= i && t > ts", "group": [
+        { "oval": ["to_x(v)", "snow(to_x(v)) + 2", 11.6, 2.4], "color": ["#9fb2cc", "#c9d6e8"] },
+        { "line": ["to_x(v) - 11", "snow(to_x(v)) + 1.2", "to_x(v)", "snow(to_x(v)) + 4.4", "to_x(v) + 11", "snow(to_x(v)) + 1.2"], "round": 2, "width": 1, "color": "#ffffff" } ] } ] },
+
+      { "at": ["to_x(way)", "snow(to_x(way)) + 3 - up"], "scale": ["1.3 * s / sqrt(flat)", "-1.3 * flat"], "turn": "s * lean", "group": [ { "use": "man" } ] },
+
+      { "note": "the hat on its way: up with the gust, down, rolling on, lying", "if": "u >= 0 && t < tp",
+        "set": { "w": "far + 21", "g": "clamp(u / 1.5, 0, 1)", "r": "clamp((u - 1.5) / 1.1, 0, 1)", "hv": "at0 + 0.62 * w * g + 0.38 * w * r * (2 - r)", "hh": "g < 1 ? 64 - 58 * g * g + 78 * g * (1 - g) : 6 + 9 * abs(sin(360 * r)) * (1 - r)", "spin": "430 * g + 290 * r * (2 - r)" },
+        "at": ["to_x(hv)", "snow(to_x(hv)) + 1.4 - hh"], "scale": ["1.3 * s", 1.3], "turn": "s * spin", "group": [ { "at": [0, 5], "scale": [1, -1], "group": [ { "use": "hat" } ] } ] },
+      { "note": "and in his hand, up to his head", "if": "held",
+        "set": { "hv": "way + mix(21, -1, k) + 12 * sin(180 * k)", "hh": "mix(6, 59, k)" },
+        "at": ["to_x(hv)", "snow(to_x(hv)) + 1.4 - hh"], "scale": ["1.3 * s", 1.3], "turn": "s * (720 + 7 * k)", "group": [ { "at": [0, "5 * (1 - k)"], "scale": [1, -1], "group": [ { "use": "hat" } ] } ] },
+
+      { "times": 7, "as": "i", "set": { "a": "ts + (i + 0.85) * one - 0.02", "e": "t - a", "v": "at0 + (i + 1) * far / hops" }, "repeat": [ { "if": "i < hops && e > 0 && e < 0.6", "times": 10, "as": "n", "set": { "z": "(hash(n + 12 * i) - 0.5) * 2", "g": "(26 + 30 * hash(n + 40)) * e - 105 * e * e" }, "repeat": [
+        { "if": "g > -1", "oval": ["to_x(v) + z * (12 + 34 * e)", "snow(to_x(v)) + 1 - g", 1.5, 1.5], "color": "#ffffff", "alpha": "1 - e / 0.6" } ] } ] },
+      { "note": "the gust that takes the hat", "if": "u > -0.9 && u < 1.2", "times": 7, "as": "i", "set": { "a": "u + 0.9 - 0.12 * i", "v": "-30 + 190 * a", "g": "26 + 11 * i" }, "repeat": [ { "if": "a > 0", "line": ["to_x(v)", "H - g", "to_x(v + 14)", "H - g - 2 * sin(400 * a)", "to_x(v + 30)", "H - g"], "round": 2, "width": 0.9, "color": "#ffffff", "alpha": "0.7 * (1 - smooth(0.7, 1.2, a))" } ] }
+    ] }
+  ]
+}

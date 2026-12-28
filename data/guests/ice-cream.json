@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "id": "ice-cream",
+  "name": { "de": "Eis am Fallschirm", "en": "Ice cream on a parachute" },
+  "note": "Comes down, melts on the way, and only the cone arrives. The silk's rim is at 0, 0, the cone's tip 63 below it.",
+
+  "when": { "temp": [30, null], "wind": [0, 5], "sky": ["clear", "clouds"], "light": "day" },
+  "weight": 3,
+
+  "start": {
+    "x0": "rnd(0, 1) < 0.5 ? rnd(94, 136) : rnd(396, 424)",
+    "d": "x0 < 260 ? 1 : -1",
+    "p": "rnd(0, 360)",
+    "kind": "floor(rnd(0, 3))",
+    "ice1": "pick(kind, #f88ca0, #fceab6, #fabc60)",
+    "ice2": "pick(kind, #fceab6, #b2d286, #845238)",
+    "ice3": "pick(kind, #845238, #f88ca0, #f6eee2)",
+    "cloth": "floor(rnd(0, 3))",
+    "silk1": "pick(cloth, #e4303a, #1c8cb0, #f6b02c)",
+    "silk2": "pick(cloth, #f8f6f0, #f8f6f0, #e8543c)",
+    "down": 24.6
+  },
+  "functions": {
+    "px(s)": "x0 + 6 * sin(28.6 * s + p) * smooth(0, 3, s)",
+    "py(s)": "-64 + 9.6 * min(s, down)",
+    "swing(s)": "(9 * sin(88.8 * s + p) + 2.5 * sin(149 * s)) * (1 - smooth(down, down + 0.5, s))"
+  },
+  "each": {
+    "land": "max(0, t - down)",
+    "m": "linear(2.5, 22.1, t)",
+    "fall": "smooth(0, 1.5, land)",
+    "lean": "-11 * d * smooth(0, 0.35, land)",
+    "tilt": "49 * d * sin(180 * fall)",
+    "flat": "mix(1, 0.26, smooth(0.35, 1, fall))",
+    "cx": "34 * d * fall",
+    "cy": "60.8 * fall * fall",
+    "a": "smooth(0.34, 0.96, m)",
+    "b": "smooth(0.04, 0.6, m)",
+    "r": "5.6 * sqrt(1 - a)",
+    "q": "1 - 0.42 * a",
+    "low": "40.4 - 0.62 * r * q"
+  },
+  "end": "land > 4.6",
+
+  "parts": {
+    "ball": {
+      "with": ["x", "y", "rad", "flat2", "col"],
+      "draw": [
+        { "if": "rad > 0.4", "group": [
+          { "oval": ["x", "y", "rad", "rad * flat2"], "color": ["shade(col, 1.12)", "shade(col, 0.72)"] },
+          { "oval": ["x - 0.3 * rad", "y - 0.38 * rad * flat2", "0.42 * rad", "0.3 * rad * flat2"], "color": "blend(shade(col, 1.12), #ffffff, 0.45)" }
+        ] }
+      ]
+    },
+    "cord": {
+      "with": ["u", "s"],
+      "set": {
+        "ax": "cx + u * cos(tilt) - 1.2 * flat * sin(tilt)",
+        "ay": "cy + u * sin(tilt) + 1.2 * flat * cos(tilt)",
+        "bx": "7.5 * s * cos(lean) + 21 * sin(lean)",
+        "by": "63 + 7.5 * s * sin(lean) - 21 * cos(lean) + 1.5 * fall"
+      },
+      "draw": [
+        { "line": { "v": [0, 1, 5], "x": "mix(ax, bx, v)", "y": "mix(ay, by, v) + 14 * fall * v * (1 - v)" }, "width": 0.5, "color": "#e4e2dc" }
+      ]
+    }
+  },
+
+  "draw": [
+    { "note": "drops: each leaves the cone at its own time s", "times": 40, "as": "i",
+      "set": { "s": "3 + 0.48 * i + 0.4 * hash(i)", "age": "t - s", "yy": "py(s) + 63 * cos(swing(s)) + 4 * age + 75 * age * age" },
+      "if": "age > 0 && yy < H",
+      "repeat": [
+        { "line": ["px(s) - 63 * sin(swing(s))", "yy - 2.4", "px(s) - 63 * sin(swing(s))", "yy"], "width": "1.5 + 0.7 * hash(i + 50)", "color": "pick(i, ice1, ice2, ice3)" }
+      ] },
+
+    { "at": ["px(t)", "py(t)"], "turn": "swing(t)", "alpha": "1 - smooth(3.1, 4.5, land)", "group": [
+
+      { "at": ["cx", "cy"], "turn": "tilt", "group": [
+        { "scale": [1, "flat"], "group": [
+          { "oval": [0, 0, 21, 3.4], "color": "shade(silk1, 0.42)" },
+          { "note": "all of the silk, then its six panels", "fill": [ { "v": [-90, 90, 19], "x": "20.8 * sin(v)", "y": "-15.3 * cos(v)" }, 10, 1.6, 0, 2.2, -10, 1.6 ], "color": ["shade(silk2, 1)", "shade(silk2, 0.8)"] },
+          { "times": 6, "as": "g", "set": { "e": "-90 + 30 * g", "f": "e + 30", "k": "0.8 + 0.26 * cos(e + 40)", "silk": "g % 2 ? silk2 : silk1" }, "repeat": [
+            { "fill": [ { "v": [0, 1, 7], "x": "21 * sin(e) * sqrt(1 - v * v)", "y": "2.6 * cos(e) * (1 - v) - 15.5 * v" },
+                        { "v": [1, 0, 7], "x": "21 * sin(f) * sqrt(1 - v * v)", "y": "2.6 * cos(f) * (1 - v) - 15.5 * v" },
+                        "10.5 * (sin(e) + sin(f))", "2.6 * cos(e + 15) - 1.3" ],
+              "color": ["shade(silk, 1.06 * k)", "shade(silk, 0.82 * k)"] }
+          ] }
+        ] }
+      ] },
+
+      { "use": "cord", "with": { "u": -21, "s": -1 } },
+      { "use": "cord", "with": { "u": -10.5, "s": -1 } },
+      { "use": "cord", "with": { "u": 10.5, "s": 1 } },
+      { "use": "cord", "with": { "u": 21, "s": 1 } },
+
+      { "note": "the cone turns about its tip", "at": [0, "63 + 1.5 * fall"], "turn": "lean", "group": [
+        { "at": [0, -63], "group": [
+          { "fill": [-7.6, 42, 7.6, 42, 0.4, 62.8, -0.4, 62.8], "color": ["#ecb264", "#b87838"] },
+          { "fill": [2.6, 42, 7.6, 42, 0.4, 62.8], "color": "#8a5424", "alpha": 0.35 },
+          { "times": 6, "as": "c", "set": { "sx": "-7.6 + 2.9 * c", "far": "(7.6 - sx) / 17.6" }, "repeat": [
+            { "line": ["sx", 42, "sx + 10 * far", "42 + 21 * far"], "width": 0.5, "color": "#965c2a" },
+            { "line": ["-sx", 42, "-sx - 10 * far", "42 + 21 * far"], "width": 0.5, "color": "#965c2a" }
+          ] },
+
+          { "note": "what runs down", "times": 4, "as": "n",
+            "set": { "sx": "pick(n, -5.2, -1.6, 2.2, 5.3)", "from": "pick(n, 0.10, 0.24, 0.05, 0.32)", "l": "smooth(from, from + 0.42, m) * pick(n, 0.55, 0.95, 0.8, 0.5)", "ex": "sx * (1 - 0.93 * l)", "ey": "mix(43, 62, l)", "col": "pick(n, ice1, ice2, ice3, ice2)" },
+            "if": "l > 0.02", "repeat": [
+            { "line": ["sx", 42.6, "ex", "ey"], "width": 1.6, "color": "col" },
+            { "oval": ["ex", "ey", 1.15, 1.4], "color": "col" }
+          ] },
+
+          { "if": "m < 0.995", "oval": [0, 41.8, 7.2, 1.9], "color": "shade(ice2, 0.9)" },
+          { "use": "ball", "with": { "x": -3.3, "y": "low", "rad": "r", "flat2": "q", "col": "ice2" } },
+          { "use": "ball", "with": { "x": 3.4, "y": "low", "rad": "r", "flat2": "q", "col": "ice3" } },
+          { "use": "ball", "with": { "x": 0, "y": "low - 0.62 * r * q - 3.66 * sqrt(1 - b)", "rad": "5.9 * sqrt(1 - b)", "flat2": "1 - 0.3 * b", "col": "ice1" } },
+          { "note": "empty", "if": "m >= 0.9", "group": [
+            { "oval": [0, 42, 7.4, 1.7], "color": "#704222" },
+            { "if": "m < 0.995", "oval": [0, 42.5, 5.8, 1], "color": "shade(ice2, 0.86)" }
+          ] },
+          { "note": "rim", "fill": [-7.9, 41.8, -4, 43.2, 0, 43.6, 4, 43.2, 7.9, 41.8, 7.3, 44.7, 3.8, 45.9, 0, 46.2, -3.8, 45.9, -7.3, 44.7], "color": ["#f0ba6e", "#c48442"] }
+        ] }
+      ] }
+    ] }
+  ]
+}

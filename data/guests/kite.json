@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "kite",
+  "name": { "de": "Drachen", "en": "Kite" },
+  "note": "Goes up on its string, stands in the wind, and is taken in after T seconds. kx and ky say where it is at the time s, tx and ty where piece i of its tail is, seen from its lower end.",
+
+  "when": { "light": "day", "wind": [4, 5], "months": [9, 11], "hours": [10, 18] },
+  "weight": 3,
+
+  "start": {
+    "d": "side < 0 ? -1 : 1",
+    "ax": "d < 0 ? rnd(150, 178) : rnd(300, 330)",
+    "T": "rnd(24, 32)",
+    "len": "rnd(148, 166)",
+    "w": "rnd(0, 360)",
+    "kind": "floor(rnd(0, 3))",
+    "one": "pick(kind, #ff3934, #2b78df, #ff8b29)",
+    "two": "pick(kind, #fff646, #ffffff, #3b4b94)"
+  },
+  "functions": {
+    "far(s)": "len * smooth(0, 5, s) * (1 - smooth(T, T + 4, s)) * (1 + 0.045 * sin(74.5 * s + 57))",
+    "a(s)": "63 + 9.7 * sin(51.6 * s + w) + 5.7 * sin(110.6 * s)",
+    "kx(s)": "ax + d * cos(a(s)) * far(s)",
+    "ky(s)": "H - sin(a(s)) * far(s)",
+    "wave(i)": "0.55 * min(i, 5) * sin(401 * t - 52 * i)",
+    "tx(i)": "d * (3.23 * i - 0.61 * wave(i)) + kx(t - 0.035 * i) - kx(t)",
+    "ty(i)": "2.52 * i + 0.79 * wave(i) + ky(t - 0.035 * i) - ky(t)"
+  },
+  "each": {
+    "x": "kx(t)",
+    "y": "ky(t)",
+    "tilt": "clamp(2.6 * (x - kx(t - 0.22)), -28, 28) + 19.5 * d + 5.7 * sin(178 * t)",
+    "wide": "9.7 + 0.8 * sin(246 * t)"
+  },
+  "end": "t > T + 4",
+
+  "draw": [
+    { "if": "far(t) > 4", "group": [
+      { "note": "the string", "line": ["ax", "H", "0.7 * ax + 0.3 * x", "0.7 * H + 0.3 * y + 0.04 * far(t)", "0.36 * ax + 0.64 * x", "0.36 * H + 0.64 * y + 0.05 * far(t)", "x", "y"], "round": 2, "width": 0.45, "color": "#eceef2", "light": "shade", "alpha": 0.55 },
+      { "at": ["x", "y"], "turn": "tilt", "group": [
+        { "fill": [0, -2.5, 0, -13, "wide", -2.5], "color": "one", "light": "shade" },
+        { "fill": [0, -2.5, "wide", -2.5, 0, 19], "color": "two", "light": "shade" },
+        { "fill": [0, -2.5, 0, 19, "-wide", -2.5], "color": "shade(one, 1.05)", "light": "shade" },
+        { "fill": [0, -2.5, "-wide", -2.5, 0, -13], "color": "shade(two, 1.05)", "light": "shade" },
+        { "line": [0, -13, 0, 19], "width": 0.6, "color": "#463a2e", "light": "shade", "alpha": 0.75 },
+        { "line": ["-wide", -2.5, "wide", -2.5], "width": 0.6, "color": "#463a2e", "light": "shade", "alpha": 0.75 }
+      ] },
+      { "note": "the tail with its bows", "at": ["x - 19 * sin(tilt)", "y + 19 * cos(tilt)"], "group": [
+        { "line": [{ "v": [0, 10, 11], "x": "tx(v)", "y": "ty(v)" }], "width": 0.55, "color": "#f0ece4", "light": "shade", "alpha": 0.8 },
+        { "times": 5, "as": "j", "set": { "i": "2 * j + 2" }, "repeat": [
+          { "at": ["tx(i)", "ty(i)"], "turn": "atan2(ty(i) - ty(i - 1), tx(i) - tx(i - 1)) + 90 + 23 * sin(458 * t + 57 * i)", "group": [
+            { "fill": [0, 0, 3.2, -1.6, 3.2, 1.6], "color": "j % 2 ? one : two", "light": "shade" },
+            { "fill": [0, 0, -3.2, -1.6, -3.2, 1.6], "color": "j % 2 ? one : two", "light": "shade" }
+          ] }
+        ] }
+      ] }
+    ] }
+  ]
+}

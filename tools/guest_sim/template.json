@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "luftballon",
+  "name": { "de": "Luftballon", "en": "Toy balloon" },
+  "note": "A template: a toy balloon rises and drifts with the wind.",
+
+  "when": { "temp": [5, null], "wind": [0, 4], "light": "day", "hours": [9, 20] },
+  "weight": 2,
+
+  "start": {
+    "x0": "rnd(120, 400)",
+    "p": "rnd(0, 360)",
+    "col": "pick(rnd(0, 3), #e8323c, #2c8cd8, #f4b428)"
+  },
+  "each": {
+    "x": "x0 + side * wind * 3 * t + 5 * sin(60 * t + p)",
+    "y": "H + 20 - 16 * t"
+  },
+  "end": "y < -60",
+
+  "draw": [
+    { "at": ["x", "y"], "turn": "8 * cos(60 * t + p)", "group": [
+      { "note": "string", "line": { "v": [0, 1, 8], "x": "3 * sin(400 * v + 120 * t) * v", "y": "17 + 34 * v" }, "width": 0.6, "color": "#e8e8e8" },
+      { "oval": [0, 0, 13, 16], "color": ["shade(col, 1.15)", "shade(col, 0.7)"] },
+      { "fill": [-2.5, 18.5, 0, 15, 2.5, 18.5], "color": "shade(col, 0.7)" },
+      { "note": "shine", "oval": [-4.5, -6, 3, 5, 25], "color": "#ffffff", "alpha": 0.55 }
+    ] }
+  ]
+}

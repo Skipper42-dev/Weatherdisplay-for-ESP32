@@ -1,0 +1,151 @@
+{
+  "format": 1,
+  "id": "cat",
+  "name": { "de": "Katze und Maus", "en": "Cat and mouse" },
+  "note": "The mouse stops, the cat creeps up and leaps, and misses. The mouse vanishes in its hole and looks out of another one behind the cat. Drawn to the right, x forward, y up, the ground at 0. ta..tb the mouse waits, at tc it is in the hole.",
+
+  "when": { "light": "day" },
+  "weight": 2,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "q": "rnd(0, 60)",
+    "s1": "rnd(116, 136)",
+    "hole": "rnd(408, 424)",
+    "ta": "(s1 + 8) / 50",
+    "tb": "ta + 3.6",
+    "tc": "tb + (hole - s1) / 60",
+    "leave": "tc + 9"
+  },
+  "functions": {
+    "soil(x)": "H - (4 + 3 * noise(x / 75 + q)) * (1 - smooth(440, 512, x))",
+    "to_x(v)": "d > 0 ? v : W - v",
+    "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)"
+  },
+  "each": {
+    "show": "smooth(0, 1.4, t) * (1 - smooth(leave, leave + 1.6, t))",
+    "mouse": "50 * min(t, ta) - 8 + 60 * max(0, t - tb)",
+    "leap": "linear(tb - 0.05, tb + 0.6, t)",
+    "way": "t < tb - 0.05 ? 50 * min(t, ta + 0.5) - 88 + 14 * smooth(ta + 0.6, tb - 0.9, t) : (t < tb + 0.6 ? s1 - 41 + 48 * leap : min(s1 + 7 + 57 * (t - tb - 0.6), hole - 20))",
+    "stop": "tb + 0.6 + (hole - 27 - s1) / 57",
+    "run": "t < tb ? 1 - smooth(ta + 0.3, ta + 0.6, t) : smooth(tb + 0.5, tb + 0.7, t) * (1 - smooth(stop - 0.1, stop + 0.2, t))",
+    "creep": "from(ta + 0.5, ta + 1, tb - 0.1, tb + 0.05)",
+    "sit": "smooth(stop + 0.1, stop + 0.7, t)",
+    "peep": "from(tc + 3.2, tc + 3.6, leave - 1.2, leave - 0.9)",
+    "turn_back": "smooth(tc + 5, tc + 5.3, t)",
+    "p": "way / 47"
+  },
+  "end": "t > leave + 1.7",
+
+  "parts": {
+    "tuft": {
+      "with": ["x", "s"],
+      "draw": [ { "times": 4, "as": "k", "repeat": [
+        { "line": ["x + 1.3 * k - 2", "soil(x) + 1", "x + 2.3 * k - 3.6 + 0.4 * sin(90 * t + x)", "soil(x) - s * (0.6 + 0.4 * hash(x + k))"], "width": 0.8, "color": "k % 2 ? #7fae45 : #5a8a30" } ] } ]
+    },
+    "mouse": {
+      "set": { "s": "sin(1700 * t) * (t < ta || t > tb ? 1 : 0)", "scared": "from(ta + 0.2, ta + 0.5, tb - 0.2, tb)" },
+      "draw": [
+        { "line": [-4, 1.8, -8, "1.4 + s", -11.5, "2.4 - s", -14.5, "2 + s"], "round": 3, "width": 0.7, "color": "#d99a9a" },
+        { "line": [-2, 1.6, "-2 + 1.8 * s", 0], "width": 0.8, "color": "#c98f8f" },
+        { "line": [2, 1.6, "2 - 1.8 * s", 0], "width": 0.8, "color": "#c98f8f" },
+        { "turn": "34 * scared", "at": [-3, 1.6], "group": [
+          { "fill": [-1.6, -0.8, -1.4, 2.6, 2.4, 4.2, 6.2, 3, 9.6, 0.9, 9.4, -0.3, 4, -1.2], "round": 3, "color": ["#b9b4b8", "#7f797f"] },
+          { "oval": [4.6, 4, 1.7, 1.8], "color": "#8f888e" },
+          { "oval": [4.8, 4, 1, 1.1], "color": "#e8b4b4" },
+          { "oval": [7.4, 1.9, 0.5, 0.55], "color": "#140e10" },
+          { "oval": [9.7, 0.5, 0.55, 0.5], "color": "#d98a8a" }
+        ] }
+      ]
+    },
+    "ring": {
+      "note": "A stripe across a leg or the tail, whose way there is dx, dy.",
+      "with": ["x", "y", "dx", "dy", "r"],
+      "set": { "l": "r / max(0.1, sqrt(dx * dx + dy * dy))" },
+      "draw": [ { "line": ["x - dy * l", "y + dx * l", "x + dy * l", "y - dx * l"], "width": 1, "color": "#6e2f0e" } ]
+    },
+    "leg": {
+      "with": ["hx", "ph", "back", "col"],
+      "set": {
+        "hy": "mix(8.4, 5.4, creep) - 2.6 * sit * back",
+        "a": "360 * ph",
+        "fx": "hx + run * 7 * cos(a) + (leap > 0 && leap < 1 ? (back ? -9 : 8) * sin(180 * leap) : 0) + creep * (back ? 1.6 * sin(900 * t + 60 * hx) : 3) + 3.6 * back * sit",
+        "fy": "0.8 + run * max(0, -4.4 * sin(a)) + (leap > 0 && leap < 1 ? 2 * sin(180 * leap) : 0)",
+        "kx": "(hx + fx) / 2 + (back ? -2.4 : 1) * (1 - 0.4 * run)", "ky": "(hy + fy) / 2 + (back ? -0.4 : 0.6)"
+      },
+      "draw": [
+        { "line": ["hx", "hy", "kx", "ky"], "width": 2.8, "color": "col" },
+        { "line": ["kx", "ky", "fx", "fy", "fx + 1.4", "fy"], "width": 1.9, "color": "col" },
+        { "use": "ring", "with": { "x": "mix(hx, kx, 0.62)", "y": "mix(hy, ky, 0.62)", "dx": "kx - hx", "dy": "ky - hy", "r": 1.1 } },
+        { "use": "ring", "with": { "x": "mix(kx, fx, 0.35)", "y": "mix(ky, fy, 0.35)", "dx": "fx - kx", "dy": "fy - ky", "r": 0.7 } }
+      ]
+    },
+    "cat": {
+      "set": {
+        "fur": "#e58a35", "dark": "#a9571c", "mark": "#6e2f0e", "pale": "#fbe3c4",
+        "flex": "run * sin(360 * p + 40)",
+        "tip": "38 * sit + (leap > 0 && leap < 1 ? 26 * cos(180 * leap) : 0) + 6 * flex",
+        "wiggle": "creep * 0.9 * sin(1100 * t) * smooth(tb - 1.4, tb - 1.1, t)",
+        "low": "3 * creep",
+        "paw": "from(stop + 1.4, stop + 1.6, stop + 3.4, stop + 3.7)",
+        "hx": "11.6 - 3.2 * sit + 0.8 * flex", "hy": "14.6 - 4.6 * creep + 5 * sit - 0.8 * flex"
+      },
+      "draw": [
+        { "use": "leg", "with": { "hx": "-7.4", "ph": "p + 0.12", "back": 1, "col": "dark" } },
+        { "use": "leg", "with": { "hx": "8 - 2.4 * sit", "ph": "p + 0.52", "back": 0, "col": "dark" } },
+        { "at": ["-10.4 + 2 * sit", "11 - low - 6.6 * sit + wiggle"], "turn": "-70 * sit * (1 - 0.35 * sin(100 * t)) + 24 * creep - 14 * run", "group": [
+          { "line": [0, 0, -4.4, 1.4, -8.2, "5 + 1.2 * sin(420 * t)", -9.4, "10.4 + 1.6 * sin(420 * t + 40)", "-7.8 + 1.4 * sin(420 * t + 80)", 14.4], "round": 3, "width": 2.6, "color": ["fur", "dark"] },
+          { "use": "ring", "with": { "x": -2.3, "y": 0.5, "dx": -4.4, "dy": 1.6, "r": 0.8 } },
+          { "use": "ring", "with": { "x": -5.4, "y": 2, "dx": -4, "dy": 2.6, "r": 0.8 } },
+          { "use": "ring", "with": { "x": -8.2, "y": "5 + 1.2 * sin(420 * t)", "dx": -2.6, "dy": 4.6, "r": 0.8 } },
+          { "use": "ring", "with": { "x": -9.3, "y": "8.6 + 1.5 * sin(420 * t + 30)", "dx": -0.4, "dy": 5, "r": 0.8 } },
+          { "line": [-9.2, "12 + 1.6 * sin(420 * t + 50)", "-7.8 + 1.4 * sin(420 * t + 80)", 14.4], "width": 2.4, "color": "mark" } ] },
+        { "at": [-7, "10 - low - 4.6 * sit"], "turn": "tip", "warp": ["x", "y + 1.5 * flex * (1 - (x - 8) * (x - 8) / 70)"], "group": [
+          { "fill": [-3.8, "0.5 + wiggle", -3.2, "3.6 + wiggle", 1.4, 4.6, 8, 3.8, 14, 4.4, 17.2, 2.6, 17, -1, 12, -3, 5, -2.4, -1.6, -3.4], "round": 3, "color": ["fur", "#c26a24"] },
+          { "fill": [16.6, -0.8, 12, -3, 5, -2.4, 6, -1, 12, -1.2], "round": 2, "color": "pale" },
+          { "note": "a dark back and seven stripes down from it", "line": [-2.6, "3.3 + wiggle", 1.4, 4.1, 8, 3.3, 14, 3.9, 16, 3], "round": 3, "width": 1.1, "color": "mark" },
+          { "times": 7, "as": "i", "set": { "x0": "2.65 * i - 1.4", "deep": "pick(i, 0.4, -1.4, -0.6, -1.5, -0.5, -1.3, 0.2)" }, "repeat": [ { "fill": ["x0 - 0.75", 3.5, "x0 + 0.75", 3.5, "x0 + 0.5", 1.4, "x0 - 0.5", "deep", "x0 - 0.7", 1.5], "color": "mark" } ] }
+        ] },
+        { "use": "leg", "with": { "hx": "-8", "ph": "p", "back": 1, "col": "fur" } },
+        { "if": "paw < 0.05", "use": "leg", "with": { "hx": "7.4 - 2 * sit", "ph": "p + 0.4", "back": 0, "col": "#ec9643" } },
+        { "if": "paw >= 0.05", "line": ["6.2", 9.4, "9.8 + 1.4 * paw", "7 - 1.6 * paw", "11 + (2.6 + 1.4 * sin(700 * t)) * paw", "1.2 + 2.6 * paw * (1 + 0.5 * sin(700 * t + 90))"], "round": 2, "width": 2, "color": "#ec9643" },
+        { "at": ["hx", "hy"], "turn": "-10 * creep - 16 * sit * (1 - turn_back) * from(stop + 0.7, stop + 1.1, leave - 2, leave - 1.6) + 5 * flex", "scale": ["1 - 2 * smooth(0.4, 0.6, turn_back) * sit", 1], "group": [
+          { "fill": [-2.8, 2.6, -2.4, 7.4, 0.5, 4.2], "color": "dark" },
+          { "oval": [0.8, 0.8, 4.6, 4], "color": ["#ee9a48", "#d27a2c"] },
+          { "fill": [0.4, 4, 2.6, 7.6, 4, 3], "color": "fur" },
+          { "fill": [1.3, 4.1, 2.6, 6.2, 3.3, 3.6], "color": "#f0b4a4" },
+          { "oval": [4, -0.8, 2.2, 1.6], "color": "pale" },
+          { "oval": [2.6, 1.5, 1.1, 1.15], "color": "#d8f07a" },
+          { "oval": [2.9, 1.5, "0.4 + 0.35 * creep", 1.05], "color": "#141008" },
+          { "oval": [6, 0, 0.6, 0.45], "color": "#c8645c" },
+          { "line": [4.6, -0.7, 8.6, -0.3], "width": 0.3, "color": "#fff4e4", "alpha": 0.8 },
+          { "line": [4.6, -1.1, 8.3, -1.9], "width": 0.3, "color": "#fff4e4", "alpha": 0.8 },
+          { "note": "forehead and cheek", "times": 3, "as": "i", "repeat": [ { "line": ["1.5 * i - 1.7", "4 - 0.1 * i", "1.2 * i - 0.7", 2.4], "width": 0.75, "color": "mark" } ] },
+          { "line": [1, 0.7, -3.2, 1.3], "width": 0.8, "color": "mark" },
+          { "line": [0.6, -0.9, -2.8, -1], "width": 0.8, "color": "mark" }
+        ] }
+      ]
+    }
+  },
+
+  "draw": [
+    { "alpha": "show", "group": [
+      { "at": ["to_x(hole + 5)", "soil(to_x(hole + 5)) + 1"], "group": [
+        { "fill": [-11, 1.6, -8, -5, -2, -9.4, 4, -8.8, 9, -4.4, 12, 1.6], "round": 3, "color": ["#7aa844", "#4c7a2c"] },
+        { "oval": ["-3.4 * d", -2.2, 4.2, 4], "color": ["#1e140c", "#3a2816"] }
+      ] },
+      { "if": "peep > 0", "at": ["to_x(hole - 60)", "soil(to_x(hole - 60)) + 9 - 8.4 * peep"], "scale": ["d", -1], "group": [
+        { "oval": [-2.2, 6.6, 1.9, 2], "color": "#8f888e" },
+        { "oval": [2, 7, 2, 2.1], "color": "#8f888e" },
+        { "oval": [2.2, 7, 1.2, 1.3], "color": "#e8b4b4" },
+        { "oval": [0.6, 3.6, 3.6, 3.6], "color": ["#b9b4b8", "#8d868c"] },
+        { "oval": [2, 4.4, 0.6, 0.7], "color": "#140e10" },
+        { "oval": [4.2, 3.2, 0.65, 0.55], "color": "#d98a8a" }
+      ] },
+      { "if": "t < tc", "at": ["to_x(mouse)", "soil(to_x(mouse)) + 0.6"], "scale": ["1.15 * d", -1.15], "group": [ { "use": "mouse" } ] },
+      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#6d9a3b", "#3c6424"] },
+      { "times": 40, "as": "i", "repeat": [ { "use": "tuft", "with": { "x": "13 * i + 9 * hash(i)", "s": "3 + 4 * hash(i + 50)" } } ] },
+      { "at": ["to_x(way)", "soil(to_x(way)) + 1 - 40 * leap * (1 - leap)"], "scale": ["1.3 * d", -1.3], "group": [ { "use": "cat" } ] }
+    ] }
+  ]
+}

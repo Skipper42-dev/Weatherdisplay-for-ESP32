@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "id": "laundry",
+  "name": { "de": "Wäsche im Sturm", "en": "Laundry in the gale" },
+  "note": "A clothes line on the side the wind comes from. One piece after the other tears off and tumbles across the sky with the wind; the underpants hang on by one peg for a while. v runs with the wind, g is the height above the ground. Pieces: 0 towel, 1 shirt, 2 and 3 socks, 4 underpants, 5 trousers, 6 dress.",
+
+  "when": { "sky": ["clear", "clouds", "overcast"], "light": "day", "wind": [7, null] },
+  "weight": 4,
+
+  "start": {
+    "s": "side < 0 ? -1 : 1",
+    "q": "rnd(0, 60)",
+    "v1": 34, "v2": 162, "top": 88,
+    "f0": "rnd(5, 6)",
+    "leave": "f0 + 27"
+  },
+  "functions": {
+    "soil(x)": "H - (5 + 3 * noise(x / 75 + q)) * (1 - smooth(446, 514, x))",
+    "to_x(v)": "s > 0 ? v : W - v",
+    "place(i)": "pick(i, 50, 73, 91, 101, 116, 134, 150)",
+    "free(i)": "f0 + pick(i, 9.6, 3.2, 0, 1.5, 17.5, 12.4, 6.4)",
+    "line_g(v)": "top - 5.4 * (1 - ((v - 98) / 64) * ((v - 98) / 64)) + 0.9 * sin(330 * t + 3 * v)",
+    "gust(a)": "0.72 + 0.28 * noise(1.1 * t + a) + 0.1 * sin(420 * t + 90 * a)"
+  },
+  "each": {
+    "show": "smooth(0, 1.3, t) * (1 - smooth(leave, leave + 1.4, t))",
+    "loose": "smooth(f0 + 14.6, f0 + 14.8, t)"
+  },
+  "end": "t > leave + 1.5",
+
+  "parts": {
+    "tuft": {
+      "with": ["x", "z"],
+      "draw": [ { "times": 3, "as": "k", "set": { "g": "soil(x)" }, "repeat": [
+        { "line": ["x + 1.6 * k - 2", "g + 1", "x + 2.8 * k - 3.4 + s * (3 + sin(700 * t + 3 * x))", "g - z * (0.5 + 0.4 * hash(x + k))"], "width": 0.8, "color": "k % 2 ? #7fae45 : #5a8a30" } ] } ]
+    },
+    "piece": {
+      "note": "Hangs down from 0, 0: x with the wind, y down.",
+      "with": ["i"],
+      "draw": [
+        { "if": "i == 0", "group": [
+          { "fill": [-8, 0, 8, 0, 8, 25, -8, 25], "color": ["#f4f6f8", "#d5dbe2"] },
+          { "times": 3, "as": "k", "repeat": [ { "fill": [-8, "4 + 7 * k", 8, "4 + 7 * k", 8, "7 + 7 * k", -8, "7 + 7 * k"], "color": "#3a86c8" } ] } ] },
+        { "if": "i == 1", "group": [
+          { "fill": [-5, 0, -2.4, 0.6, 0, 1.8, 2.4, 0.6, 5, 0, 11, 5.4, 8.2, 9, 6, 7.2, 6, 21, -6, 21, -6, 7.2, -8.2, 9, -11, 5.4], "color": ["#e2483c", "#b22c26"] },
+          { "fill": [-2, 9, 2, 9, 2, 16, -2, 16], "color": "#ffe9a0" } ] },
+        { "if": "i == 2 || i == 3", "group": [
+          { "fill": [-2.6, 0, 2.6, 0, 2.6, 10, 8.4, 12.6, 9, 15.6, 6.6, 17, -0.6, 15.6, -2.8, 12.6], "round": 2, "color": ["#5bb06a", "#3a8a4c"] },
+          { "times": 3, "as": "k", "repeat": [ { "line": [-2.6, "1.6 + 2.9 * k", 2.6, "1.6 + 2.9 * k"], "width": 1.3, "color": "#f7f2dc" } ] } ] },
+        { "if": "i == 4", "group": [
+          { "fill": [-9, 0, 9, 0, 10.6, 13, 3, 14.6, 0, 9.4, -3, 14.6, -10.6, 13], "color": ["#ffffff", "#dfe3ea"] },
+          { "line": [-9, 0.8, 9, 0.8], "width": 1.5, "color": "#e0466a" },
+          { "times": 5, "as": "k", "set": { "x": "pick(k, -6, 0, 6, -7, 7)", "y": "pick(k, 4.4, 5, 4.4, 10, 10)" }, "repeat": [
+            { "fill": ["x", "y + 2.2", "x - 2", "y", "x - 1", "y - 1.3", "x", "y - 0.4", "x + 1", "y - 1.3", "x + 2", "y"], "round": 2, "color": "#e0304e" } ] } ] },
+        { "if": "i == 5", "group": [
+          { "fill": [-6, 0, 6, 0, 7.4, 26, 1.6, 26, 0, 8, -1.6, 26, -7.4, 26], "color": ["#4d6da6", "#304a7c"] },
+          { "line": [-6, 0.8, 6, 0.8], "width": 1.6, "color": "#7a5230" },
+          { "line": [3.6, 3, 5, 6.4], "width": 0.6, "color": "#a9bddd" } ] },
+        { "if": "i == 6", "group": [
+          { "fill": [-3.6, 0, -1.4, 2.8, 1.4, 2.8, 3.6, 0, 4.4, 8, 10.4, 25, 0, 27, -10.4, 25, -4.4, 8], "round": 2, "color": ["#f2c84a", "#d99a26"] },
+          { "line": [-4.4, 8.6, 4.4, 8.6], "width": 1.3, "color": "#a83a68" },
+          { "times": 8, "as": "k", "repeat": [ { "line": ["-6 + 12 * hash(k + 5)", "13 + 9 * hash(k + 25)", "-5.4 + 12 * hash(k + 5)", "13 + 9 * hash(k + 25)"], "width": 2.2, "color": "#a83a68" } ] } ] }
+      ]
+    }
+  },
+
+  "draw": [
+    { "alpha": "show", "group": [
+      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#6d9a3b", "#3c6424"] },
+      { "times": 40, "as": "i", "repeat": [ { "use": "tuft", "with": { "x": "13 * i + 9 * hash(i)", "z": "4 + 5 * hash(i + 50)" } } ] },
+      { "times": 2, "as": "k", "set": { "v": "k ? v2 : v1", "b": "1.4 * gust(k)" }, "repeat": [
+        { "line": ["to_x(v)", "H", "to_x(v + 0.3 * b)", "H - 0.5 * top", "to_x(v + b)", "H - top - 3"], "round": 2, "width": 2.6, "color": ["#a88a66", "#7a5e40"] },
+        { "line": ["to_x(v + b) - 6", "H - top", "to_x(v + b) + 6", "H - top"], "width": 1.8, "color": "#8c6e4c" } ] },
+      { "line": [ { "v": [0, 1, 17], "x": "to_x(mix(v1, v2, v))", "y": "H - line_g(mix(v1, v2, v))" } ], "width": 0.8, "color": "#e9edf0" },
+
+      { "times": 7, "as": "i", "set": {
+          "a": "free(i)", "u": "max(0, t - a)", "v0": "place(i)", "g0": "line_g(v0)",
+          "fly": "smooth(0, 0.35, u)",
+          "one": "i == 4 ? loose * (1 - fly) : 0",
+          "tug": "(1 - fly) * smooth(a - 1.6, a - 0.2, t)",
+          "blow": "(50 + 7 * tug * sin(1500 * t)) * gust(3 * i)",
+          "go": "20 * u * u / (u + 0.35) + 74 * u * u / (u + 0.9)",
+          "big": "mix(1.35, 1.9, smooth(0, 1.6, u))",
+          "rise": "pick(i, 74, 56, 98, 40, 66, 86, 60) * smooth(0, 2.2, u) + 15 * sin(125 * u + 70 * i) * fly - 20 * smooth(3, 6, u)",
+          "roll": "fly * (pick(i, 150, -190, 260, -240, 130, -140, 165) * u + 25 * sin(200 * u))",
+          "wide": "mix(1, 0.4 + 0.6 * abs(cos(pick(i, 170, 210, 260, 230, 150, 190, 160) * u)), fly)",
+          "sb": "(1 - fly) * sin(blow)", "cb": "mix(cos(blow), 1, fly)", "w": "(1 - fly) * 1.7 / pick(i, 26, 21, 16, 16, 14, 26, 26)", "f": "2.4 * fly", "ph": "900 * t + 50 * i" },
+        "repeat": [
+        { "if": "u < 7", "at": ["to_x(v0 + go)", "H - g0 - rise"], "scale": ["s * big", "big"], "turn": "s * (roll - 62 * one - 10 * one * sin(500 * t))", "group": [
+          { "at": ["-6 * one", 0], "scale": ["wide", 1], "group": [
+            { "warp": ["x + y * sb + (y * w + f) * sin(ph - 14 * y)", "y * cb + 0.8 * (y * w + f) * sin(ph + 13 * x)"], "group": [ { "at": ["6 * one", 0], "group": [ { "use": "piece", "with": { "i": "i" } } ] } ] } ] }
+        ] },
+        { "if": "u < 0.02", "times": 2, "as": "k", "repeat": [ { "if": "i != 4 || k == 0 || one < 0.5", "line": ["to_x(v0 + (k ? 1 : -1) * pick(i, 9.6, 6, 2, 2, 11, 7.4, 4))", "H - g0 - 2.6", "to_x(v0 + (k ? 1 : -1) * pick(i, 9.6, 6, 2, 2, 11, 7.4, 4))", "H - g0 + 2.4"], "width": 1.5, "color": "#d9a45a" } ] },
+        { "if": "u > 0 && u < 1.4", "times": 2, "as": "k", "set": { "w": "v0 + (k ? 1 : -1) * 6 + (26 + 16 * k) * u", "h": "g0 + 40 * u - 95 * u * u", "r": "700 * u + 90 * k" }, "repeat": [ { "if": "h > 5", "line": ["to_x(w) + 2 * cos(r)", "H - h + 2 * sin(r)", "to_x(w) - 2 * cos(r)", "H - h - 2 * sin(r)"], "width": 1.5, "color": "#d9a45a" } ] }
+      ] }
+    ] }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "luftballon",
+  "name": { "de": "Luftballon", "en": "Toy balloon" },
+  "when": { "temp": [5, null], "wind": [0, 4], "light": "day" },
+
+  "start": { "x0": "rnd(120, 400)", "p": "rnd(0, 360)" },
+  "each": {
+    "x": "x0 + side * wind * 3 * t + 5 * sin(60 * t + p)",
+    "y": "H + 20 - 16 * t"
+  },
+  "end": "y < -60",
+
+  "draw": [
+    { "at": ["x", "y"], "turn": "8 * cos(60 * t + p)", "group": [
+      { "line": [0, 17, 2, 34, 0, 51], "round": 4, "width": 0.6, "color": "#e8e8e8" },
+      { "oval": [0, 0, 13, 16], "color": ["#ff4a52", "#a2232a"] }
+    ] }
+  ]
+}

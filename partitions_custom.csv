@@ -1,0 +1,47 @@
+# 16 MB layout for the weather display.
+#
+# Two 3 MB application slots, which is roughly double what the binary needs and
+# leaves room for OTA, and the rest as LittleFS. The stock default_16MB.csv gives
+# two very large app slots and a modest filesystem, which is the wrong way round
+# here: the app is nowhere near that big and the artwork, the fonts and the climate
+# history all want space.
+#
+#   nvs       20 kB    WiFi credentials, the cached position, the WiFi driver's own
+#                      calibration data. The climate history used to live here and
+#                      does not any more - it is a file now.
+#   otadata    8 kB    which app slot the bootloader should start
+#   app0/app1  3 MB    the A/B pair. Running from one, an update is written to the
+#                      other, so a download that fails cannot brick anything.
+#   spiffs    ~9.9 MB  weather symbols, moon phases, the arrow, /climate.dat.
+#                      LittleFS, despite the name - see the note below.
+#   coredump  64 kB    a panic dump, for working out what happened after the fact
+#
+# Offsets are 64 kB aligned for the app partitions, which the bootloader requires.
+# Remember to set board_build.partitions and board_upload.flash_size to match.
+#
+# THE FILESYSTEM PARTITION MUST BE CALLED "spiffs". It holds a LittleFS image, not
+# a SPIFFS one, and the name is a lie - but it is the lie everything expects:
+#
+#   * LittleFS.begin() takes the partition LABEL as its fourth argument and
+#     defaults it to "spiffs", not to "littlefs". main.cpp calls begin() with no
+#     arguments, so a partition named anything else is simply not found and the
+#     mount fails with no explanation beyond "initialisation failed".
+#   * PlatformIO's `uploadfs` target looks for the conventional spiffs partition
+#     when it decides where to write the image.
+#
+# Naming it "littlefs" while leaving the subtype as spiffs also makes
+# gen_esp32part.py warn, because it knows "littlefs" as a subtype (0x83) and sees
+# it paired with subtype spiffs (0x82). Matching the two silences that.
+#
+# If you would rather have it say littlefs honestly, BOTH halves have to change:
+# subtype to littlefs, and the call to LittleFS.begin(false, "/littlefs", 10,
+# "littlefs"). That depends on the esp_littlefs version searching by label across
+# subtypes, so it is the arrangement to try second, not first.
+#
+# Name,     Type, SubType,  Offset,   Size,     Flags
+nvs,        data, nvs,      0x9000,   0x5000,
+otadata,    data, ota,      0xe000,   0x2000,
+app0,       app,  ota_0,    0x10000,  0x300000,
+app1,       app,  ota_1,    0x310000, 0x300000,
+spiffs,     data, spiffs,   0x610000, 0x9E0000,
+coredump,   data, coredump, 0xFF0000, 0x10000,

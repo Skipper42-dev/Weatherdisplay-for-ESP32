@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "id": "camels",
+  "name": { "de": "Kamelkarawane", "en": "Camel caravan" },
+  "note": "A strip of sand that is not there, with a guide and three camels. The last one stops and has to catch up. Animals are drawn to the right, x forward, y up, the soles at 0.",
+
+  "when": { "temp": [30, null], "wind": [0, 5], "sky": ["clear", "clouds"], "light": "day" },
+  "weight": 3,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "q": "rnd(0, 60)",
+    "halt": "(rnd(150, 300) + 89) / 11",
+    "leave": 58,
+    "big": 0.68
+  },
+  "functions": {
+    "sand(x)": "H - (2.4 + 2.6 * noise(x / 64 + q) + 0.8 * noise(x / 21 + 3 * q)) * (1 - smooth(440, 512, x))",
+    "to_x(u)": "d > 0 ? u : W - u",
+    "bends(x, y)": "x < 11 ? 0 : (y > 17 ? 1 : 0.3) * min((x - 11) / 8, 1.25)",
+    "wait(s)": "57.2 * (linear(halt, halt + 5.2, s) - linear(halt + 5.6, halt + 12, s))",
+    "back(n)": "pick(n, 17, 50, 83) + (n == 2 ? wait(t) : 0)"
+  },
+  "each": {
+    "lead": "11 * t - 6",
+    "s1": "298 * t + 40 * sin(110 * t)",
+    "show": "smooth(0, 2.6, t) * (1 - smooth(leave, leave + 2.4, t))"
+  },
+  "end": "t > leave + 2.5",
+
+  "parts": {
+    "leg": {
+      "note": "Two parts from the hip to the sole; j says to which side the joint goes.",
+      "with": ["hx", "hy", "ph", "go", "j", "col", "w"],
+      "set": {
+        "c": "ph - floor(ph)",
+        "fx": "hx + go * (c < 0.62 ? 5 - 16.13 * c : -5 + 10 * smooth(0.62, 1, c))",
+        "fy": "c < 0.62 ? 0 : go * 2.8 * sin(180 * (c - 0.62) / 0.38)",
+        "l": "min(sqrt((fx - hx) * (fx - hx) + (fy - hy) * (fy - hy)), 16.88)",
+        "k": "atan2(fy - hy, fx - hx) + j * acos((1.69 + l * l) / (17 * l))",
+        "kx": "hx + 8.5 * cos(k)",
+        "ky": "hy + 8.5 * sin(k)"
+      },
+      "draw": [
+        { "fill": ["hx - w / 2", "hy", "hx + w / 2", "hy", "kx + 1.05", "ky", "kx - 1.05", "ky"], "color": "col" },
+        { "line": ["kx", "ky", "fx", "fy + 0.8"], "width": 1.8, "color": "col" },
+        { "line": ["fx - 0.6", "fy + 0.7", "fx + 1.5", "fy + 0.7"], "width": 1.4, "color": "col" }
+      ]
+    },
+    "camel": {
+      "with": ["n"],
+      "set": {
+        "u": "lead - back(n)",
+        "p": "u / 10.97 + 0.37 * n",
+        "gone": "n == 2 ? smooth(halt - 0.1, halt + 0.3, t) - smooth(halt + 5, halt + 5.4, t) : 0",
+        "walk": "1 - gone",
+        "look": "n == 2 ? smooth(halt + 0.7, halt + 1.6, t) - smooth(halt + 3.8, halt + 4.8, t) : 0",
+        "nod": "walk * sin(720 * p)",
+        "bob": "0.45 * walk * cos(720 * p)",
+        "coat": "pick(n, #d0a268, #be8e58, #deb680)",
+        "dark": "shade(coat, 0.62)",
+        "rug": "pick(n, #ba2228, #225c96, #ca601c)",
+        "trim": "pick(n, #f4c854, #f0e2be, #faecc8)",
+        "wag": "1.1 * sin(97 * t + 115 * n)",
+        "mx": "0.9 * nod - 2 * look",
+        "my": "1.6 * look - 0.7 * nod",
+        "hip": "15.4 + bob"
+      },
+      "draw": [
+        { "if": "u > -30 && u < W + 30", "at": ["to_x(u)", "sand(to_x(u)) + 1"], "scale": ["d * big", "-big"], "group": [
+          { "use": "leg", "with": { "hx": -7.8, "hy": "hip", "ph": "p + 0.6", "go": "walk", "j": 1, "col": "dark", "w": 4.6 } },
+          { "use": "leg", "with": { "hx": 9.8, "hy": "hip", "ph": "p + 0.5", "go": "walk", "j": -1, "col": "dark", "w": 3.6 } },
+          { "line": [-13.2, "20 + bob", "-14.6 - 0.3 * wag", "16 + bob", "-14.4 - wag", "12 + bob"], "width": 0.8, "color": "dark" },
+          { "oval": ["-14.4 - wag", "11.4 + bob", 0.8, 1.3], "color": "#5c3e28" },
+
+          { "note": "Body, neck and head: what lies before the shoulder nods, and looks up.",
+            "warp": ["x + bends(x, y) * mx", "y + bob + bends(x, y) * my"],
+            "group": [
+            { "fill": [-13, 17, -13.6, 20, -11, 22.6, -7, 24, -4.2, 27.4, -0.4, 29.8, 3.4, 27.6, 6.4, 23.8, 10, 22, 13.2, 22.4, 15.4, 25.2, 17, 31.8,
+                       19.8, 34.2, 22.8, 33.2, 25.5, 30.6, 23.4, 28.6, 21, 29, 20, 26.4, 18.7, 21.8, 15.8, 17.6, 10, 14.2, 3, 13.2, -5, 14.6, -11.4, 14.4],
+              "round": 2, "color": ["blend(shade(coat, 1.13), #ffffff, 0.05)", "shade(coat, 0.74)"] },
+            { "oval": [18.6, 34.6, 0.7, 1.25, 30], "color": "coat" },
+            { "oval": [21.9, 32.3, 0.62, 0.62], "color": "#1d120b" },
+            { "line": [23.4, 33, 23.3, 31, 23.2, 28.8], "width": 0.5, "color": "#961e22" },
+            { "line": [23.3, 31, 18.4, 32.4], "width": 0.5, "color": "#961e22" }
+          ] },
+
+          { "use": "leg", "with": { "hx": -9, "hy": "hip", "ph": "p + 0.1", "go": "walk", "j": 1, "col": "shade(coat, 0.95)", "w": 5.4 } },
+          { "use": "leg", "with": { "hx": 8.6, "hy": "hip", "ph": "p", "go": "walk", "j": -1, "col": "shade(coat, 0.95)", "w": 4.4 } },
+
+          { "note": "rug and load", "at": [0, "bob"], "group": [
+            { "fill": [-6.8, 24.2, -4.6, 27.2, -0.4, 30.2, 3.7, 27.6, 6.6, 23.9, 7, 17.4, 0.1, 16.6, -7, 17.4], "color": ["shade(rug, 1.1)", "shade(rug, 0.72)"] },
+            { "line": [-6.6, 19.4, 0, 18.6, 6.7, 19.4], "width": 0.75, "color": "trim" },
+            { "line": [-6.4, 21, 0, 20.2, 6.5, 21], "width": 0.5, "color": "trim" },
+            { "times": 7, "as": "s", "repeat": [ { "line": ["2 * s - 6", 16.8, "2 * s - 6 + 0.25 * nod", 15.4], "width": 0.55, "color": "trim" } ] },
+            { "if": "n == 1", "group": [
+              { "oval": [-2.4, 23.6, 4, 3.9], "color": ["#a88458", "#86683f"] },
+              { "oval": [3, 23.2, 3.6, 3.5], "color": ["#a88458", "#86683f"] },
+              { "line": [-5.8, 24.6, 6.2, 23.8], "width": 0.45, "color": "#604228" },
+              { "line": [-5, 28.4, 4.6, 28.6], "width": 1.7, "color": "#c43c30" }
+            ] },
+            { "if": "n == 2", "oval": [-0.2, 30.4, 3.2, 1.5], "color": "trim" }
+          ] }
+        ] }
+      ]
+    },
+    "guide": {
+      "set": { "u": "lead", "s": "sin(t * 291)", "b": "0.3 * cos(t * 582)", "blue": "#2c5ca4" },
+      "draw": [
+        { "if": "u < W + 20", "at": ["to_x(u)", "sand(to_x(u)) + 1"], "scale": ["d * big", "-big"], "group": [
+          { "line": [-0.5, 4, "-1.9 * s", 0.6], "width": 1.1, "color": "#966846" },
+          { "line": [0.5, 4, "1.9 * s", 0.6], "width": 1.1, "color": "#966846" },
+          { "fill": ["-1.9", "15.6 + b", 0, "16.4 + b", 1.9, "15.6 + b", 2.6, 9, "3.1 + 0.5 * s", 2.6, "-3.2 - 0.5 * s", 2.6, -2.6, 9], "color": ["#f6f2e8", "#cec6b8"] },
+          { "line": [-2.2, "10 + b", 2.4, "10 + b"], "width": 0.9, "color": "blue" },
+          { "oval": [0.5, "18.2 + b", 1.75, 1.95], "color": "#9c6a46" },
+          { "oval": [0.2, "19.7 + b", 2.4, 1.5], "color": "blue" },
+          { "line": [-1.6, "19.2 + b", -2.4, "16 + b"], "width": 1.1, "color": "blue" },
+          { "line": [1.2, "14.4 + b", 4.2, "11.4 + b"], "width": 1.3, "color": "#e2dcd0" },
+          { "line": [4.6, "17.6 + b", "4.8 + 0.6 * s", 0], "width": 0.6, "color": "#704a2a" }
+        ] }
+      ]
+    },
+    "rope": {
+      "with": ["ua", "ax", "ay", "ub"],
+      "set": {
+        "xa": "to_x(ua) + d * big * ax", "ya": "sand(xa) + 1 - big * ay",
+        "xb": "to_x(ub) + d * big * 23.4", "yb": "sand(xb) + 1 - big * 29.4"
+      },
+      "draw": [ { "if": "ua < W + 20", "line": { "v": [0, 1, 5], "x": "mix(xa, xb, v)", "y": "mix(ya, yb, v) + 6 * v * (1 - v)" }, "width": 0.5, "color": "#785434" } ]
+    }
+  },
+
+  "draw": [
+    { "alpha": "0.97 * show",
+      "note": "The air above the sand flickers: each row a little to the side, the lower the more.",
+      "warp": ["x + (0.012 * y - 1.95) * sin(35.5 * y - s1)", "y"],
+      "group": [
+      { "fill": [ { "v": [0, 512, 24], "x": "v", "y": "H - (3.6 + 5 * noise(v / 90 + 2 * q)) * (1 - smooth(430, 512, v))" }, 512, "H + 2", 0, "H + 2" ], "color": ["#d6b88e", "#cea876"] },
+      { "times": 3, "as": "i", "repeat": [ { "use": "camel", "with": { "n": "2 - i" } } ] },
+      { "use": "guide" },
+      { "use": "rope", "with": { "ua": "lead", "ax": 4, "ay": 11.6, "ub": "lead - 17" } },
+      { "use": "rope", "with": { "ua": "lead - 17", "ax": -6.4, "ay": 20, "ub": "lead - 50" } },
+      { "fill": [ { "v": [0, 512, 40], "x": "v", "y": "sand(v)" }, 512, "H + 2", 0, "H + 2" ], "color": ["#eecc92", "#cc9e62"] }
+    ] }
+  ]
+}
