@@ -4,7 +4,7 @@ from book import *
 META = {
     "title": "Weather display",
     "subtitle": "User manual",
-    "version": "3.10.1",
+    "version": "3.11",
     "issued": "issued 28 December 2026",
     "author": "Weather display",
     "footer": "Weather display · User manual · Version %s",
@@ -1777,7 +1777,11 @@ DOC = [
           "28 December 2026",
           "The log on the status page no longer contains WiFi names, IP addresses and coordinates (6.2). On the Waveshare displays "
           "of 5 and 7 inches the clock no longer stops when memory is short. On the CrowPanel with ESP32-P4 the dot on the arc of "
-          "the night no longer leaves a trail. Coming from 3.10, only the firmware is needed."]],
+          "the night no longer leaves a trail. Coming from 3.10, only the firmware is needed."],
+         ["3.11",
+          "28 December 2026",
+          "The time zone can be set on the status page (6.2); until now it was always Central European Time. The phase of the "
+          "moon is calculated a little more exactly. Coming from 3.10 or 3.10.1, only the firmware is needed."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

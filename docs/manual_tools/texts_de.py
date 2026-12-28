@@ -4,7 +4,7 @@ from book import *
 META = {
     "title": "Wetterdisplay",
     "subtitle": "Bedienungsanleitung",
-    "version": "3.10.1",
+    "version": "3.11",
     "issued": "Ausgabe vom 28. Dezember 2026",
     "author": "Wetterdisplay",
     "footer": "Wetterdisplay · Bedienungsanleitung · Version %s",
@@ -1878,7 +1878,11 @@ DOC = [
           "28. Dezember 2026",
           "Im Protokoll der Statusseite stehen keine WLAN-Namen, IP-Adressen und Koordinaten mehr (6.2). Auf den Waveshare-Displays "
           "mit 5 und 7 Zoll bleibt die Uhr nicht mehr stehen, wenn der Speicher knapp ist. Auf dem CrowPanel mit ESP32-P4 zieht der "
-          "Punkt auf dem Nachtbogen keine Spur mehr. Wer 3.10 hat, braucht nur die Firmware."]],
+          "Punkt auf dem Nachtbogen keine Spur mehr. Wer 3.10 hat, braucht nur die Firmware."],
+         ["3.11",
+          "28. Dezember 2026",
+          "Die Zeitzone lässt sich auf der Statusseite einstellen (6.2), bisher galt immer die mitteleuropäische Zeit. Die "
+          "Mondphase wird etwas genauer berechnet. Wer 3.10 oder 3.10.1 hat, braucht nur die Firmware."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================
