@@ -13,14 +13,14 @@ button{font:inherit;color:inherit;background:#12161b;border:1px solid #3a434e;bo
 button:focus-visible,input:focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}p.n{margin:8px 0 0;color:#9aa3ad;font-size:13.5px}
 .plug{display:grid;grid-template-columns:minmax(190px,1.1fr) 2fr auto;gap:4px 14px;align-items:center;padding:8px;border-top:1px solid #2d343d}.plug[data-sel=true]{background:#222a33}.pn{display:flex;gap:9px;align-items:center}.pw{font-size:13.5px;color:#aab3bd}.pb{display:flex;gap:6px}.yes{color:#8fd6a0}.no{color:#ffb08a}
 @media(max-width:720px){.plug{grid-template-columns:1fr}}textarea{width:100%;height:380px;resize:vertical;background:#0f1317;color:#dfe5ea;border:1px solid #3a434e;border-radius:5px;padding:10px;font:12.5px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pre;tab-size:2}
-#msg{margin:8px 0;min-height:22px;overflow-wrap:anywhere}#use{color:#9aa3ad;font-size:13.5px;font-variant-numeric:tabular-nums}.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}input[type=date]{font:inherit;color:inherit;background:#12161b;border:1px solid #3a434e;border-radius:5px;padding:4px 8px;grid-column:2/4;justify-self:start}button:disabled{opacity:.45;cursor:default}summary{cursor:pointer;font-weight:600;color:#9fd0ee}details h3{font-size:14px;margin:14px 0 4px}details p{margin:10px 0;max-width:80ch}table{border-collapse:collapse;width:100%;font-size:13.5px}td{border-top:1px solid #2d343d;padding:5px 12px 5px 0;vertical-align:top}td:first-child{width:130px;white-space:nowrap}code{font-family:Consolas,"Cascadia Mono",monospace;color:#cfe3c4}main.drop .plugs{outline:2px dashed #4db2ea}
+#msg{margin:8px 0;min-height:22px;overflow-wrap:anywhere}#use{color:#9aa3ad;font-size:13.5px;font-variant-numeric:tabular-nums}.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}input[type=date]{font:inherit;color:inherit;background:#12161b;border:1px solid #3a434e;border-radius:5px;padding:4px 8px;grid-column:2/4;justify-self:start}button:disabled{opacity:.45;cursor:default}summary{cursor:pointer;font-weight:600;color:#9fd0ee}details h3{font-size:14px;margin:14px 0 4px}details p{margin:10px 0;max-width:80ch}table{border-collapse:collapse;width:100%;font-size:13.5px}td{border-top:1px solid #2d343d;padding:5px 12px 5px 0;vertical-align:top}td:first-child{width:130px;white-space:nowrap}code{font-family:Consolas,"Cascadia Mono",monospace;color:#cfe3c4}main.drop .plugs{outline:2px dashed #4db2ea}.hint{align-self:center;color:#9aa3ad;font-size:13.5px}footer{margin:22px 0 0;color:#9aa3ad;font-size:13.5px}footer p{margin:6px 0;max-width:90ch}footer a{color:#9fd0ee}pre{white-space:pre-wrap;font:12px/1.45 Consolas,"Cascadia Mono",monospace}
 </style></head><body><main>
 <h1>Gäste am Himmel – Simulation</h1>
 <div class="bar"><div id="sky" role="group" aria-label="Himmel"></div></div>
 <figure id="fig"><div class="page" id="page"><img id="img" alt="Wetterseite mit Beispielwerten"><canvas id="cv"></canvas></div><figcaption><span id="now"></span><span id="next"></span></figcaption></figure>
 <div class="cards">
 <section class="card wide plugs"><h2>Gäste aus Dateien</h2><div id="plugs"></div>
-<div class="tools" style="margin:10px 0 0"><button id="load">Datei laden …</button><button id="new">Neuer Gast aus Vorlage</button><input id="file" type="file" accept=".json,application/json" multiple hidden></div><div id="loaded" role="status" style="margin-top:8px"></div></section>
+<div class="tools" style="margin:10px 0 0"><button id="load">Datei laden …</button><button id="new">Neuer Gast aus Vorlage</button><span class="hint">oder <code>.json</code>-Dateien auf die Seite ziehen</span><input id="file" type="file" accept=".json,application/json" multiple hidden></div><div id="loaded" role="status" style="margin-top:8px"></div></section>
 <section class="card wide"><h2>Datei ansehen und ändern</h2><p class="n" style="margin:-4px 0 8px">Änderungen wirken sofort im Bild. Eine fehlerhafte Datei wird mit der Stelle des Fehlers abgelehnt.</p>
 <textarea id="ed" spellcheck="false" aria-label="Inhalt der Datei"></textarea><div id="msg" role="status"></div><div class="tools"><button id="save">Als Datei speichern</button><button id="reset">Ursprüngliche Fassung</button></div><div id="use"></div></section>
 <section class="card wide"><details><summary>Kurzreferenz: So ist eine Datei aufgebaut</summary>
@@ -41,7 +41,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #8fd3ff;outline-offse
 <div class="row"><label for="v">Tempo</label><input id="v" type="range" min="25" max="200" step="5" value="100"><output id="vo"></output></div>
 <div class="row"><span>Display</span><div class="seg" id="dev"><button data-v="P">CrowPanel P4</button><button data-v="W">7″ / 5″</button></div></div>
 <label class="c"><input type="checkbox" id="quick" checked> Pausen 20-mal kürzer</label></section>
-</div></main>
+</div>
+<footer><p>Stand: Version /*VERSION*/ von <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32">Weatherdisplay for ESP32</a>. Die Wetterwerte im Bild sind erfunden. Was Sie hier laden oder schreiben, bleibt in dieser Seite und ist weg, wenn Sie sie schließen; „Als Datei speichern“ legt es auf Ihrem Gerät ab.</p>
+<p lang="en">Required Notice: Copyright (c) 2026 Skipper42. Free for anything that is not commercial: <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial 1.0.0</a>, the pictures <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+<details lang="en"><summary>Pictures of the moon: Bodmer, OpenWeather</summary><pre>/*MOON*/</pre></details></footer></main>
 <script>/*LAYERS*/</script>
 <script>/*SKY*/
 /*PLAYER*/

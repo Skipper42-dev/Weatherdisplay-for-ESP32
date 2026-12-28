@@ -42,10 +42,12 @@ file as a form upload), `POST /api/guests/act` with `do=on|off|del|show` and `id
 
 ## Writing one
 
-`python tools/guest_sim/build.py` makes `.pio/release/Himmel_Gaeste_Editor.html`, one page for any
-browser. It shows the sky of both sizes with all guests of `data/guests`, and has an editor: a change is
-seen at once, a mistake is named with its place. "Neuer Gast aus Vorlage" starts with a toy balloon.
-The page can save the result as a file for the display.
+`Himmel_Gaeste_Editor.html` is one page for any browser, to download from the
+[latest release](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest/download/Himmel_Gaeste_Editor.html);
+its buttons are in German only so far. `python tools/guest_sim/build.py` makes it in `.pio/release`.
+It shows the sky of both sizes with all guests of `data/guests`, plays the `.json` files dragged onto it, and
+has an editor: a change is seen at once, a mistake is named with its place. "Neuer Gast aus Vorlage" starts with a toy
+balloon. The page can save the result as a file for the display.
 
 `python tools/guest_sim/check.py` plays all files of `data/guests` in the display's code and in the
 browser's and compares every shape, those of the collection in `guests/` as well. A file added to `data/guests` also comes with the next filesystem image, one

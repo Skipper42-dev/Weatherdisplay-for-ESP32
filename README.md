@@ -158,8 +158,9 @@ Vier Gäste gehören zur Firmware, die anderen 40 sind kleine JSON-Dateien ohne 
 neue Firmware und ohne Neustart schreiben und laden: [docs/GUEST_FILES.md](docs/GUEST_FILES.md) (englisch) oder
 Anhang A der Bedienungsanleitungen mit Bildern und Beispielen.
 
-**Weitere Gäste** zum Herunterladen gibt es mit Bildern in [guests/](guests/README.md). Dort ist auch Platz für einen, den Sie
-selbst geschrieben haben: Wie Sie ihn schicken, steht auf der Seite.
+**Weitere Gäste** zum Herunterladen gibt es mit Bildern in [guests/](guests/README.md), dazu eine Seite, mit der Sie Gäste
+[am PC ansehen](guests/README.md#am-pc-ansehen) und schreiben können. Dort ist auch Platz für einen eigenen: Wie Sie ihn
+schicken, steht auf der Seite.
 
 ## Boards
 

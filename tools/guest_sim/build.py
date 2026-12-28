@@ -11,9 +11,11 @@ Needs what docs/manual_tools/screens/lv_host.py needs: g++, and one build of the
 import base64
 import concurrent.futures
 import glob
+import html
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -78,6 +80,13 @@ def layers(tmp, key):
         return dict(ex.map(one, SKIES))
 
 
+def moon():
+    """The licence of the moon's pictures; whoever passes the page on must pass it on as well."""
+    text = read("THIRD_PARTY_LICENSES.md", ROOT)
+    text = text[text.index("### LovyanGFX, Adafruit GFX and the pictures of the moon"):].split("```")[1]
+    return html.escape("".join(x for x in text[len("text"):].strip().splitlines(True) if "lovyan03" not in x and "Adafruit" not in x))
+
+
 def make(files, panels=tuple(PANELS)):
     """The page as a text, with these guest files in it and the skies of these panels."""
     margins()
@@ -89,8 +98,10 @@ def make(files, panels=tuple(PANELS)):
     def script(o):                             # inside <script>: no "</" and no "<!--"
         return json.dumps(o, ensure_ascii=False).replace("<", "\\u003c")
     page = read("page.html")
+    version = re.search(r'#define\s+FW_VERSION\s+"([^"]+)"', read(os.path.join("include", "app.h"), ROOT)).group(1)
     for mark, text in (("LAYERS", "const PICS=" + script(pics) + ";"), ("SKY", read("sky.js")), ("PLAYER", read("player.js")),
-                       ("FILES", "const FILES=" + script(files) + ",TEMPLATE=" + script(read("template.json")) + ";"), ("PLUGINS", read("plugins.js"))):
+                       ("FILES", "const FILES=" + script(files) + ",TEMPLATE=" + script(read("template.json")) + ";"), ("PLUGINS", read("plugins.js")),
+                       ("VERSION", version), ("MOON", moon())):
         if page.count("/*%s*/" % mark) != 1:
             raise SystemExit("page.html: one /*%s*/ expected" % mark)
         page = page.replace("/*%s*/" % mark, text)

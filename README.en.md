@@ -158,7 +158,8 @@ Four guests are part of the firmware; the other 40 are small JSON files without 
 written and loaded without a new firmware and without a restart: [docs/GUEST_FILES.md](docs/GUEST_FILES.md), or appendix A of the
 manuals with pictures and examples.
 
-**More guests** to download are in [guests/](guests/README.en.md), with pictures. That is also the place for one you have written
+**More guests** to download are in [guests/](guests/README.en.md), with pictures, and a page to
+[see guests on the PC](guests/README.en.md#seeing-one-on-the-pc) and write them. That is also the place for one you have written
 yourself: the page says how to send it.
 
 ## Boards

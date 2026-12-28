@@ -8,8 +8,8 @@ display: pick the ones you like, and add your own. The [44 guests it brings with
 A guest is one JSON file without program code. It says when it comes, how it moves and what it looks like. It can reach
 nothing on the display but the picture of the sky.
 
-- [Loading a guest](#loading-a-guest) · [The collection](#the-collection) · [Writing your own](#writing-your-own) ·
-  [Adding yours to this folder](#adding-yours-to-this-folder)
+- [Loading a guest](#loading-a-guest) · [Seeing one on the PC](#seeing-one-on-the-pc) · [The collection](#the-collection) ·
+  [Writing your own](#writing-your-own) · [Adding yours to this folder](#adding-yours-to-this-folder)
 
 ## Loading a guest
 
@@ -23,6 +23,19 @@ It needs a display with the animated sky: Waveshare 5", 7" or 7C with 800×480, 
 
 If the display refuses a file because it does not know an entry in it, its firmware is older than the guest: update the display
 first.
+
+## Seeing one on the PC
+
+What a guest looks like and how it moves can be seen on the PC as well, without a display:
+
+1. Download the editor: [Himmel_Gaeste_Editor.html](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest/download/Himmel_Gaeste_Editor.html) (8 MB). It is a single page that runs without
+   installation and without the internet. Its buttons are in German only so far; the ones you need are named here.
+2. Open the file in a browser and drag one or more `.json` files onto the page. The guest comes at once, and again with
+   "Zeigen" (show) in the list.
+3. Choose the sky above the picture, and temperature, wind, time and date further down. The list says whether the guest would come
+   in this weather, or what keeps it away.
+
+The guests that come with the display as files are in it already. How smoothly a guest runs is seen on the display only.
 
 ## The collection
 
@@ -45,7 +58,9 @@ Toy balloon, paper plane, sky lanterns and the present are explained line by lin
 Take a file from here, change it, load it, look at it. The display checks each file before it takes it and names the place of a
 mistake. Everything a file can contain is in [docs/GUEST_FILES.md](../docs/GUEST_FILES.md); the user manual has the same with pictures.
 
-`python tools/guest_sim/build.py` makes an editor for the browser that shows every change at once (German only so far).
+The easiest way is the editor [on the PC](#seeing-one-on-the-pc): it shows every change at once and names the place of a mistake.
+"Neuer Gast aus Vorlage" starts a new guest from a template, "Als Datei speichern" saves the result. To build the editor from the
+source, run `python tools/guest_sim/build.py`; it needs Python with Pillow, g++, and one build of the firmware.
 
 ## Adding yours to this folder
 

@@ -9,8 +9,8 @@ mitbringt: Suchen Sie sich aus, was Ihnen gefällt, und steuern Sie gern eigene 
 Ein Gast ist eine einzelne JSON-Datei ohne Programmcode. Sie sagt, wann er kommt, wie er sich bewegt und wie er aussieht. Auf
 dem Display erreicht sie nichts außer dem Bild des Himmels.
 
-- [Einen Gast laden](#einen-gast-laden) · [Die Sammlung](#die-sammlung) · [Einen eigenen schreiben](#einen-eigenen-schreiben) ·
-  [Den eigenen hier aufnehmen lassen](#den-eigenen-hier-aufnehmen-lassen)
+- [Einen Gast laden](#einen-gast-laden) · [Am PC ansehen](#am-pc-ansehen) · [Die Sammlung](#die-sammlung) ·
+  [Einen eigenen schreiben](#einen-eigenen-schreiben) · [Den eigenen hier aufnehmen lassen](#den-eigenen-hier-aufnehmen-lassen)
 
 ## Einen Gast laden
 
@@ -24,6 +24,19 @@ für 32 eigene Gäste mit zusammen 160 kB. Bei einem Update des Displays bleiben
 
 Lehnt das Display eine Datei ab, weil es einen Eintrag darin nicht kennt, ist seine Firmware älter als der Gast: Dann zuerst das
 Display aktualisieren.
+
+## Am PC ansehen
+
+Wie ein Gast aussieht und sich bewegt, zeigt auch der PC, ganz ohne Display:
+
+1. Laden Sie den Editor herunter: [Himmel_Gaeste_Editor.html](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest/download/Himmel_Gaeste_Editor.html) (8 MB). Das ist eine einzelne Seite, die
+   ohne Installation und ohne Internet läuft.
+2. Öffnen Sie die Datei im Browser und ziehen Sie eine oder mehrere `.json`-Dateien auf die Seite. Der Gast kommt sofort,
+   mit „Zeigen“ in der Liste noch einmal.
+3. Über dem Bild wählen Sie den Himmel, weiter unten Temperatur, Wind, Uhrzeit und Datum. In der Liste steht, ob der Gast bei
+   diesem Wetter käme oder was ihn daran hindert.
+
+Die mitgelieferten Gäste aus Dateien sind schon darin. Wie flüssig ein Gast läuft, zeigt erst das Display.
 
 ## Die Sammlung
 
@@ -47,7 +60,9 @@ Nehmen Sie eine Datei von hier, ändern Sie sie, laden Sie sie und sehen Sie sic
 bevor es sie annimmt, und nennt die Stelle eines Fehlers. Was in einer Datei stehen kann, steht vollständig in
 [docs/GUEST_FILES.md](../docs/GUEST_FILES.md) (englisch) und mit Bildern in Anhang A der Bedienungsanleitung.
 
-`python tools/guest_sim/build.py` erzeugt einen Editor für den Browser, der jede Änderung sofort zeigt.
+Am bequemsten geht das im Editor [am PC](#am-pc-ansehen): Er zeigt jede Änderung sofort und nennt Fehler mit ihrer Stelle, „Neuer
+Gast aus Vorlage“ gibt einen Anfang vor, und „Als Datei speichern“ legt das Ergebnis ab. Aus dem Quelltext baut ihn
+`python tools/guest_sim/build.py`; dafür braucht es Python mit Pillow, g++ und eine einmal übersetzte Firmware.
 
 ## Den eigenen hier aufnehmen lassen
 
