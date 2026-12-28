@@ -988,7 +988,8 @@ DOC = [
       "ohne Neustart auf. Stimmt etwas nicht, steht die Stelle mit dem Grund daneben. Platz ist für 32 eigene Gäste mit "
       "zusammen 160 kB; sie bleiben erhalten, wenn Sie später neue Firmware oder Bilder aufspielen."),
     P("Wie Sie einen Gast selbst zeichnen und bewegen, steht in Anhang {guestdev}, mit einer Befehlsreferenz und "
-      "sechs fertigen Beispielen."),
+      "sechs fertigen Beispielen. Abschnitt {gdstart} nennt auch den Editor zum Herunterladen, mit dem Sie einen Gast "
+      "vor dem Laden am PC ansehen können."),
     H3("Woher die Daten kommen"),
     P("Die Gäste richten sich nach dem Wetter, das die Wetterseite zeigt, und nach der Uhr. Für ISS, Planeten und "
       "Polarlicht nutzt das Display die Daten der Sternkarte und der Polarlicht-Vorhersage (Kapitel {stars} und "
@@ -1904,13 +1905,16 @@ DOC = [
           "Mehrere Gäste auf einmal. Das Zip darf Ordner enthalten; andere Dateien darin werden übergangen."]],
         [70, 411.9]),
     P("Zum Schreiben genügt jeder Texteditor. Bequemer ist der Editor, der zum Projekt gehört: eine einzelne Seite für "
-      "den Browser, ohne Installation und ohne Internet. Der Befehl `python tools/guest_sim/build.py` legt sie als "
-      "`Himmel_Gaeste_Editor.html` in den Ordner `.pio/release`."),
-    FIG("guest_editor", width=250, cap="Der Editor mit der Vorlage, einem Luftballon (Ausschnitt). Jede Änderung ist sofort "
-        "im Bild zu sehen; ein Fehler wird mit seiner Stelle genannt."),
+      "den Browser, ohne Installation und ohne Internet. Er zeigt Gäste auch ganz ohne Display."),
+    P("Zum Herunterladen liegt er auf GitHub beim neuesten Release. Öffnen Sie "
+      "<a href=\"https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest\"><b>github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest</b></a> "
+      "und klicken Sie unter „Assets“ auf `Himmel_Gaeste_Editor.html` (8 MB), dann öffnen Sie die Datei im Browser. "
+      "Aus dem Quelltext baut ihn der Befehl `python tools/guest_sim/build.py` in den Ordner `.pio/release`."),
+    FIG("guest_editor", width=215, cap="Der Editor mit der Vorlage (Ausschnitt). Änderungen sind sofort im Bild zu sehen, Fehler "
+        "werden mit ihrer Stelle genannt."),
     STEPS([
-        "Klicken Sie im Editor auf „Neuer Gast aus Vorlage“, oder öffnen Sie mit „Datei laden …“ einen vorhandenen "
-        "Gast. Oben wählen Sie den Himmel, unten Temperatur, Wind, Uhrzeit und Datum für die Auslöser.",
+        "Klicken Sie im Editor auf „Neuer Gast aus Vorlage“, oder ziehen Sie die Datei eines vorhandenen Gastes auf die "
+        "Seite; „Datei laden …“ geht auch. Der Gast kommt sofort, mit „Zeigen“ noch einmal. Oben wählen Sie den Himmel, unten Temperatur, Wind, Uhrzeit und Datum für die Auslöser.",
         "Ändern Sie den Text. Unter dem Feld steht „In Ordnung“ mit Größe und Dauer des Auftritts oder der Grund, "
         "warum die Datei nicht geht.",
         "„Als Datei speichern“ legt die Datei auf Ihrem Gerät ab.",

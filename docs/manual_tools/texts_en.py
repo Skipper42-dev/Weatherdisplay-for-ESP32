@@ -951,7 +951,8 @@ DOC = [
       "it names the place and the reason. There is room for 32 guests of your own with 160 kB together; they are kept when "
       "you install new firmware or pictures later."),
     P("How to draw and move a guest yourself is described in appendix {guestdev}, with a reference and six complete "
-      "examples."),
+      "examples. Section {gdstart} also names the editor to download, with which you can see a guest on the PC before "
+      "loading it."),
     H3("Where the data come from"),
     P("The guests follow the weather shown on the weather page, and the clock. For the ISS, the planets and the northern "
       "lights the display uses the data of the star map and of the aurora outlook (chapters {stars} and {aurora}). Nothing "
@@ -1802,13 +1803,17 @@ DOC = [
           "Several guests at once. The zip may contain folders; other files in it are skipped."]],
         [70, 411.9]),
     P("Any text editor will do for writing. The editor that belongs to the project is more convenient: a single page for the "
-      "browser, without installation and without internet. The command `python tools/guest_sim/build.py` puts it into the "
-      "folder `.pio/release` as `Himmel_Gaeste_Editor.html`. Its buttons are in German; the translation is given below."),
-    FIG("guest_editor", width=250, cap="The editor with the template, a toy balloon (detail). Every change shows in the "
+      "browser, without installation and without internet. It can also just show guests, without any display. Its buttons are "
+      "in German; the translation is given below."),
+    P("It can be downloaded from the latest release on GitHub. Open "
+      "<a href=\"https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest\"><b>github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/latest</b></a> "
+      "and click `Himmel_Gaeste_Editor.html` (8 MB) under “Assets”, then open the file in the browser. From the source, the "
+      "command `python tools/guest_sim/build.py` builds it into the folder `.pio/release`."),
+    FIG("guest_editor", width=215, cap="The editor with the template, a toy balloon (detail). Every change shows in the "
         "picture at once; an error is named with its place."),
     STEPS([
-        "In the editor click “Neuer Gast aus Vorlage” (new guest from template), or open an existing guest with “Datei "
-        "laden …” (load file). Choose the sky at the top; temperature, wind, time and date for the triggers are at the "
+        "In the editor click “Neuer Gast aus Vorlage” (new guest from template), or drag the file of an existing guest onto "
+        "the page; “Datei laden …” (load file) does the same. The guest comes at once, and again with “Zeigen” (show). Choose the sky at the top; temperature, wind, time and date for the triggers are at the "
         "bottom.",
         "Change the text. Below the field it says “In Ordnung” (all right) with the size and the length of the visit, or the "
         "reason why the file does not work.",
