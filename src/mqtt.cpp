@@ -160,8 +160,8 @@ void mqtt_begin(void)
   cfg_gen = cfg_gen + 1;
 
   if (conf.enabled) {
-    Log.printf("mqtt: %s:%u as %s, topics under %s/, every %u s\n",
-               conf.host[0] ? conf.host : "(no broker set)", (unsigned)conf.port, dev_uid,
+    Log.printf("mqtt: on, %s, port %u, topics under %s/, every %u s\n",
+               conf.host[0] ? "a broker set" : "no broker set", (unsigned)conf.port,
                conf.base, (unsigned)conf.interval_s);
   }
   else {
@@ -221,8 +221,10 @@ bool mqtt_cfg_set(const mqtt_cfg_t *in, bool keep_pass, char *err, size_t errlen
     }
     p.end();
   }
-  Log.printf("mqtt: configuration changed - %s, %s:%u, topics under %s/\n",
-             c.enabled ? "on" : "off", c.host, (unsigned)c.port, c.base);
+  Log.printf("mqtt: configuration changed - %s, %s, port %u, topics under %s/\n",
+             c.enabled ? "on" : "off",
+             !c.host[0] ? "no broker set" : strcmp(c.host, old.host) ? "another broker" : "the same broker",
+             (unsigned)c.port, c.base);
   return true;
 }
 
@@ -927,8 +929,7 @@ bool mqtt_test(const mqtt_cfg_t *in, char *msg, size_t msglen)
                             "Broker %s:%u: %s – not stored."),
              c.host, (unsigned)c.port, why(t.state()));
   }
-  Log.printf("mqtt: test login at %s:%u %s\n", c.host, (unsigned)c.port,
-             ok ? "accepted" : "refused");
+  Log.printf("mqtt: test login, port %u: %s\n", (unsigned)c.port, ok ? "accepted" : "refused");
   sec_wipe(c.pass, sizeof(c.pass));
   return ok;
 }
@@ -1071,14 +1072,14 @@ void mqtt_loop(void)
     if (!ok) {
       char t[72];
       snprintf(t, sizeof(t), L("nicht verbunden: %s", "not connected: %s"), why(mq.state()));
-      if (strcmp(t, status)) Log.printf("mqtt: %s:%u - %s\n", act.host, (unsigned)act.port, t);
+      if (strcmp(t, status)) Log.printf("mqtt: port %u - %s\n", (unsigned)act.port, t);
       strlcpy(status, t, sizeof(status));
       return;
     }
 
     was_up = true;
     strlcpy(status, L("verbunden", "connected"), sizeof(status));
-    Log.printf("mqtt: connected to %s:%u as %s\n", act.host, (unsigned)act.port, dev_uid);
+    Log.printf("mqtt: connected, port %u\n", (unsigned)act.port);
 
     pub(will, "online", true);
     char t[MQTT_TOPIC_MAX];

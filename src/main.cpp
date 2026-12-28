@@ -602,7 +602,7 @@ static void position_begin(void)
   bool measured = false;
 
   if (have_cache) {
-    Log.printf("position: stored %.4f,%.4f on \"%s\"", cached.lat, cached.lon, cached.ssid);
+    Log.print("position: one is stored");
     if (cached.when && now_unix > cached.when)
       Log.printf(", %lu days old", (unsigned long)((now_unix - cached.when) / 86400UL));
     Log.println();
@@ -655,7 +655,6 @@ static void position_begin(void)
   radar_lon = longitude;
 
   char s[96];
-  Log.printf("Lat %f  Lon %f\n", latitude, longitude);
   snprintf(s, sizeof(s), "Lat:%.4f  Lon:%.4f", latitude, longitude);
   boot_status(3, s);
 
@@ -696,8 +695,7 @@ static void position_begin(void)
   /*  A transient geocode failure must not bake a wrong caption into NVS for a month. */
   if (measured && geocoded) {
     if (loc_cache_store(ssid_now.c_str(), latitude, longitude, address, now_unix))
-      Log.printf("position: stored for \"%s\", next refresh in %d days\n",
-                 ssid_now.c_str(), LOC_REFRESH_DAYS);
+      Log.printf("position: stored, next refresh in %d days\n", LOC_REFRESH_DAYS);
   }
   else if (measured) {
     Log.println("position: geocode failed, not storing - will retry next boot");
@@ -987,8 +985,7 @@ void setup()
     }
   }
 
-  Log.print("IP address: ");
-  Log.println(WiFi.localIP());
+  Log.printf("network: joined, channel %d, %d dBm\n", (int)WiFi.channel(), (int)WiFi.RSSI());
 
   position_begin();
   urls_build();
@@ -1002,7 +999,7 @@ void setup()
     char s[64];
     snprintf(s, sizeof(s), "http://%s/", WiFi.localIP().toString().c_str());
     boot_status(5, s);
-    Log.printf("web: status page on %s and http://" PANEL_HOSTNAME ".local/\n", s);
+    Log.println("web: status page on http://" PANEL_HOSTNAME ".local/ and the address on the display");
   }
   boot_waiting();
 

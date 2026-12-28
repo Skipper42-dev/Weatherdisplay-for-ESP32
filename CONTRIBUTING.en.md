@@ -10,9 +10,9 @@ in. German or English, both are fine.
 Open an [issue](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/issues/new/choose) with the form "Report a fault".
 What helps most is the board, the version (status page, section "System", line "Firmware") and a photo.
 
-**Mind your data, issues are public.** After every start the display's log contains your WiFi name, IP addresses and the
-coordinates of your home. So please send only the lines around the fault, never the whole log, and no photos of pages with keys
-or addresses.
+**Mind your data, issues are public.** In version 3.10 the display's log contains your WiFi name, IP addresses and the
+coordinates of your home after every start. So please send only the lines around the fault, not the whole log, and no photos of
+pages with keys or addresses.
 
 ## Showing an idea or your project
 
@@ -37,7 +37,8 @@ Please keep to this:
 - Source code, comments and commit messages are in English. What the display or the status page shows needs German and English.
 - What changes in `README.en.md` belongs in `README.md` too.
 - After a change to `web/index.html`, `python tools/gzip_webui.py` packs the page again.
-- No keys, passwords or addresses of your own in files and log lines.
+- No keys, passwords or addresses of your own in files. No WiFi names, IP addresses or coordinates in the log either, see
+  `include/logring.h`.
 
 **Your pull request will not be taken over with "Merge" here.** The project is developed in a repository of its own, and this one
 gets each version from there as one commit. Your change is built in and checked there and comes back here with the next commit.

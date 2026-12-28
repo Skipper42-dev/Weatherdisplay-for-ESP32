@@ -653,9 +653,7 @@ static bool fetch_counties(void)
     p.putBytes("krs", county, sizeof(county));
     p.end();
   }
-  Log.printf("[nina] %d count%s:", n, n == 1 ? "y" : "ies");
-  for (int i = 0; i < n; i++) Log.printf(" %s %s", county[i].ars, county[i].name);
-  Log.println();
+  Log.printf("[nina] %d count%s to ask for\n", n, n == 1 ? "y" : "ies");
   return true;
 }
 
@@ -726,7 +724,7 @@ static bool look_into(NinaHttp &http, const nina_item_t &it)
     if (code == HTTP_CODE_OK && nina_area_end(&a, &w.dist_km) && w.dist_km > NINA_NEAR_KM) {
       far_key[far_i] = it.key;
       far_i = (far_i + 1) % FAR_MAX;
-      Log.printf("[nina] not for here, %.1f km away: %s\n", (double)w.dist_km, it.id);
+      Log.printf("[nina] not for here, %.0f km away: %s\n", (double)w.dist_km, it.id);
       return true;
     }
     /*  Without a usable area it is shown: the county is right, and a warning too many is
@@ -750,7 +748,7 @@ static bool look_into(NinaHttp &http, const nina_item_t &it)
   /*  With the headline from the list alone if need be; the rest follows. */
   publish();
   if (!known || ok > 0)
-    Log.printf("[nina] %s: %s, %.1f km, \"%.80s\"%s\n", known ? "text" : "new", nina_severity(w.it.sev),
+    Log.printf("[nina] %s: %s, %.0f km, \"%.80s\"%s\n", known ? "text" : "new", nina_severity(w.it.sev),
                (double)w.dist_km, w.it.title, ok > 0 ? "" : " (no text yet)");
   return ok > 0;
 }

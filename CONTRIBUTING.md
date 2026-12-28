@@ -10,9 +10,9 @@ jeder Wunsch passt hinein. Deutsch oder Englisch, beides ist recht.
 Öffnen Sie ein [Issue](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/issues/new/choose) mit der Vorlage
 „Fehler melden“. Am meisten helfen das Board, die Version (Statusseite, Bereich „System“, Zeile „Firmware“) und ein Foto.
 
-**Achten Sie auf Ihre Daten, Issues sind öffentlich.** Das Protokoll des Displays enthält nach jedem Start Ihren WLAN-Namen,
-IP-Adressen und die Koordinaten Ihrer Wohnung. Schicken Sie deshalb nur die Zeilen rund um den Fehler, nie das ganze
-Protokoll, und keine Fotos von Seiten mit Keys oder Adressen.
+**Achten Sie auf Ihre Daten, Issues sind öffentlich.** In Version 3.10 enthält das Protokoll des Displays nach jedem Start Ihren
+WLAN-Namen, IP-Adressen und die Koordinaten Ihrer Wohnung. Schicken Sie deshalb nur die Zeilen rund um den Fehler, nicht das
+ganze Protokoll, und keine Fotos von Seiten mit Keys oder Adressen.
 
 ## Eine Idee oder Ihr Projekt vorstellen
 
@@ -39,7 +39,8 @@ Dabei gilt:
   Englisch.
 - Was in `README.md` geändert wird, gehört auch in `README.en.md`.
 - Nach einer Änderung an `web/index.html` packt `python tools/gzip_webui.py` die Seite neu.
-- Keine Keys, Passwörter oder eigenen Adressen in Dateien und Logzeilen.
+- Keine Keys, Passwörter oder eigenen Adressen in Dateien. Ins Protokoll kommen auch keine WLAN-Namen, IP-Adressen und
+  Koordinaten, siehe `include/logring.h`.
 
 **Ihr Pull Request wird hier nicht mit „Merge“ übernommen.** Das Projekt entsteht in einem eigenen Repository, und dieses
 bekommt daraus jede Version als einen Commit. Ihre Änderung wird dort eingebaut, geprüft und kommt mit dem nächsten Commit

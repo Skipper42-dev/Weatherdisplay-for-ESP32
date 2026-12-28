@@ -245,6 +245,18 @@ static void radar_build_url(char *out, size_t len, double lat, double lon,
   }
 }
 
+/*  A server that complains may repeat the request, and the middle of its bounding box is
+ *  where the display stands. Its metres are the only numbers of five digits and more. */
+static void hide_metres(uint8_t *buf, size_t n)
+{
+  for (size_t i = 0; i < n; ) {
+    size_t j = i;
+    while (j < n && isdigit(buf[j])) j++;
+    if (j - i >= 5) memset(buf + i, '#', j - i);
+    i = j + 1;
+  }
+}
+
 /*  Lift the text out of <ServiceException code="...">message</ServiceException>
  *  into radar_msg, collapsing the runs of whitespace GeoServer indents with. */
 static void radar_msg_from_xml(uint8_t *buf, size_t got)
@@ -392,6 +404,7 @@ static size_t radar_fetch_frame(HTTPClient &rh, TlsClient &net,
     else if (got >= 2 && buf[0] == 0x1F && buf[1] == 0x8B)  kind = "gzip";
     else if (xml)                                           kind = "XML";
 
+    hide_metres(buf, got);
     if (xml) radar_msg_from_xml(buf, got);        /* the expected failure mode */
     else     snprintf(radar_msg, sizeof(radar_msg), "%s, not PNG (%u bytes)",
                       kind, (unsigned)got);

@@ -153,7 +153,7 @@ static bool foreign_page(void)
   if (!o.length()) return false;
   const int i = o.indexOf("://");
   if (i > 0 && o.substring(i + 3).equalsIgnoreCase(web.hostHeader())) return false;
-  Log.printf("web: refused a POST from the page %.80s\n", o.c_str());
+  Log.printf("web: refused a POST from %s\n", o == "null" ? "a page without an address" : "another page");
   return true;
 }
 
@@ -2278,7 +2278,7 @@ static void web_wifi_post(void)
   web.sendHeader("Cache-Control", "no-store");
   web.send(200, "application/json", o);
   if (ok) {
-    Log.printf("web: WiFi network set to \"%s\", restarting into it\n", ssid.c_str());
+    Log.println("web: another WiFi network set, restarting into it");
     web_restart_in(1500, "new WiFi network");
   }
 }

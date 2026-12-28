@@ -11,6 +11,12 @@
  *  nothing stopping a direct Serial.print() from working, it simply will not show
  *  up in the ring, which makes the ring quietly incomplete — so don't.
  *
+ *  People show this log to others when they ask for help. So it never says where the
+ *  display stands or how its network is reached: no name of a WiFi network, no address of
+ *  the display, the router or the MQTT server, no coordinates, no county, and distances in
+ *  whole kilometres only. The display and the status page show all of that. What gives away
+ *  the region stays: the gauge, the pollen region, the text of a warning.
+ *
  *  If the PSRAM allocation fails the object degrades to a plain pass-through to
  *  Serial: printing keeps working and /api/log reports an empty ring. Logging must
  *  never be the thing that stops the display from starting.

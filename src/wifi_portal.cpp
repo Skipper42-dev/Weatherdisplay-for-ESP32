@@ -44,10 +44,11 @@ static String       note;             /* what became of a switch asked for on th
 
 /*--------------------------------------------------------------------------------*/
 
+/*  `b` is the name of a network, or a password: for the display alone, not for the log. */
 static void ui(const char *t, const char *a = "", const char *b = "",
                const char *c = "")
 {
-    Log.printf("[wifi] %s | %s | %s | %s\n", t, a, b, c);
+    Log.printf("[wifi] %s | %s%s%s\n", t, a, *c ? " | " : "", c);
     if (ui_cb) ui_cb(t, a, b, c);
 }
 
@@ -149,7 +150,7 @@ static void show_instructions(void)
     String l3 = String(L("Dann öffnen  http://", "Then open  http://")) + ap_ip_str;
     if (ap_ui_cb) {
         String url = String("http://") + ap_ip_str;
-        Log.printf("[wifi] WiFi setup | %s | %s | %s\n", l1.c_str(), l2.c_str(), l3.c_str());
+        Log.printf("[wifi] WiFi setup | %s | %s\n", l1.c_str(), l3.c_str());
         ap_ui_cb(ap_ssid_s, ap_pass_s, url.c_str());
         return;
     }
@@ -328,7 +329,7 @@ static bool stored_is_back(const String &ssid, const String &pass)
     if (!since) since = now;
     if (!trying) {
         if (now - since < RETRY_MS || WiFi.softAPgetStationNum()) return false;
-        Log.printf("[wifi] trying \"%s\" again\n", ssid.c_str());
+        Log.println("[wifi] trying the stored network again");
         WiFi.begin(ssid.c_str(), pass.length() ? pass.c_str() : (const char *)nullptr);
         trying = true;
         since  = now;
@@ -508,8 +509,7 @@ bool wifi_connect_or_portal(const char *ap_ssid, const char *ap_pass,
             store(nssid, npass);
             note = String(L("Neues WLAN \"", "New network \"")) + nssid +
                    L("\" verbunden und gespeichert.", "\" joined and stored.");
-            Log.printf("[wifi] new network \"%s\" joined, stored in place of \"%s\"\n",
-                       nssid.c_str(), ssid.c_str());
+            Log.println("[wifi] new network joined, stored in place of the old one");
             ui_cb = nullptr;
             return true;
         }
@@ -518,8 +518,7 @@ bool wifi_connect_or_portal(const char *ap_ssid, const char *ap_pass,
                  "nicht übernommen, weiter mit \"",
                  "\": could not join (wrong password, or out of range) – not taken, "
                  "back on \"") + ssid + "\".";
-        Log.printf("[wifi] new network \"%s\" could not be joined - back to \"%s\"\n",
-                   nssid.c_str(), ssid.c_str());
+        Log.println("[wifi] new network could not be joined - back to the old one");
         WiFi.disconnect(false, false);
         delay(200);
     }
