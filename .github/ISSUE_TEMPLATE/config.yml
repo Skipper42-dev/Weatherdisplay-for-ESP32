@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Bedienungsanleitung (PDF)
+    url: https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/docs/Wetterdisplay_Bedienungsanleitung.pdf
+    about: Jede Seite und jede Einstellung, auf Deutsch
+  - name: User manual (PDF)
+    url: https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/docs/WeatherDisplay_UserManual.pdf
+    about: Every page and every setting, in English

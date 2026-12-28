@@ -584,6 +584,7 @@ docs/                  Bedienungsanleitungen, Notizen, Beispielgäste, Bilder de
 | Datei | |
 |---|---|
 | [README.en.md](README.en.md) | diese Seite auf Englisch |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | mitmachen: Fehler melden, Ideen, Gäste und Code beisteuern |
 | [Wetterdisplay_Bedienungsanleitung.pdf](docs/Wetterdisplay_Bedienungsanleitung.pdf) | Bedienungsanleitung, deutsch |
 | [WeatherDisplay_UserManual.pdf](docs/WeatherDisplay_UserManual.pdf) | Bedienungsanleitung, englisch |
 | [GUEST_FILES.md](docs/GUEST_FILES.md) | wie man einen Gast für den Himmel der Wetterseite schreibt (englisch) |

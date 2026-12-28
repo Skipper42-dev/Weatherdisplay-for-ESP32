@@ -1,0 +1,44 @@
+name: Neuer Gast für den Himmel / A new guest for the sky
+description: Einen selbst gezeichneten Gast für die Sammlung einreichen / Send a guest of your own for the collection
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Schön, dass Sie einen Gast gezeichnet haben! Die Regeln stehen in [guests/README.md](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/guests/README.md#den-eigenen-hier-aufnehmen-lassen).
+        Great that you have drawn a guest! The rules are in [guests/README.en.md](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/guests/README.en.md#adding-yours-to-this-folder).
+  - type: input
+    id: name
+    attributes:
+      label: Name auf Deutsch und Englisch / Name in German and English
+      description: Bei einem unsicher? Dann reicht der andere. / Not sure of one of them? Then the other will do.
+      placeholder: Spielzeugboot / Toy boat
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Datei / File
+      description: Die `.json`-Datei in dieses Feld ziehen. / Drag the `.json` file into this field.
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: Was macht er, und wann kommt er? / What does it do, and when does it come?
+      description: Gern mit Bild oder kurzem Video. / With a picture or a short video if you like.
+  - type: input
+    id: credit
+    attributes:
+      label: Welcher Name soll in der Liste stehen? / Which name shall be in the list?
+      description: Freiwillig / Optional
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Vor dem Absenden / Before sending
+      options:
+        - label: Der Gast ist mein eigenes Werk, ohne Figuren, Logos oder Bilder anderer. / The guest is my own work, without characters, logos or pictures by others.
+          required: true
+        - label: Er darf unter der Lizenz des Projekts erscheinen; den Absatz „Contributions“ in LICENSE.md habe ich gelesen. / It may be published under the project's licence; I have read the paragraph "Contributions" in LICENSE.md.
+          required: true
+        - label: Ich habe ihn auf einem Display oder im Editor laufen sehen. / I have seen it run on a display or in the editor.

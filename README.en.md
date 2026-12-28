@@ -572,6 +572,7 @@ docs/                  manuals, notes, example guests, pictures of the two READM
 | File | |
 |---|---|
 | [README.md](README.md) | this page in German |
+| [CONTRIBUTING.en.md](CONTRIBUTING.en.md) | taking part: reporting faults, ideas, guests and code |
 | [WeatherDisplay_UserManual.pdf](docs/WeatherDisplay_UserManual.pdf) | user manual, English |
 | [Wetterdisplay_Bedienungsanleitung.pdf](docs/Wetterdisplay_Bedienungsanleitung.pdf) | user manual, German |
 | [GUEST_FILES.md](docs/GUEST_FILES.md) | how to write a guest for the sky of the weather page |

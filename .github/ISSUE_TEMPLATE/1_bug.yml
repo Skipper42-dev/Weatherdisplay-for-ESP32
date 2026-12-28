@@ -1,0 +1,66 @@
+name: Fehler melden / Report a fault
+description: Etwas funktioniert nicht wie erwartet / Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! Deutsch oder Englisch, beides ist recht.
+        Thank you for reporting! German or English, both are fine.
+
+        > **Alles hier ist öffentlich.** Bitte keine API-Keys und Passwörter, keinen WLAN-Namen und keinen Standort.
+        > **Everything here is public.** Please no API keys or passwords, no WiFi name and no position.
+  - type: dropdown
+    id: board
+    attributes:
+      label: Board
+      options:
+        - Waveshare ESP32-S3-Touch-LCD-5 (rgb800)
+        - Waveshare ESP32-S3-Touch-LCD-7 (rgb800)
+        - Waveshare ESP32-S3-Touch-LCD-7C (rgb800c)
+        - Waveshare ESP32-S3-Touch-LCD-5B (rgb1024)
+        - Elecrow CrowPanel Advance 7" ESP32-S3 (rgb800e)
+        - Elecrow CrowPanel Advanced 7" ESP32-P4 V1.x (dsi1024p4_v1)
+        - Elecrow CrowPanel Advanced 7" ESP32-P4 V2.0 (dsi1024p4)
+        - Eigenbau / own build, ILI9488 480 x 320 (ili9488)
+        - Anderes Board / another board
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Statusseite, Bereich „System“, Zeile „Firmware“ / status page, section "System", line "Firmware"
+      placeholder: "3.10"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Was passiert, und was hatten Sie erwartet? / What happens, and what did you expect?
+      description: Ein Foto vom Display hilft oft am meisten. / A photo of the display often helps most.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Wie lässt es sich wiederholen? / How can it be repeated?
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: textarea
+    id: log
+    attributes:
+      label: Protokoll / Log
+      description: |
+        Nur die Zeilen rund um den Fehler, von der Statusseite, Bereich „Protokoll“. Bitte nicht das ganze: Nach einem Start stehen darin Ihr WLAN-Name, IP-Adressen und die Koordinaten Ihrer Wohnung (Zeilen mit `[wifi]`, `IP address`, `position:` und `Lat … Lon`).
+        Only the lines around the fault, from the status page, section "Log". Please not all of it: after a start it contains your WiFi name, IP addresses and the coordinates of your home (lines with `[wifi]`, `IP address`, `position:` and `Lat … Lon`).
+      render: text
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Vor dem Absenden / Before sending
+      options:
+        - label: Text, Fotos und Protokoll enthalten keine Keys, keinen WLAN-Namen, keine Adressen und keinen Standort. / Text, photos and log contain no keys, WiFi name, addresses or position.
+          required: true
