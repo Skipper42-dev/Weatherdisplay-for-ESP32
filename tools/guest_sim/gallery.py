@@ -1,5 +1,5 @@
 """The collection of guests in guests/: checks its files, takes a picture of each and writes the lists into
-guests/README.md and guests/README.de.md, between the two gallery marks.
+guests/README.md (German) and guests/README.en.md, between the two gallery marks.
 
     python gallery.py                 everything
     python gallery.py luftballon      the picture of this one anew, all others stay; the lists too
@@ -203,7 +203,7 @@ def gallery(guests, lang):
 
 
 def lists(guests):
-    for name, lang in (("README.md", "en"), ("README.de.md", "de")):
+    for name, lang in (("README.en.md", "en"), ("README.md", "de")):
         path = os.path.join(FOLDER, name)
         with open(path, encoding="utf-8", newline="") as f:
             text = f.read()

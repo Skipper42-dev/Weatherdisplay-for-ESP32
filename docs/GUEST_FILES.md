@@ -12,7 +12,7 @@ reach anything but the picture of the sky.
   [When it comes](#when-it-comes) · [Expressions](#expressions) · [Drawing](#drawing) · [Birds](#birds) ·
   [Bodies in space](#bodies-in-space) · [Limits](#limits) · [Tips](#tips)
 - For users the same is in appendix A of both manuals, with pictures, six explained examples and the error
-  messages. Four of the examples are files of the collection in [guests/](../guests/README.md): toy balloon, paper plane, sky
+  messages. Four of the examples are files of the collection in [guests/](../guests/README.en.md): toy balloon, paper plane, sky
   lanterns, present on a parachute. The other two, duck family and stork, come with the display (`data/guests`).
 
 Boards: CrowPanel Advanced 7" with ESP32-P4 (1024×600), and Waveshare's 5", 7" and 7C with 800×480
@@ -50,7 +50,7 @@ The page can save the result as a file for the display.
 `python tools/guest_sim/check.py` plays all files of `data/guests` in the display's code and in the
 browser's and compares every shape, those of the collection in `guests/` as well. A file added to `data/guests` also comes with the next filesystem image, one
 in `guests/` does not: that folder is for guests to choose from, with a gallery and the rules for adding one
-([guests/README.md](../guests/README.md)). `python tools/guest_sim/gallery.py` makes the gallery.
+([guests/README.en.md](../guests/README.en.md)). `python tools/guest_sim/gallery.py` makes the gallery.
 
 ```json
 {

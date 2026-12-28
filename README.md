@@ -1,392 +1,398 @@
 # Weatherdisplay for ESP32
 
-**English** · [Deutsch](README.de.md)
+**Deutsch** · [English](README.en.md)
 
-Oh great, what feels like the 543rd weather station on GitHub. But why? Well, two years ago I started experimenting with
-an ESP32-S3 and a small 3.5" TFT display. A weather station with an internal sensor seemed quite a fitting thing to try
-out, so I got to work. Every line of the source code was written by hand over many evenings, and after a while I was very
-happy with it. The display ran for many months, until I had the idea of improving the basic framework with the help of
-Claude Code. Well, those experiments got "slightly" out of hand... 😉
+Na toll, die gefühlte 543. Wetterstation auf GitHub. Aber warum? Nun, vor zwei Jahren fing ich an mit einem ESP32-S3
+und einem kleinen 3.5" TFT Display zu experimentieren. Eine Wetterstation mit einem internen Sensor fand ich ein recht
+passendes Versuchsobjekt, also ging ich ans Werk. Jede Zeile des Source Codes war an vielen Abenden von Hand geschrieben
+und nach einer Zeit war ich sehr zufrieden. Viele Monate lief das Display, bis ich die Idee hatte, das Grundgerüst mit
+Hilfe von Claude Code zu verbessern. Nunja, diese Experimente sind "etwas" ausgeartet... 😉
 
-In my opinion the project has by now reached a state and a quality that could be interesting for other people. That is why
-I have decided to make it public. I would be glad to hear your suggestions and criticism (and praise too, of
-course... 😉).
+Meines Erachtens hat das Projekt inzwischen einen Stand und eine Qualität erreicht, die für andere Menschen interessant
+sein könnten. Daher habe ich mich entschlossen dieses Projekt öffentlich zu machen. Über Anregungen, Kritik (und
+natürlich auch Lob... 😉) würde ich mich freuen.
 
-The project is free for private use, but anyone who wants to use it commercially needs my permission. In any case, I wish
-you a lot of fun with it and am curious to see what you make of it 🙂
+Das Projekt ist für die private Nutzung frei, aber falls es jemand kommerziell nutzen möchte, braucht er meine Erlaubnis.
+Ich wünsche euch auf jeden Fall viel Spaß damit und bin gespannt, was ihr daraus macht 🙂
 
-**A weather display for touch panels with ESP32-S3 and ESP32-P4**, one firmware for six boards: five with an ESP32-S3, one
-with an ESP32-P4.
+**Ein Wetterdisplay für Touchpanels mit ESP32-S3 und ESP32-P4**, eine Firmware für sechs Boards: fünf mit ESP32-S3, eines
+mit ESP32-P4.
 
-- **Seven touch pages**: weather, rain radar with nowcast, hourly forecast, water level of the
-  Elbe, aircraft in the area, indoor climate with CO2, air quality and pollen
-- **More on the weather page**: umbrella and frost advice, airing advice, aurora outlook, a star map
-  with the next visible ISS passes, official civil protection warnings (NINA) as a red band
-- **A living sky** behind the clock on three of the boards: the weather of the moment, and now and then
-  one of 44 guests, from gulls and a glider to a snowman after his hat
-- **Status page in the browser**: live values, all settings, updates, log; German and English like
-  the display
-- **Interfaces**: MQTT with Home Assistant discovery, the display in the browser to look at and to operate, e.g. in a
-  dashboard, JSON, Prometheus
-- Night mode, keys stored encrypted, HTTPS with certificate check
+- **Sieben Touch-Seiten**: Wetter, Regenradar mit Vorhersage, Stundenvorhersage, Wasserstand der Elbe,
+  Flugzeuge in der Umgebung, Raumklima mit CO2, Luftqualität und Pollen
+- **Mehr auf der Wetterseite**: Hinweise zu Schirm und Frost, Lüftungsempfehlung, Polarlicht-Vorhersage,
+  Sternkarte mit den nächsten sichtbaren ISS-Überflügen, amtliche Bevölkerungsschutz-Warnungen (NINA) als
+  rotes Band
+- **Ein lebendiger Himmel** hinter der Uhr auf drei der Boards: das Wetter des Augenblicks, und ab und zu
+  kommt einer von 44 Gästen vorbei, von Möwen und Segelflugzeug bis zum Schneemann, der seinem Hut nachläuft
+- **Statusseite im Browser**: aktuelle Werte, alle Einstellungen, Updates, Protokoll; deutsch und englisch
+  wie das Display
+- **Schnittstellen**: MQTT mit Home-Assistant-Erkennung, das Display im Browser zum Ansehen und Bedienen, z. B. in
+  einem Dashboard, JSON, Prometheus
+- Nachtmodus, verschlüsselt gespeicherte Keys, HTTPS mit Zertifikatsprüfung
 
-User manuals (PDF): [English](docs/WeatherDisplay_UserManual.pdf),
-[Deutsch](docs/Wetterdisplay_Bedienungsanleitung.pdf). They describe every page, every setting and how
-to get the keys; this file is the overview and describes building and
-installing.
+Bedienungsanleitungen (PDF): [Deutsch](docs/Wetterdisplay_Bedienungsanleitung.pdf),
+[English](docs/WeatherDisplay_UserManual.pdf). Sie beschreiben jede Seite, jede Einstellung und den Weg zu
+den Keys; diese Datei ist der Überblick und beschreibt Bau und Installation.
 
-**Contents**
+**Inhalt**
 
-- **What it does:** [Screenshots](#screenshots) · [Pages](#pages) · [Guests in the sky](#guests-in-the-sky)
-- **Setting it up:** [Boards](#boards) · [Compile it yourself](#compile-it-yourself) · [First install](#first-install) · [Keys and passwords](#keys-and-passwords) · [Updates](#updates)
-- **Looking things up:** [Status page and interfaces](#status-page-and-interfaces) · [Data sources](#data-sources) · [PSRAM at 80 or 120 MHz](#psram-at-80-or-120-mhz) · [Development](#development) · [Documentation](#documentation) · [Licence and origin](#licence-and-origin)
+- **Was es kann:** [Bilder](#bilder) · [Seiten](#seiten) · [Gäste am Himmel](#gäste-am-himmel)
+- **Einrichten:** [Boards](#boards) · [Selbst kompilieren](#selbst-kompilieren) · [Erste Installation](#erste-installation) · [Keys und Passwörter](#keys-und-passwörter) · [Updates](#updates)
+- **Nachschlagen:** [Statusseite und Schnittstellen](#statusseite-und-schnittstellen) · [Datenquellen](#datenquellen) · [PSRAM mit 80 oder 120 MHz](#psram-mit-80-oder-120-mhz) · [Entwicklung](#entwicklung) · [Dokumentation](#dokumentation) · [Lizenz und Entstehung](#lizenz-und-entstehung)
 
-## Screenshots
+## Bilder
 
 <p align="center">
-  <img src="docs/images/weather.png" width="620" alt="Weather page: the arc of the day with clock and date and the weather of the moment behind it, the values outside and inside, four days of forecast with wind and rain, and the moon with the symbols of star map and aurora"><br>
-  <em>The weather page, where the display starts. Swipe for the others.</em>
+  <img src="docs/images/de/weather.png" width="620" alt="Wetterseite: der Tagesbogen mit Uhr und Datum, dahinter das Wetter des Augenblicks, die Werte außen und innen, vier Tage Vorhersage mit Wind und Regen und der Mond mit den Symbolen für Sternkarte und Polarlicht"><br>
+  <em>Die Wetterseite, mit der das Display startet. Zu den anderen geht es durch Wischen.</em>
 </p>
 
 <div align="center">
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/images/radar.png" width="400" alt="Rain radar around Hamburg with a red weather warning"><br>
-      <b>Rain radar</b> with nowcast, weather warnings and the rain of the next hour</td>
-    <td width="50%" align="center"><img src="docs/images/hourly.png" width="400" alt="Temperature curve and rain bars over 48 hours"><br>
-      <b>Hourly forecast</b> for 24 or 48 hours</td>
+    <td width="50%" align="center"><img src="docs/images/de/radar.png" width="400" alt="Regenradar rund um Hamburg mit einer roten Wetterwarnung"><br>
+      <b>Regenradar</b> mit Vorhersage, Wetterwarnungen und dem Regen der nächsten Stunde</td>
+    <td width="50%" align="center"><img src="docs/images/de/hourly.png" width="400" alt="Temperaturkurve und Regenbalken über 48 Stunden"><br>
+      <b>Stundenvorhersage</b> für 24 oder 48 Stunden</td>
   </tr>
   <tr>
-    <td width="50%" align="center"><img src="docs/images/elbe.png" width="400" alt="Tide curve of the Elbe with the storm surge levels"><br>
-      <b>Water level</b> of the Elbe with tides and storm surge levels</td>
-    <td width="50%" align="center"><img src="docs/images/aircraft.png" width="400" alt="Map with aircraft symbols and the details of one aircraft"><br>
-      <b>Aircraft</b> in the area; a tap shows type, route and height</td>
+    <td width="50%" align="center"><img src="docs/images/de/elbe.png" width="400" alt="Tidekurve der Elbe mit den Sturmflut-Marken"><br>
+      <b>Wasserstand</b> der Elbe mit Tiden und Sturmflut-Marken</td>
+    <td width="50%" align="center"><img src="docs/images/de/aircraft.png" width="400" alt="Karte mit Flugzeugsymbolen und den Einzelheiten zu einem Flugzeug"><br>
+      <b>Flugzeuge</b> in der Umgebung; ein Tipp zeigt Typ, Strecke und Höhe</td>
   </tr>
   <tr>
-    <td width="50%" align="center"><img src="docs/images/climate.png" width="400" alt="Curves of temperature, humidity, CO2 and pressure"><br>
-      <b>Indoor climate</b> with CO2, over 24 hours, 7 days or a year</td>
-    <td width="50%" align="center"><img src="docs/images/air.png" width="400" alt="Air quality index and pollen bars"><br>
-      <b>Air quality and pollen</b>, today and tomorrow</td>
+    <td width="50%" align="center"><img src="docs/images/de/climate.png" width="400" alt="Kurven für Temperatur, Feuchte, CO2 und Luftdruck"><br>
+      <b>Raumklima</b> mit CO2, über 24 Stunden, 7 Tage oder ein Jahr</td>
+    <td width="50%" align="center"><img src="docs/images/de/air.png" width="400" alt="Luftqualitätsindex und Pollenbalken"><br>
+      <b>Luftqualität und Pollen</b>, heute und morgen</td>
   </tr>
   <tr>
-    <td width="50%" align="center"><img src="docs/images/umbrella.png" width="400" alt="Outside temperature and humidity with the wind rose beside them and, below, a yellow, closed umbrella with the words Rain from 17:00"><br>
-      <b>Outside</b>: take an umbrella along, rain from 17:00</td>
-    <td width="50%" align="center"><img src="docs/images/outlook.png" width="400" alt="Window with the next 24 hours: temperature curve, rain bars and a strip of dry and wet hours"><br>
-      <b>The next 24 hours</b>, opened with a tap on Outside</td>
+    <td width="50%" align="center"><img src="docs/images/de/umbrella.png" width="400" alt="Außentemperatur und Luftfeuchte, daneben die Windrose, darunter ein gelber, geschlossener Schirm mit den Worten Regen ab 17:00"><br>
+      <b>Außen</b>: Schirm mitnehmen, Regen ab 17:00</td>
+    <td width="50%" align="center"><img src="docs/images/de/outlook.png" width="400" alt="Fenster mit den nächsten 24 Stunden: Temperaturkurve, Regenbalken und ein Streifen aus trockenen und nassen Stunden"><br>
+      <b>Die nächsten 24 Stunden</b>, geöffnet mit einem Tipp auf Außen</td>
   </tr>
   <tr>
-    <td width="50%" align="center"><img src="docs/images/symbols.png" width="400" alt="A day of the forecast and the moon with a star symbol on its left and an aurora symbol on its right"><br>
-      <b>A day and the moon</b>, with the symbols for star map and aurora</td>
-    <td width="50%" align="center"><img src="docs/images/aurora.png" width="400" alt="Aurora window with Kp values, dark hours, clouds and the Kp forecast as bars"><br>
-      <b>Aurora outlook</b>: Kp index, dark hours and clouds</td>
+    <td width="50%" align="center"><img src="docs/images/de/symbols.png" width="400" alt="Ein Tag der Vorhersage und der Mond, links von ihm ein Sternsymbol, rechts ein Polarlichtsymbol"><br>
+      <b>Ein Tag und der Mond</b>, mit den Symbolen für Sternkarte und Polarlicht</td>
+    <td width="50%" align="center"><img src="docs/images/de/aurora.png" width="400" alt="Polarlicht-Fenster mit Kp-Werten, dunklen Stunden, Wolken und der Kp-Vorhersage als Balken"><br>
+      <b>Polarlicht</b>: Kp-Index, dunkle Stunden und Wolken</td>
   </tr>
   <tr>
-    <td width="50%" align="center"><img src="docs/images/stars.png" width="400" alt="Star map with the path of an ISS pass"><br>
-      <b>Star map</b> with planets, satellites and the next visible ISS passes</td>
-    <td width="50%" align="center"><img src="docs/images/warning.png" width="400" alt="Text of an official warning with advice"><br>
-      <b>Civil protection warning</b>, opened with a tap on the red band</td>
+    <td width="50%" align="center"><img src="docs/images/de/stars.png" width="400" alt="Sternkarte mit der Bahn eines ISS-Überflugs"><br>
+      <b>Sternkarte</b> mit Planeten, Satelliten und den nächsten sichtbaren ISS-Überflügen</td>
+    <td width="50%" align="center"><img src="docs/images/de/warning.png" width="400" alt="Text einer amtlichen Warnung mit Verhaltenshinweisen"><br>
+      <b>Amtliche Warnung</b>, geöffnet mit einem Tipp auf das rote Band</td>
   </tr>
 </table>
 </div>
 
 <p align="center">
-  <img src="docs/images/guests.webp" width="820" alt="Nine pictures of the sky behind the clock, by day, by night, in rain, snow and fog, each with another guest"><br>
-  <em>Nine of the 44 guests: hot-air balloon, Airbus Beluga, badger with a propeller hat · fire-breathing dragon, camel caravan,
-  cat and mouse · child in a yellow raincoat, snowman after his hat, ghost ship</em>
+  <img src="docs/images/de/guests.webp" width="820" alt="Neun Bilder des Himmels hinter der Uhr, bei Tag, bei Nacht, bei Regen, Schnee und Nebel, jedes mit einem anderen Gast"><br>
+  <em>Neun der 44 Gäste: Heißluftballon, Airbus Beluga, Dachs mit Propellermütze · Feuerspeiender Drache, Kamelkarawane,
+  Katze und Maus · Kind im Friesennerz, Schneemann mit Hut, Geisterschiff</em>
 </p>
 
-All with example data, in the display's English. Maps and radar: © Deutscher Wetterdienst.
+Alle Bilder zeigen Beispielwerte. Karten und Radar: © Deutscher Wetterdienst.
 
-## Pages
+## Seiten
 
-Swiping left and right goes round weather, rain radar, hourly, water level and aircraft; from the
-weather page, down leads to the indoor climate and up to air and pollen. Every page but the weather
-page can be switched off on the status page: it is then skipped, and what only it needs is not
-fetched.
+Wischen nach links und rechts führt reihum durch Wetter, Regenradar, Stundenvorhersage, Wasserstand und Flugzeuge;
+von der Wetterseite geht es nach unten zum Raumklima und nach oben zu Luft und Pollen. Jede Seite außer der
+Wetterseite lässt sich auf der Statusseite abschalten: Sie wird dann übersprungen, und was nur sie braucht, wird
+nicht mehr abgerufen.
 
-| Page | Shows | A tap |
+| Seite | Zeigt | Ein Tipp |
 |---|---|---|
-| Weather | the day's arc with clock and date, outside, inside, four days, sun and moon | opens a window, see below |
-| Rain radar | measured rain and nowcast as a film in 5-minute steps, official weather warning, rain of the next hour | stops the film; on the warning: its text |
-| Hourly | temperature, precipitation and its probability | 24 or 48 hours |
-| Water level | Elbe at St. Pauli, measured and forecast, tides, storm surge class; any other BSH gauge by its id | two days or the whole forecast |
-| Aircraft | the aircraft around the display, symbol by type, colour by altitude | details with airline and route |
-| Indoor climate | temperature, humidity, pressure, dew point, CO2, airing advice | 24 hours, 7 days or a year |
-| Air and pollen | air quality index, pollutants, pollen of eight species | today or tomorrow |
+| Wetter | den Tagesbogen mit Uhr und Datum, außen, innen, vier Tage, Sonne und Mond | öffnet ein Fenster, siehe unten |
+| Regenradar | gemessenen Regen und Vorhersage als Film in 5-Minuten-Schritten, amtliche Wetterwarnung, Regen der nächsten Stunde | hält den Film an; auf die Warnung: ihr Text |
+| Stundenvorhersage | Temperatur, Niederschlag und dessen Wahrscheinlichkeit | 24 oder 48 Stunden |
+| Wasserstand | die Elbe bei St. Pauli, gemessen und vorhergesagt, Tiden, Sturmflutklasse; jeden anderen Pegel des BSH über seine Kennung | zwei Tage oder die ganze Vorhersage |
+| Flugzeuge | die Flugzeuge rund um das Display, Symbol nach Typ, Farbe nach Höhe | Einzelheiten mit Fluggesellschaft und Strecke |
+| Raumklima | Temperatur, Feuchte, Luftdruck, Taupunkt, CO2, Lüftungsempfehlung | 24 Stunden, 7 Tage oder ein Jahr |
+| Luft und Pollen | Luftqualitätsindex, Schadstoffe, Pollen von acht Arten | heute oder morgen |
 
-What a tap opens on the weather page:
+Was ein Tipp auf der Wetterseite öffnet:
 
-| Tap on | Opens |
+| Tipp auf | Öffnet |
 |---|---|
-| the arc (small panel: the clock) | info window: versions, memory, network, age of the data, QR code to the status page |
-| Outside | the next 24 hours: when it rains, how the night gets |
-| Inside | the airing advice, while its window symbol shows |
-| the last column, or the moon on the arc | star map |
-| the right half of the last column, while the aurora symbol shows | aurora outlook; the symbol appears when Kp 5 or more is expected for the night |
-| the red band | the text of the civil protection warning |
+| den Bogen (kleines Panel: die Uhr) | Systeminfo: Versionen, Speicher, Netz, Alter der Daten, QR-Code zur Statusseite |
+| Außen | die nächsten 24 Stunden: wann es regnet, wie die Nacht wird |
+| Innen | die Lüftungsempfehlung, solange ihr Fenstersymbol zu sehen ist |
+| die letzte Spalte oder den Mond am Bogen | Sternkarte |
+| die rechte Hälfte der letzten Spalte, solange das Polarlichtsymbol zu sehen ist | Polarlicht-Vorhersage; das Symbol erscheint, wenn für die Nacht Kp 5 oder mehr erwartet wird |
+| das rote Band | den Text der amtlichen Warnung |
 
-Umbrella, frost and slippery roads are worked out from the forecast. In a test over eleven years of
-Hamburg weather the triangle found only 3 to 4 in 10 days with glaze, so **no triangle is no
-all-clear**. The civil protection warnings are a convenience too, not a warning device: without
-WiFi or power the display shows nothing.
+Schirm, Frost und Glätte werden aus der Vorhersage berechnet. In einem Test über elf Jahre Hamburger Wetter fand das
+Warndreieck auf dem Display nur 3 bis 4 von 10 Tagen mit Glatteis. **Kein Dreieck ist also keine Entwarnung.** Auch die amtlichen
+Warnungen sind nur eine Annehmlichkeit und ersetzen kein Warngerät: Ohne WLAN oder Strom zeigt das Display nichts.
 
-An SCD4x (CO2, temperature, humidity) or a BME280 on the board's I2C bus is found automatically.
-Without one the indoor values stay empty.
+Ein SCD4x (CO2, Temperatur, Feuchte) oder ein BME280 am I2C-Bus des Boards wird von selbst erkannt. Ohne Sensor
+bleiben die Innenwerte leer.
 
-## Guests in the sky
+## Gäste am Himmel
 
-Every few minutes something small passes the sky behind the clock. Which guest may come depends on the sky,
-temperature, wind, hour and season, and some keep to their days:
+Alle paar Minuten zieht etwas Kleines am Himmel hinter der Uhr vorbei. Welcher Gast kommen kann, hängt von Himmel,
+Temperatur, Wind, Uhrzeit und Jahreszeit ab, und manche halten sich an ihre Tage:
 
-| When | For example |
+| Wann | Zum Beispiel |
 |---|---|
-| by day | gulls, buzzard, glider, Airbus Beluga, dog, squirrel, a stork from March to August |
-| by night | owl, bats, meteor, planets with their names, fire-breathing dragon, a raccoon at the dustbin when it is overcast |
-| in rain, snow and fog | child in a yellow raincoat, frog, hedgehog, a submarine when it pours · snowman, snow plough · stag, ghost ship |
-| in a gale, in frost, in the heat | flying umbrella, laundry · ice skater · camel caravan, flamingo swim ring |
-| on some days | Easter bunny, witch at Halloween, sleigh on Christmas Eve, fireworks at New Year |
+| am Tag | Möwen, Bussard, Segelflugzeug, Airbus Beluga, Hund, Eichhörnchen, von März bis August ein Storch |
+| in der Nacht | Eule, Fledermäuse, Sternschnuppe, Planeten mit ihren Namen, feuerspeiender Drache, bei bedecktem Himmel ein Waschbär an der Mülltonne |
+| bei Regen, Schnee und Nebel | Kind im Friesennerz, Frosch, Igel, bei kräftigem Regen ein U-Boot · Schneemann, Räumfahrzeug · Hirsch, Geisterschiff |
+| bei Sturm, Frost und Hitze | fliegender Regenschirm, Wäsche · Schlittschuhläuferin · Kamelkarawane, Flamingo-Schwimmreifen |
+| an manchen Tagen | Osterhase, Hexe an Halloween, Schlitten an Heiligabend, Feuerwerk zu Silvester |
 
-The section "Guests in the sky" of the status page sets how often one comes (off, rarely, normal, often), lists all of them with
-the reason why one does not come now, shows any of them at once and switches them off one by one.
+Im Bereich „Gäste am Himmel“ der Statusseite stellen Sie ein, wie oft einer kommt (aus, selten, normal, oft). Dort
+stehen alle in einer Liste, mit dem Grund, warum einer gerade nicht kommt; jeder lässt sich sofort zeigen und einzeln
+ausschalten.
 
-Four guests are part of the firmware; the other 40 are small JSON files without program code. New ones can be
-written and loaded without a new firmware and without a restart: [docs/GUEST_FILES.md](docs/GUEST_FILES.md), or appendix A of the
-manuals with pictures and examples.
+Vier Gäste gehören zur Firmware, die anderen 40 sind kleine JSON-Dateien ohne Programmcode. Neue lassen sich ohne
+neue Firmware und ohne Neustart schreiben und laden: [docs/GUEST_FILES.md](docs/GUEST_FILES.md) (englisch) oder
+Anhang A der Bedienungsanleitungen mit Bildern und Beispielen.
 
-**More guests** to download are in [guests/](guests/README.md), with pictures. That is also the place for one you have written
-yourself: the page says how to send it.
+**Weitere Gäste** zum Herunterladen gibt es mit Bildern in [guests/](guests/README.md). Dort ist auch Platz für einen, den Sie
+selbst geschrieben haben: Wie Sie ihn schicken, steht auf der Seite.
 
 ## Boards
 
-| Environment | Board | Panel | Memory | Radar film |
+| Umgebung | Board | Panel | Speicher | Radarfilm |
 |---|---|---|---|---|
-| `ili9488` | own build, ILI9488 + FT6236 | 480 × 320, 8-bit i80 | N16R8 | 25 frames, 2 h |
-| `rgb800` | Waveshare ESP32-S3-Touch-LCD-5 and -7 (not the -7C) | 800 × 480 RGB | N16R8 | 6 frames, 25 min |
-| `rgb800c` (default) | Waveshare ESP32-S3-Touch-LCD-7C(-BOX) | 800 × 480 RGB | N32R16V, 120 MHz | 25 frames, 2 h |
-| `rgb800e_120M` | Elecrow CrowPanel Advance 7.0" HMI, ESP32-S3, V1.3–V1.5 | 800 × 480 RGB | N16R8, 120 MHz | 6 frames, 25 min |
-| `rgb1024` | Waveshare ESP32-S3-Touch-LCD-5B | 1024 × 600 RGB | N16R8 | 2 frames, 5 min |
-| `dsi1024p4_v1` | Elecrow CrowPanel Advanced 7", ESP32-P4, V1.1–V1.3 | 1024 × 600 MIPI DSI | 16 MB flash, 32 MB PSRAM | 13 frames, 1 h |
-| `dsi1024p4` | the same, V2.0 – not yet tried on a board | 1024 × 600 MIPI DSI | as above | 13 frames, 1 h |
+| `ili9488` | Eigenbau, ILI9488 + FT6236 | 480 × 320, 8 Bit i80 | N16R8 | 25 Bilder, 2 h |
+| `rgb800` | Waveshare ESP32-S3-Touch-LCD-5 und -7 (nicht die -7C) | 800 × 480 RGB | N16R8 | 6 Bilder, 25 min |
+| `rgb800c` (Standard) | Waveshare ESP32-S3-Touch-LCD-7C(-BOX) | 800 × 480 RGB | N32R16V, 120 MHz | 25 Bilder, 2 h |
+| `rgb800e_120M` | Elecrow CrowPanel Advance 7.0" HMI, ESP32-S3, V1.3–V1.5 | 800 × 480 RGB | N16R8, 120 MHz | 6 Bilder, 25 min |
+| `rgb1024` | Waveshare ESP32-S3-Touch-LCD-5B | 1024 × 600 RGB | N16R8 | 2 Bilder, 5 min |
+| `dsi1024p4_v1` | Elecrow CrowPanel Advanced 7", ESP32-P4, V1.1–V1.3 | 1024 × 600 MIPI DSI | 16 MB Flash, 32 MB PSRAM | 13 Bilder, 1 h |
+| `dsi1024p4` | dasselbe, V2.0 – noch auf keinem Board erprobt | 1024 × 600 MIPI DSI | wie darüber | 13 Bilder, 1 h |
 
-The two ESP32-P4 builds are for different chip revisions; the firmware of one does not start on the
-other ([docs/P4_PORT_PLAN.md](docs/P4_PORT_PLAN.md)). What the 120 MHz in the table mean is described under
-[PSRAM at 80 or 120 MHz](#psram-at-80-or-120-mhz).
+Die beiden Firmwares für den ESP32-P4 gehören zu verschiedenen Chip-Revisionen; die eine startet auf der
+anderen nicht ([docs/P4_PORT_PLAN.md](docs/P4_PORT_PLAN.md)). Was die 120 MHz in der Tabelle bedeuten, steht unter
+[PSRAM mit 80 oder 120 MHz](#psram-mit-80-oder-120-mhz).
 
-The weather painted behind the arc of the sun is on `rgb800`, `rgb800c` and the ESP32-P4 only, and with it the
-[guests in the sky](#guests-in-the-sky). The 480 × 320 panel has a layout of its own for the weather page, without the arc.
+Das gemalte Wetter hinter dem Sonnenbogen gibt es nur auf `rgb800`, `rgb800c` und dem ESP32-P4, und mit ihm die
+[Gäste am Himmel](#gäste-am-himmel). Das Panel mit 480 × 320 hat für die Wetterseite eine eigene Aufteilung ohne
+den Bogen.
 
-Cases for the 3D printer are in [3D/](3D): `Waveshare-7-zoll.3mf` for the ESP32-S3-Touch-LCD-7 (not the -7C, which
-comes in a case) and `crowpanel-7-zoll-komplett.3mf` for the CrowPanel Advanced 7" with ESP32-P4.
+Gehäuse für den 3D-Drucker liegen in [3D/](3D): `Waveshare-7-zoll.3mf` für das ESP32-S3-Touch-LCD-7 (nicht für das -7C,
+das schon ein Gehäuse hat) und `crowpanel-7-zoll-komplett.3mf` für das CrowPanel Advanced 7" mit ESP32-P4.
 
 <details>
-<summary>Other environments, from the same source</summary>
+<summary>Weitere Umgebungen aus demselben Quelltext</summary>
 
-| Environment | What it is |
+| Umgebung | Was sie ist |
 |---|---|
-| `ili9488_stock`, `rgb800_stock`, `rgb1024_stock` | the stock `espressif32` platform with precompiled ESP-IDF, code in flash |
-| `rgb800c_80` | the 7C with PSRAM and flash at 80 MHz, a fallback |
-| `rgb800e` | the CrowPanel (ESP32-S3) at 80 MHz; builds with a warning, because its panel needs more PSRAM throughput than 80 MHz has been shown to carry |
-| `rgb800c_lvgl` | the 7C with test sheets and remote control for development (`/api/lvtest`) |
-| `dsi1024p4_v1_c6` | no display: updates the radio chip of the ESP32-P4 board (`tools/c6_update.cpp`) |
+| `ili9488_stock`, `rgb800_stock`, `rgb1024_stock` | die normale Plattform `espressif32` mit vorkompiliertem ESP-IDF, Code im Flash |
+| `rgb800c_80` | das 7C mit PSRAM und Flash bei 80 MHz, als Ausweichlösung |
+| `rgb800e` | das CrowPanel (ESP32-S3) bei 80 MHz; baut mit einer Warnung, weil sein Panel mehr PSRAM-Durchsatz braucht, als 80 MHz nachweislich schaffen |
+| `rgb800c_lvgl` | das 7C mit Testbildern und Fernsteuerung für die Entwicklung (`/api/lvtest`) |
+| `dsi1024p4_v1_c6` | kein Display: aktualisiert den Funkchip des ESP32-P4-Boards (`tools/c6_update.cpp`) |
 
 </details>
 
-## Compile it yourself
+## Selbst kompilieren
 
-You need not be able to program for this. You need a PC with internet access, about 15 GB of free space and a USB cable
-that carries data, not only power. So far the project has only been built on Windows 11; nobody has tried Linux or macOS yet.
+Programmieren müssen Sie dafür nicht können. Sie brauchen einen PC mit Internet, rund 15 GB freien Platz und ein
+USB-Kabel, das auch Daten überträgt, nicht nur Strom. Gebaut wurde das Projekt bisher nur unter Windows 11; Linux und macOS
+hat noch niemand ausprobiert.
 
-### 1. Install the programs
+### 1. Programme installieren
 
-1. **Git** from [git-scm.com](https://git-scm.com/downloads); the installer's defaults are fine. It fetches the source, and
-   PlatformIO needs it for the platform.
-2. **Visual Studio Code** from [code.visualstudio.com](https://code.visualstudio.com/). If it was open while you installed Git,
-   restart it.
+1. **Git** von [git-scm.com](https://git-scm.com/downloads); die Vorgaben des Installationsprogramms passen. Es holt den
+   Quelltext, und PlatformIO braucht es für die Plattform.
+2. **Visual Studio Code** von [code.visualstudio.com](https://code.visualstudio.com/). War es schon offen, als Git
+   dazukam, starten Sie es neu.
 
-### 2. Add PlatformIO
+### 2. PlatformIO hinzufügen
 
-1. In VS Code, click the **Extensions** symbol on the left (`Ctrl`+`Shift`+`X`).
-2. Search for **PlatformIO IDE** and install the extension by *PlatformIO*.
-3. Wait until a message at the bottom right says that the installation is finished. That takes some minutes. Then restart VS
-   Code. An ant's head appears on the left: PlatformIO's menu.
+1. In VS Code links auf das Symbol **Extensions** klicken (`Strg`+`Umschalt`+`X`).
+2. Nach **PlatformIO IDE** suchen und die Erweiterung von *PlatformIO* installieren.
+3. Warten, bis unten rechts gemeldet wird, dass die Installation fertig ist. Das dauert einige Minuten. Danach VS Code
+   neu starten. Links erscheint ein Ameisenkopf: das Menü von PlatformIO.
 
-PlatformIO fetches the compiler, Python, ESP-IDF and all libraries by itself, you need not install any of them. It has to be
-version 6.2.0 or later (`pio --version` in the terminal of step 5).
+Compiler, Python, ESP-IDF und alle Bibliotheken holt sich PlatformIO selbst, Sie müssen nichts davon einzeln installieren.
+Es muss Version 6.2.0 oder neuer sein (`pio --version` im Terminal aus Schritt 5).
 
 <details>
-<summary>What about the extension "pioarduino IDE"?</summary>
+<summary>Und die Erweiterung „pioarduino IDE“?</summary>
 
-It is a fork of PlatformIO IDE by the developers of the platform this project uses. It should work just as well, but has not
-been tried here. Install only one of the two, they get in each other's way.
+Sie ist eine Abspaltung von PlatformIO IDE und kommt von den Entwicklern der Plattform, die dieses Projekt verwendet. Sie
+sollte ebenso gehen, probiert ist sie hier nicht. Installieren Sie nur eine der beiden, sie stören sich gegenseitig.
 
 </details>
 
-### 3. Get the source and open it
+### 3. Quelltext holen und öffnen
 
-1. In VS Code press `Ctrl`+`Shift`+`P`, choose **Git: Clone** and paste the address of this repository:
+1. In VS Code `Strg`+`Umschalt`+`P` drücken, **Git: Clone** wählen und die Adresse dieses Repositorys einfügen:
    `https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32.git`
-2. Choose a folder with a **short path without spaces or accented letters**, for example `C:\Projects`. Folders that OneDrive
-   synchronises are not suitable.
-3. Say yes when asked whether to open the folder, and trust the authors. It has to be the folder that `platformio.ini` is in.
+2. Einen Ordner mit **kurzem Pfad ohne Leerzeichen und Umlaute** wählen, zum Beispiel `C:\Projekte`. Ordner, die OneDrive
+   abgleicht, sind ungeeignet.
+3. Die Frage, ob der Ordner geöffnet werden soll, bejahen und den Autoren vertrauen. Es muss der Ordner sein, in dem
+   `platformio.ini` liegt.
 
-If you prefer typing: `git clone` with the same address, then **File → Open Folder** in VS Code. A downloaded zip works too, only
-the git commit is then missing from the version shown.
+Wer lieber tippt: `git clone` mit derselben Adresse, danach in VS Code **File → Open Folder**. Als Zip heruntergeladen geht es
+auch, dann fehlt nur der Git-Commit in der Versionsanzeige.
 
-When it is opened for the first time, PlatformIO sets the project up and downloads several GB for it. Let it finish; the bar at
-the very bottom shows the progress.
+Beim ersten Öffnen richtet PlatformIO das Projekt ein und lädt dafür mehrere GB. Lassen Sie es damit fertig werden; den
+Fortschritt zeigt die unterste Leiste.
 
-### 4. Choose the right board
+### 4. Das richtige Board wählen
 
-Every board has its own **environment**, see the table under [Boards](#boards). The bar at the very bottom of VS Code first
-says **Default**, which is the Waveshare 7C. Click it and choose yours, for example `env:rgb800` for the Waveshare 5".
+Jedes Board hat seine eigene **Umgebung**, sie steht in der Tabelle unter [Boards](#boards). In der untersten Leiste von
+VS Code steht zuerst **Default**, das ist das Waveshare 7C. Klicken Sie darauf und wählen Sie Ihre, zum Beispiel
+`env:rgb800` für das Waveshare 5".
 
-- With the firmware for another board the screen usually stays dark. Install the right one then.
-- For the CrowPanel with ESP32-P4 the print on the board decides: `dsi1024p4_v1` for V1.1 to V1.3, `dsi1024p4` for V2.0.
+- Mit der Firmware für ein anderes Board bleibt der Bildschirm meist dunkel. Spielen Sie dann die richtige auf.
+- Beim CrowPanel mit ESP32-P4 entscheidet der Aufdruck auf der Platine: `dsi1024p4_v1` für V1.1 bis V1.3, `dsi1024p4` für
+  V2.0.
 
-### 5. Build
+### 5. Bauen
 
-Click the **tick** (Build) in the bar at the very bottom. Or type: ant's head → **Quick Access → Miscellaneous → New
-Terminal**, and there
+In der untersten Leiste auf das **Häkchen** (Build) klicken. Oder tippen: Ameisenkopf → **Quick Access → Miscellaneous →
+New Terminal**, und dort
 
 ```
 pio run -e rgb800
 ```
 
-At the end it says `SUCCESS`, and the firmware is in `.pio/build/rgb800/firmware.bin`.
+Am Ende steht `SUCCESS`, und die Firmware liegt unter `.pio/build/rgb800/firmware.bin`.
 
-| | Time on a fast PC (Ryzen 9 9950X) |
+| | Dauer auf einem schnellen PC (Ryzen 9 9950X) |
 |---|---|
-| first build for a board with an ESP32-S3, compiles all of ESP-IDF too | 4 to 10 minutes |
-| first build for the ESP32-P4, with ready-made ESP-IDF libraries | about 3 minutes |
-| after a small change | less than 1 minute |
+| erster Bau für ein Board mit ESP32-S3, übersetzt auch ganz ESP-IDF | 4 bis 10 Minuten |
+| erster Bau für den ESP32-P4, mit fertigen ESP-IDF-Bibliotheken | rund 3 Minuten |
+| nach einer kleinen Änderung | unter 1 Minute |
 
-The very first time, the downloads come on top. On an older PC the first build takes considerably longer. After a change of the
-environment ESP-IDF is often compiled again; that is normal.
+Dazu kommt beim allerersten Mal das Herunterladen. Auf einem älteren PC dauert der erste Bau deutlich länger. Nach
+einem Wechsel der Umgebung wird ESP-IDF oft neu übersetzt; das ist normal.
 
-### 6. Install
+### 6. Aufspielen
 
-Go on with the [first install](#first-install). If the board already runs the weather display, you need no cable any more: see
-[Updates](#updates).
+Weiter geht es mit der [ersten Installation](#erste-installation). Läuft das Wetterdisplay auf dem Board schon, brauchen Sie
+kein Kabel mehr: siehe [Updates](#updates).
 
-### If something does not work
+### Wenn etwas nicht klappt
 
-| Message or behaviour | Cause and remedy |
+| Meldung oder Verhalten | Ursache und Abhilfe |
 |---|---|
-| `not compatible with PlatformIO Core … depends on PlatformIO Core >=6.2.0` | PlatformIO is too old: `pio upgrade` in PlatformIO's terminal, then restart VS Code |
-| `pio` is not found | It has to be PlatformIO's own terminal (step 5). A second PlatformIO installed by yourself does not get along with the extension's |
-| Files are missing that should be there, or paths are too long | move the project's folder closer to the root, for example `C:\Projects` |
-| The first build for the ESP32-P4 stops in Git Bash | start it from VS Code or PowerShell |
-| A download breaks off | build once more, it goes on where it stopped |
-| No port is found when installing | try another USB cable; for the CrowPanels install the [driver for the CH340](https://www.wch-ic.com/downloads/CH341SER_EXE.html); otherwise hold the BOOT button while you plug in the cable |
-| The screen stays dark after installing | compare environment and board; look at the log (plug symbol in the bar at the very bottom, 115200 baud) |
+| `not compatible with PlatformIO Core … depends on PlatformIO Core >=6.2.0` | PlatformIO ist zu alt: `pio upgrade` im Terminal von PlatformIO, dann VS Code neu starten |
+| `pio` wird nicht gefunden | Das Terminal muss das von PlatformIO sein (Schritt 5). Ein zweites, selbst installiertes PlatformIO verträgt sich nicht mit dem der Erweiterung |
+| Dateien fehlen, obwohl sie da sein müssten, oder Pfade sind zu lang | den Projektordner näher an die Wurzel legen, zum Beispiel `C:\Projekte` |
+| Der erste Bau für den ESP32-P4 bricht in Git Bash ab | aus VS Code oder PowerShell starten |
+| Ein Download bricht ab | noch einmal bauen, es geht weiter, wo es aufgehört hat |
+| Beim Aufspielen wird kein Anschluss gefunden | anderes USB-Kabel probieren; bei den CrowPanels den [Treiber für den CH340](https://www.wch-ic.com/downloads/CH341SER_EXE.html) installieren; sonst die Taste BOOT gedrückt halten, während Sie das Kabel einstecken |
+| Der Bildschirm bleibt nach dem Aufspielen dunkel | Umgebung und Board vergleichen; das Protokoll ansehen (Steckersymbol in der untersten Leiste, 115200 Baud) |
 
-## First install
+## Erste Installation
 
-1. Connect the board by USB and install the firmware first and then the file system (images, airport cities, guests in the sky).
-   In VS Code: ant's head → **Project Tasks** → your environment → **General → Upload** and then **Platform → Upload
-   Filesystem Image**. Or in the terminal:
+1. Das Board per USB anschließen und aufspielen, erst die Firmware und dann das Dateisystem (Bilder, Städte der Flughäfen,
+   Gäste am Himmel). In VS Code: Ameisenkopf → **Project Tasks** → Ihre Umgebung → **General → Upload** und danach
+   **Platform → Upload Filesystem Image**. Oder im Terminal:
 
    ```
-   pio run -e <environment> -t upload
-   pio run -e <environment> -t uploadfs
+   pio run -e <Umgebung> -t upload
+   pio run -e <Umgebung> -t uploadfs
    ```
 
-   The CrowPanel with ESP32-P4 has two USB sockets: installing goes through the one with the CH340K, the other only supplies
-   power. Connect both, because the screen needs a lot of it. How to get and build the source is described under
-   [Compile it yourself](#compile-it-yourself).
-2. The display opens the WiFi **Wetterdisplay-Setup** (password `wetter1234`). Connect to it and
-   open http://192.168.4.1 to choose your WiFi. The display joins it again by itself after every
-   loss.
-3. Open the status page (address below, also shown at start-up) and enter the OpenWeather key in
-   the section "Credentials". With a Google key the display finds its location by itself at the
-   next start.
+   Das CrowPanel mit ESP32-P4 hat zwei USB-Buchsen: Aufgespielt wird über die mit dem CH340K, die andere liefert nur Strom.
+   Beide anschließen, denn der Bildschirm braucht viel davon. Wie der Quelltext auf den PC kommt und gebaut wird, steht unter
+   [Selbst kompilieren](#selbst-kompilieren).
+2. Das Display öffnet das WLAN **Wetterdisplay-Setup** (Passwort `wetter1234`). Verbinden Sie sich damit und
+   öffnen Sie http://192.168.4.1, um Ihr WLAN auszuwählen. Nach jedem Verbindungsverlust meldet sich das Display
+   von selbst wieder an.
+3. Öffnen Sie die Statusseite (Adresse siehe unten, sie steht auch beim Start auf dem Display) und tragen Sie im
+   Bereich „Zugangsdaten“ den OpenWeather-Key ein. Mit einem Google-Key bestimmt das Display beim nächsten Start
+   seinen Standort selbst.
 
-The status page is at `http://<name>.local/`: `wetterdisplay-480`, `-800`, `-800c`, `-800e`,
-`-1024` or `-p4`. The Waveshare 5" and 7" share `wetterdisplay-800`; with both on one network use
-the IP address. The page starts in German; the names here are those of its English version.
+Die Statusseite steht unter `http://<Name>.local/`: `wetterdisplay-480`, `-800`, `-800c`, `-800e`, `-1024`
+oder `-p4`. Das 5"- und das 7"-Display von Waveshare teilen sich `wetterdisplay-800`; sind beide in einem Netz,
+hilft die IP-Adresse. Die Seite startet auf Deutsch.
 
-## Keys and passwords
+## Keys und Passwörter
 
-Everything is entered on the status page, nothing is compiled in. A key is tried before it is
-stored; if that fails, the page shows the service's reason.
+Alles wird auf der Statusseite eingetragen, nichts ist fest einkompiliert. Ein Key wird vor dem Speichern
+ausprobiert; klappt das nicht, zeigt die Seite die Begründung des Dienstes.
 
-| What | Needed for | Tried with |
+| Was | Wofür | Womit geprüft |
 |---|---|---|
-| OpenWeather key (One Call 3.0) | weather and air quality; **required** | a request for the display's position; new keys need up to 2 hours |
-| Google key | location and place name | a Geocoding and a Geolocation request |
-| FlightAware AeroAPI key | flight routes the free sources do not know | one flight query, US$ 0.005 |
-| MQTT password | Home Assistant | a login at the broker |
-| WiFi password | everything | joining the network at the next start; if that fails, the old one is kept |
-| Web password (user `admin`) | protects every change on the status page | typed twice, 8–64 characters |
+| OpenWeather-Key (One Call 3.0) | Wetter und Luftqualität; **nötig** | eine Abfrage für den Standort des Displays; neue Keys brauchen bis zu 2 Stunden |
+| Google-Key | Standort und Ortsname | je eine Abfrage bei Geocoding und Geolocation |
+| FlightAware-Key (AeroAPI) | Flugstrecken, die die freien Quellen nicht kennen | eine Flugabfrage, 0,005 US-Dollar |
+| MQTT-Passwort | Home Assistant | eine Anmeldung am Broker |
+| WLAN-Passwort | alles | Anmeldung im Netz beim nächsten Start; klappt sie nicht, bleibt das alte |
+| Web-Passwort (Benutzer `admin`) | schützt jede Änderung auf der Statusseite | zweimal eingeben, 8–64 Zeichen |
 
-They are stored encrypted in NVS. The key for that is a random 256-bit HMAC key, written **once and
-for good** into a free eFuse block of the chip, after a confirmation dialog at the first save. It
-cannot be read out, so a flash dump is useless without the chip. After a full flash erase the keys
-have to be entered again; the eFuse block is reused. Of the web password only a keyed hash is
-stored. If it is forgotten, only erasing the flash helps (`pio run -e <environment> -t erase`), which
-also removes all settings.
+Gespeichert werden sie verschlüsselt im NVS. Der Schlüssel dafür ist ein zufälliger HMAC-Schlüssel mit 256 Bit.
+Er wird beim ersten Speichern nach einer Rückfrage **einmal und endgültig** in einen freien eFuse-Block des Chips
+geschrieben und lässt sich nicht auslesen; ein Abzug des Flash ist ohne den Chip also wertlos. Nach einem
+vollständigen Löschen des Flash müssen die Keys neu eingetragen werden, der eFuse-Block wird weiterverwendet.
+Vom Web-Passwort wird nur ein Hash mit Schlüssel gespeichert. Ist es vergessen, hilft nur das Löschen des Flash
+(`pio run -e <Umgebung> -t erase`), das auch alle Einstellungen entfernt.
 
-Not covered: other firmware running on the same chip, and the way to the display – the status page
-is plain HTTP, so a key crosses the LAN in clear text while it is entered. Changes that another web
-page in the same browser tries to make are refused.
+Nicht abgedeckt sind andere Firmware auf demselben Chip und der Weg zum Display: Die Statusseite läuft über
+einfaches HTTP, beim Eintragen geht ein Key also im Klartext durchs LAN. Änderungen, die eine fremde Webseite im
+selben Browser versucht, werden abgewiesen.
 
 ## Updates
 
-On the status page, section "Maintenance", choose a file from `.pio/build/<environment>/` and press
-"Install firmware / data":
+Auf der Statusseite im Bereich „Wartung“ eine Datei aus `.pio/build/<Umgebung>/` wählen und auf
+„Firmware / Daten aufspielen“ klicken:
 
-| File | Built with | |
+| Datei | Gebaut mit | |
 |---|---|---|
-| `firmware.bin` | `pio run -e <environment>` | made for one board; another board's is installed only if you confirm it |
-| `littlefs.bin` | `pio run -e <environment> -t buildfs` | images, cities and the guests of the sky, the same for all boards |
+| `firmware.bin` | `pio run -e <Umgebung>` | für genau ein Board; die eines anderen wird nur nach einer Rückfrage aufgespielt |
+| `littlefs.bin` | `pio run -e <Umgebung> -t buildfs` | Bilder, Städte und die Gäste am Himmel, gleich für alle Boards |
 
-- If both are new, the firmware goes first. Both are needed when coming from a version before 3.10.
-- Either may be in a zip, or both in one; the page then keeps the order by itself. Leave it open until
-  it reloads, about two minutes. A display whose page does not mention zip files yet needs an
-  unpacked `firmware.bin` once.
-- **One zip for all boards:** it may hold the firmware of several boards, each in a folder of its own, and one
-  `littlefs.bin`. The page takes the firmware made for its display.
-- The other field for files, "Load guests" in the section "Guests in the sky", is for guests only. An update chosen there is
-  refused, by an older firmware with the words "file too large".
-- Settings, keys, the climate history and your own guests are kept. `uploadfs` over USB erases the history
-  and those guests.
-- From a script, unpacked files only: `curl -F firmware=@firmware.bin http://<display>/update`; with
-  `?force=1` also the firmware of another board or one that names none.
+- Sind beide neu, kommt die Firmware zuerst. Nötig sind beide, wenn vorher eine Version vor 3.10 lief.
+- Beide gehen auch als Zip, einzeln oder zusammen in einem; dann hält die Seite die Reihenfolge selbst ein.
+  Lassen Sie sie offen, bis sie sich nach etwa zwei Minuten neu lädt. Nennt die Seite eines Displays noch kein
+  Zip, braucht es einmal eine entpackte `firmware.bin`.
+- **Ein Zip für alle Boards:** Es darf die Firmware mehrerer Boards enthalten, jede in einem eigenen Ordner, dazu
+  ein `littlefs.bin`. Die Seite nimmt die Firmware, die für ihr Display gemacht ist.
+- Das andere Dateifeld, „Gäste laden“ im Bereich „Gäste am Himmel“, ist nur für Gäste. Ein Update wird dort
+  abgelehnt, von einer älteren Firmware mit den Worten „Datei zu groß“.
+- Einstellungen, Keys, der Klimaverlauf und Ihre eigenen Gäste bleiben erhalten. `uploadfs` über USB löscht den
+  Klimaverlauf und diese Gäste.
+- Aus einem Skript, nur entpackte Dateien: `curl -F firmware=@firmware.bin http://<Display>/update`; mit
+  `?force=1` auch die Firmware eines anderen Boards oder eine, die keines nennt.
 
-The version is `FW_VERSION` in `include/app.h`; behind it stands the git commit of the build, with a
-"+" if the source had been changed since.
+Die Version steht als `FW_VERSION` in `include/app.h`; dahinter folgt der Git-Commit des Baus, mit einem „+“, wenn
+der Quelltext seitdem geändert war.
 
-## Status page and interfaces
+## Statusseite und Schnittstellen
 
 <p align="center">
-  <img src="docs/images/status.png" width="800" alt="Top of the status page: a weather warning and the cards for indoor, outdoor, pressure and rain radar">
+  <img src="docs/images/de/status.png" width="800" alt="Oberer Teil der Statusseite: eine Wetterwarnung und die Karten für Innen, Außen, Druck und Lüften und Regenradar">
 </p>
 
-| Path | |
+| Pfad | |
 |---|---|
-| `/` | the status page |
-| `/api/status` | all live values as JSON, with version and free memory |
-| `/api/warnings` | the civil protection warnings in force, with their texts |
-| `/api/history`, `/climate.dat` | climate history as JSON, and the raw file |
-| `/api/settings`, `/api/mqtt`, `/api/wifi` | the settings; never a password |
-| `/api/secrets` | which keys are stored, never the keys; the last key check |
-| `/api/radar.bmp?scale=n` | the radar frame on show |
-| `/api/screen.bmp` | what the display shows; place, WiFi name and IP address can be in it |
-| `/mirror` | the display in the browser, to look at and to operate, once it is switched on ([below](#the-display-in-home-assistant)) |
-| `/api/log?tail=n` | the log since the last start: 768 kB on the 7C and the ESP32-P4, 512 kB on the ILI9488, else 64 kB |
-| `/api/guests` | the guests of the sky, and why each does or does not come now; loading one ([docs/GUEST_FILES.md](docs/GUEST_FILES.md)) |
-| `/metrics` | Prometheus metrics |
-| `/update` | upload of firmware or file system (POST) |
+| `/` | die Statusseite |
+| `/api/status` | alle aktuellen Werte als JSON, mit Version und freiem Speicher |
+| `/api/warnings` | die geltenden amtlichen Warnungen mit ihren Texten |
+| `/api/history`, `/climate.dat` | der Klimaverlauf als JSON und die Rohdatei |
+| `/api/settings`, `/api/mqtt`, `/api/wifi` | die Einstellungen; nie ein Passwort |
+| `/api/secrets` | welche Keys gespeichert sind, nie die Keys selbst; die letzte Prüfung |
+| `/api/radar.bmp?scale=n` | das gerade gezeigte Radarbild |
+| `/api/screen.bmp` | was das Display zeigt; Ort, WLAN-Name und IP-Adresse können darauf stehen |
+| `/mirror` | das Display im Browser zum Ansehen und Bedienen, sobald es eingeschaltet ist ([siehe unten](#das-display-in-home-assistant)) |
+| `/api/log?tail=n` | das Protokoll seit dem letzten Start: 768 kB auf dem 7C und dem ESP32-P4, 512 kB auf dem ILI9488, sonst 64 kB |
+| `/api/guests` | die Gäste am Himmel und warum jeder gerade kommt oder nicht; einen laden ([docs/GUEST_FILES.md](docs/GUEST_FILES.md)) |
+| `/metrics` | Messwerte für Prometheus |
+| `/update` | Firmware oder Dateisystem hochladen (POST) |
 
-Reading needs no password, not even when one is set. MQTT (without TLS, with user and password) is
-set up in the section "Home Assistant (MQTT)"; the display then appears there by itself, with all
-values and with controls for page, backlight and restart.
+Lesen geht ohne Passwort, auch wenn eines gesetzt ist. MQTT (ohne TLS, mit Benutzer und Passwort) wird im Bereich
+„Home Assistant (MQTT)“ eingerichtet; danach erscheint das Display dort von selbst, mit allen Werten und mit
+Bedienelementen für Seite, Beleuchtung und Neustart.
 
-### The display in Home Assistant
+### Das Display in Home Assistant
 
-The display can show its picture in a browser and be operated there: taps and swipes work as on the glass. Switch it on on
-the status page, section "Home Assistant (MQTT)", field "Display in the browser"; it does not need MQTT. For a dashboard add a
-card "Webpage" (`iframe`), on a view with the layout "Panel (single card)" if it is to fill the window:
+Das Display kann sein Bild im Browser zeigen und dort bedient werden: Tippen und Wischen wirken wie auf dem Glas.
+Eingeschaltet wird das auf der Statusseite im Bereich „Home Assistant (MQTT)“ mit dem Feld „Display im Browser“; MQTT
+braucht es dafür nicht. Für ein Dashboard fügen Sie eine Karte „Webseite“ (`iframe`) hinzu, in einer Ansicht mit dem Layout
+„Panel (einzelne Karte)“, wenn sie das ganze Fenster füllen soll:
 
 ```yaml
 type: iframe
@@ -394,81 +400,84 @@ url: http://wetterdisplay-800.local/mirror
 aspect_ratio: "800:480"
 ```
 
-The name of your display is on the status page, the ratio is the resolution of its panel. Only what has changed on the glass
-is sent, so clock, rain and guests move well; the radar animation and the aircraft page change nearly everything and come at
-less than one picture a second.
+Den Namen Ihres Displays zeigt die Statusseite, das Seitenverhältnis ist die Auflösung des Panels. Übertragen wird nur,
+was sich auf dem Glas geändert hat; Uhr, Regen und Gäste bewegen sich deshalb gut. Bei der Radaranimation und der
+Flugzeugseite ändert sich fast alles, dort kommt weniger als ein Bild pro Sekunde.
 
-- **Who can do what:** without a web password everybody in your network can look and operate; with one, looking needs none and
-  operating does. The browser then asks for it; it may not do so inside a dashboard.
-- **https:** a dashboard that is opened by https cannot show the display, which only speaks http. Browsers forbid the mixture.
-- **Night mode:** the picture is there even while the panel is dark, and operating it from the browser leaves it dark.
-- Tried on the Waveshare 5" and the CrowPanel with ESP32-P4.
+- **Wer was darf:** Ohne Web-Passwort kann jeder in Ihrem Netz zusehen und bedienen. Mit Web-Passwort geht das Zusehen
+  weiterhin ohne, das Bedienen nur damit. Der Browser fragt dann danach; innerhalb eines Dashboards tut er das
+  möglicherweise nicht.
+- **https:** Ein per https geöffnetes Dashboard kann das Display nicht zeigen, denn es spricht nur http. Browser
+  verbieten diese Mischung.
+- **Nachtmodus:** Das Bild gibt es auch, während das Panel dunkel ist, und beim Bedienen im Browser bleibt es dunkel.
+- Ausprobiert auf dem Waveshare 5" und dem CrowPanel mit ESP32-P4.
 
 <p align="center">
-  <img src="docs/images/info.png" width="620" alt="Info window: firmware, network, memory and chip on the left, the time of the last update of each source on the right, with a QR code under it"><br>
-  <em>The info window on the display</em>
+  <img src="docs/images/de/info.png" width="620" alt="Systeminfo: links Firmware, Netz, Speicher und Chip, rechts die Zeit der letzten Aktualisierung jeder Quelle, darunter ein QR-Code"><br>
+  <em>Die Systeminfo auf dem Display</em>
 </p>
 
-## Data sources
+## Datenquellen
 
-| Data | Source | Fetched |
+| Daten | Quelle | Abruf |
 |---|---|---|
-| weather, hourly forecast, weather warnings | [OpenWeather](https://openweathermap.org) One Call 3.0 | every 10 min |
-| air quality | OpenWeather Air Pollution | every 30 min |
-| rain radar, map, pollen | [Deutscher Wetterdienst](https://www.dwd.de) | radar every 5 min, pollen every 3 h, map once per place and scale |
-| water level | [BSH](https://wasserstand.bsh.de), CC BY 4.0 | every 15 min |
-| civil protection warnings | [warnung.bund.de](https://warnung.bund.de) (BBK); districts: BKG, dl-de/by-2-0 | every 3 min |
-| Kp index | NOAA Space Weather Prediction Center | every 15 min |
-| satellite orbits | [CelesTrak](https://celestrak.org) | once a day |
-| aircraft | [adsb.fi](https://adsb.fi), personal, non-commercial use | every 10 s while the page is open |
-| airline, route | [adsbdb.com](https://www.adsbdb.com), [hexdb.io](https://hexdb.io), FlightAware AeroAPI with a key | when an aircraft is tapped |
-| cities of the airports | [OurAirports](https://ourairports.com), public domain | in the file system |
+| Wetter, Stundenvorhersage, Wetterwarnungen | [OpenWeather](https://openweathermap.org) One Call 3.0 | alle 10 min |
+| Luftqualität | OpenWeather Air Pollution | alle 30 min |
+| Regenradar, Karte, Pollen | [Deutscher Wetterdienst](https://www.dwd.de) | Radar alle 5 min, Pollen alle 3 h, Karte einmal je Ort und Maßstab |
+| Wasserstand | [BSH](https://wasserstand.bsh.de), CC BY 4.0 | alle 15 min |
+| amtliche Warnungen | [warnung.bund.de](https://warnung.bund.de) (BBK); Kreise: BKG, dl-de/by-2-0 | alle 3 min |
+| Kp-Index | NOAA Space Weather Prediction Center | alle 15 min |
+| Satellitenbahnen | [CelesTrak](https://celestrak.org) | einmal am Tag |
+| Flugzeuge | [adsb.fi](https://adsb.fi), private, nicht kommerzielle Nutzung | alle 10 s, solange die Seite offen ist |
+| Fluggesellschaft, Strecke | [adsbdb.com](https://www.adsbdb.com), [hexdb.io](https://hexdb.io), mit Key FlightAware AeroAPI | beim Tipp auf ein Flugzeug |
+| Städte der Flughäfen | [OurAirports](https://ourairports.com), gemeinfrei | im Dateisystem |
 
-adsb.fi gets the display's position rounded to 0.1°, the BKG rounded to 0.01°.
+adsb.fi bekommt den Standort des Displays auf 0,1° gerundet, das BKG auf 0,01°.
 
-**FlightAware's licence:** the Personal plan (July 2026) allows its data beside another provider's
-real-time flight data only with FlightAware's written permission. The positions here come from
-adsb.fi, so ask FlightAware before storing a key (manual, chapter 2.7). Queries are limited per day on
-the status page (default 30, which stays inside the free US$ 5 a month).
+**Lizenz von FlightAware:** Der Tarif „Personal“ (Juli 2026) erlaubt die Daten neben Echtzeit-Flugdaten eines anderen
+Anbieters nur mit schriftlicher Erlaubnis von FlightAware. Die Positionen hier kommen von adsb.fi, fragen Sie also
+bei FlightAware nach, bevor Sie einen Key speichern (Bedienungsanleitung, Kapitel 2.7). Die Statusseite begrenzt die Abfragen pro
+Tag (voreingestellt 30, das bleibt innerhalb der freien 5 US-Dollar im Monat).
 
-## PSRAM at 80 or 120 MHz
+## PSRAM mit 80 oder 120 MHz
 
-The PSRAM is the large working memory beside the ESP32-S3. It holds the picture, and because an RGB panel has no memory of its
-own, the chip has to supply it from there 30 to 40 times a second. The program runs from the PSRAM too, and so do the drawing
-and the radar pictures. All of them share the same memory, and a higher clock gives more headroom.
+Der PSRAM ist der große Arbeitsspeicher neben dem ESP32-S3. Darin liegt das Bild, und weil ein RGB-Panel selbst keinen
+Bildspeicher hat, muss der Chip es ihm 30- bis 40-mal in der Sekunde von dort nachliefern. Auch das Programm läuft aus dem
+PSRAM, ebenso das Zeichnen und die Radarbilder. Alle teilen sich denselben Speicher, und ein höherer Takt schafft mehr Luft.
 
-### What it is good for
+### Was es bringt
 
-Measured on the Waveshare 7C:
+Gemessen am Waveshare 7C:
 
 | | 80 MHz | 120 MHz |
 |---|---|---|
-| peak, calculated | 160 MB/s | 240 MB/s |
-| copying a whole picture into the frame buffer | 31 to 41 ms | 26 ms, every time |
-| unpacking one radar picture | 66 to 67 ms | 50 to 52 ms |
+| Spitzenwert, gerechnet | 160 MB/s | 240 MB/s |
+| ein ganzes Bild in den Bildspeicher kopieren | 31 bis 41 ms | 26 ms, jedes Mal |
+| ein Radarbild auspacken | 66 bis 67 ms | 50 bis 52 ms |
 
-Swiping runs more evenly for it. WiFi and downloads do not get faster. For the CrowPanel with ESP32-S3 the
-high clock is more than a gain: its panel needs 32.6 MB/s all the time, and that 80 MHz is enough for it has not been shown.
+Das Wischen läuft dadurch gleichmäßiger. WLAN und Abrufe werden nicht schneller. Beim CrowPanel mit
+ESP32-S3 ist der hohe Takt mehr als ein Gewinn: Sein Panel braucht ständig 32,6 MB/s, und dass 80 MHz dafür reichen, ist
+nicht gezeigt.
 
-### What speaks against it
+### Was dagegen spricht
 
-Espressif calls 120 MHz for the PSRAM experimental. At the start the chip measures once at what moment it has to read. If its
-temperature then changes by more than about 20 °C, that may not fit any more, and the picture can break up or the display crash.
-The flash has to go to 120 MHz as well, because both hang on the same clock, and not every flash chip can do that.
+Espressif nennt 120 MHz für den PSRAM experimentell. Der Chip misst beim Start einmal ein, zu welchem Zeitpunkt er lesen
+muss. Ändert sich seine Temperatur danach um mehr als etwa 20 °C, kann das nicht mehr passen; dann drohen Bildfehler und
+Abstürze. Außerdem muss der Flash mit auf 120 MHz, weil beide am selben Takt hängen, und das kann nicht jeder Flash-Baustein.
 
-| Board | 120 MHz | Environment | Fallback at 80 MHz |
+| Board | 120 MHz | Umgebung | Rückfall mit 80 MHz |
 |---|---|---|---|
-| Waveshare 7C | yes, the default; no error between 20 and 51 °C | `rgb800c` | `rgb800c_80` |
-| CrowPanel Advance 7" with ESP32-S3 | yes, the default | `rgb800e_120M` | `rgb800e` |
-| Waveshare 5" and 5B, own build with ILI9488 (module N16R8) | no, the 5" does not start with it | – | `rgb800`, `rgb1024`, `ili9488` |
-| CrowPanel Advanced 7" with ESP32-P4 | does not concern it, its PSRAM runs at 200 MHz | `dsi1024p4_v1`, `dsi1024p4` | – |
+| Waveshare 7C | ja, voreingestellt; kein Fehler zwischen 20 und 51 °C | `rgb800c` | `rgb800c_80` |
+| CrowPanel Advance 7" mit ESP32-S3 | ja, voreingestellt | `rgb800e_120M` | `rgb800e` |
+| Waveshare 5" und 5B, Eigenbau mit ILI9488 (Modul N16R8) | nein, das 5" startet damit nicht | – | `rgb800`, `rgb1024`, `ili9488` |
+| CrowPanel Advanced 7" mit ESP32-P4 | betrifft ihn nicht, sein PSRAM läuft mit 200 MHz | `dsi1024p4_v1`, `dsi1024p4` | – |
 
-### How to test your board
+### So testen Sie Ihr Board
 
-1. **Install:** build the environment with 120 MHz and install it over USB. Only do this if you can get at the BOOT button and
-   the USB cable.
-2. **Check the start:** the log (on the status page, or over USB at 115200 baud) has to contain these lines, and
-   `SPI SRAM memory test fail` must not appear over USB (the CrowPanel checks 128 kB instead of 256):
+1. **Aufspielen:** die Umgebung mit 120 MHz bauen und über USB aufspielen. Machen Sie das nur, wenn Sie an die Taste BOOT und
+   an das USB-Kabel herankommen.
+2. **Start prüfen:** Im Protokoll (auf der Statusseite oder über USB mit 115200 Baud) müssen diese Zeilen stehen, und
+   `SPI SRAM memory test fail` darf über USB nicht erscheinen (das CrowPanel prüft 128 kB statt 256):
 
    ```
    Framework  : PSRAM 120 MHz, code and constants run from PSRAM ...
@@ -476,33 +485,33 @@ The flash has to go to 120 MHz as well, because both hang on the same clock, and
    psram120: running check every 30 s on 256 kB, chip 31.0 degC at boot; ...
    ```
 
-3. **Let the built-in check run:** at 120 MHz the firmware writes a random pattern into a block of the PSRAM every 30 seconds and
-   reads it back. In the info window on the display, the line **PSRAM test** shows how often that has happened and with how many
-   errors. The log has a summary with the chip's temperature every 10 minutes:
+3. **Die eingebaute Prüfung laufen lassen:** Mit 120 MHz beschreibt die Firmware alle 30 Sekunden einen Block des PSRAM mit
+   einem Zufallsmuster und liest ihn zurück. In der Systeminfo auf dem Display zeigt die Zeile **PSRAM-Test**, wie oft das
+   geschah und mit wie vielen Fehlern. Im Protokoll steht alle 10 Minuten eine Zusammenfassung mit der Chiptemperatur:
 
    ```
    psram120: 20 checks, 0 errors, chip 44.1 degC (boot 31.0, seen 30.6..44.9)
    ```
 
-4. **Change the temperature:** this is what matters. Switch the display on cold, after some hours without power, and let it get
-   warm. Then restart it warm from the status page and let it cool down, for example overnight. The values behind `seen` should
-   be at least 20 °C away from `boot`, otherwise the test says little.
-5. **Judge:** a day without an error, without a disturbed picture and without an unwanted restart suggests that your board can
-   take the clock. It is no proof, because only a small part of the memory is checked. If `psram120: ERROR` appears in the log
-   even once, use the environment with 80 MHz.
+4. **Die Temperatur ändern:** Darauf kommt es an. Schalten Sie das Display kalt ein, nachdem es einige Stunden aus war, und
+   lassen Sie es warm werden. Danach im warmen Zustand auf der Statusseite neu starten und abkühlen lassen, zum Beispiel
+   nachts. Hinter `seen` sollten Werte stehen, die mindestens 20 °C von `boot` entfernt sind, sonst sagt der Test wenig aus.
+5. **Urteilen:** Ein Tag ohne Fehler, ohne Bildstörung und ohne ungewollten Neustart spricht dafür, dass Ihr Board den Takt
+   verträgt. Ein Beweis ist es nicht, denn geprüft wird nur ein kleiner Teil des Speichers. Steht auch nur einmal
+   `psram120: ERROR` im Protokoll, nehmen Sie die Umgebung mit 80 MHz.
 
-**If the board does not start** or restarts again and again: unplug the cable, hold BOOT, plug the cable in, release BOOT and
-install the environment with 80 MHz. Nothing on the board is changed for good.
+**Startet das Board nicht** oder startet es immer wieder neu: Kabel abziehen, BOOT gedrückt halten, Kabel einstecken, BOOT
+loslassen und die Umgebung mit 80 MHz aufspielen. Dauerhaft geändert wird am Board nichts.
 
 <details>
-<summary>Trying a board that has no environment with 120 MHz</summary>
+<summary>Ein Board ausprobieren, für das es keine Umgebung mit 120 MHz gibt</summary>
 
-This is an experiment, and it can end with the board starting again only after the procedure with the BOOT button.
+Das ist ein Versuch, der auch damit enden kann, dass das Board erst nach dem Handgriff mit der Taste BOOT wieder startet.
 
-1. Identify the flash chip: `pio pkg exec -p tool-esptoolpy -- esptool flash-id`. If it reports **Manufacturer 46, Device 4018**
-   (XMC), you can save yourself the experiment: with that one the Waveshare 5" got stuck calibrating the PSRAM.
-2. For another chip, add these lines to the end of `platformio.ini`, here for the Waveshare 5". They have been compiled, but have
-   not run on any board with another flash yet. The indentation is part of it:
+1. Den Flash-Baustein bestimmen: `pio pkg exec -p tool-esptoolpy -- esptool flash-id`. Meldet er **Manufacturer 46, Device
+   4018** (XMC), können Sie sich den Versuch sparen: Damit blieb das Waveshare 5" beim Einmessen des PSRAM hängen.
+2. Bei einem anderen Baustein diese Zeilen ans Ende von `platformio.ini` setzen, hier für das Waveshare 5". Sie sind
+   übersetzt, aber noch auf keinem Board mit einem anderen Flash gelaufen. Die Einrückung gehört dazu:
 
    ```ini
    [env:rgb800_120M]
@@ -523,64 +532,68 @@ This is an experiment, and it can end with the board starting again only after t
        CONFIG_SPIRAM_MEMTEST=y
    ```
 
-3. Build `rgb800_120M`, install and test it as above. If it runs, the project would be glad to hear from you, with the chip's
-   identification.
+3. `rgb800_120M` bauen, aufspielen und testen wie oben. Läuft es, freut sich das Projekt über eine Nachricht mit der
+   Kennung des Bausteins.
 
 </details>
 
-## Development
+## Entwicklung
 
-- **Platform:** the main ESP32-S3 environments use pioarduino 61.04.00 (Arduino core 4.0.0 on
-  ESP-IDF 6.1.1), which rebuilds the ESP-IDF libraries with this project's options, and run the
-  code from PSRAM. `platformio.ini` gives the reason for every option. For the PSRAM's clock see
-  [PSRAM at 80 or 120 MHz](#psram-at-80-or-120-mhz).
-- **Display:** LVGL 9.6.1 over ESP-IDF's `esp_lcd`.
-- **Images:** the BMPs in `assets/` are the sources; `python tools/bmp_to_lvgl.py assets data` converts
-  them after a change.
-- **Status page:** `web/index.html`; `tools/gzip_webui.py` packs it before every build.
-- **Guests of the sky:** the files are in `data/guests/`. `python tools/guest_sim/build.py` makes a page to write
-  and try them in a browser; `tools/guest_sim/check.py` tests them, the display's reader and player. Six examples
-  are explained in appendix A of the manuals; two of them are shipped, four are in [guests/](guests/README.md), the
-  collection of guests to choose from. `python tools/guest_sim/gallery.py` checks that folder and makes its pictures and lists.
-- **This page:** `README.de.md` says the same in German, so change both. The pictures of both come from
+- **Plattform:** Die Hauptumgebungen für den ESP32-S3 verwenden pioarduino 61.04.00 (Arduino-Core 4.0.0 auf
+  ESP-IDF 6.1.1), das die ESP-IDF-Bibliotheken mit den Optionen dieses Projekts neu baut, und führen den Code aus dem
+  PSRAM aus. `platformio.ini` begründet jede Option. Zum Takt des PSRAM siehe
+  [PSRAM mit 80 oder 120 MHz](#psram-mit-80-oder-120-mhz).
+- **Display:** LVGL 9.6.1 über `esp_lcd` aus ESP-IDF.
+- **Bilder:** Die BMPs in `assets/` sind die Quellen; nach einer Änderung wandelt sie
+  `python tools/bmp_to_lvgl.py assets data` um.
+- **Statusseite:** `web/index.html`; `tools/gzip_webui.py` packt sie vor jedem Bau.
+- **Gäste am Himmel:** Die Dateien liegen in `data/guests/`. `python tools/guest_sim/build.py` erzeugt eine Seite, auf der
+  man sie im Browser schreibt und ausprobiert; `tools/guest_sim/check.py` prüft sie sowie Leser und Abspieler des Displays.
+  Anhang A der Bedienungsanleitungen erklärt sechs Beispiele; zwei davon werden mitgeliefert,
+  vier liegen in [guests/](guests/README.md), der Sammlung zum Aussuchen. `python tools/guest_sim/gallery.py` prüft diesen
+  Ordner und erzeugt seine Bilder und Listen.
+- **Diese Seite:** `README.en.md` sagt dasselbe auf Englisch, Änderungen gehören also in beide. Die Bilder für beide macht
   `docs/manual_tools/readme_pics.py`.
-- **HTTPS:** every connection checks the server's certificate (`TLS_VERIFY=1`, `include/tls.h`).
+- **HTTPS:** Jede Verbindung prüft das Zertifikat des Servers (`TLS_VERIFY=1`, `include/tls.h`).
+
+Quelltext, Kommentare und die Entwicklerdokumente sind englisch.
 
 ```
-platformio.ini         build environments, with the reasoning behind every option
-partitions_custom.csv  16 MB: 2 x 3 MB app slots (OTA), ~9.9 MB LittleFS, core dump
-src/                   main.cpp (setup), ui.cpp + page_*.cpp (pages), weather_*.cpp (weather page),
-                       net_task.cpp + one file per source (data), webserver.cpp (status page),
-                       panel.cpp + lv_*.cpp (panel, LVGL), secret_store.cpp (keys)
-include/               headers; panel_geom.h has what differs between the boards
-web/index.html         the status page
-data/                  the file system: images per resolution, airport cities, guests of the sky
-assets/                the images' sources
-3D/                    cases for the 3D printer (3MF)
-lib/Sgp4/              satellite orbits
-tools/                 generators for images, fonts and data; build helpers
-docs/                  manuals, notes, example guests, pictures of the two README files
+platformio.ini         Build-Umgebungen, mit der Begründung jeder Option
+partitions_custom.csv  16 MB: 2 x 3 MB für Firmware (OTA), ~9,9 MB LittleFS, Core-Dump
+src/                   main.cpp (Start), ui.cpp + page_*.cpp (Seiten), weather_*.cpp (Wetterseite),
+                       net_task.cpp + eine Datei je Quelle (Daten), webserver.cpp (Statusseite),
+                       panel.cpp + lv_*.cpp (Panel, LVGL), secret_store.cpp (Keys)
+include/               Header; panel_geom.h enthält, was sich zwischen den Boards unterscheidet
+web/index.html         die Statusseite
+data/                  das Dateisystem: Bilder je Auflösung, Städte der Flughäfen, Gäste am Himmel
+assets/                die Quellen der Bilder
+3D/                    Gehäuse für den 3D-Drucker (3MF)
+lib/Sgp4/              Satellitenbahnen
+tools/                 Generatoren für Bilder, Schriften und Daten; Helfer für den Bau
+docs/                  Bedienungsanleitungen, Notizen, Beispielgäste, Bilder der beiden README-Dateien
 ```
 
-## Documentation
+## Dokumentation
 
-| File | |
+| Datei | |
 |---|---|
-| [README.de.md](README.de.md) | this page in German |
-| [WeatherDisplay_UserManual.pdf](docs/WeatherDisplay_UserManual.pdf) | user manual, English |
-| [Wetterdisplay_Bedienungsanleitung.pdf](docs/Wetterdisplay_Bedienungsanleitung.pdf) | user manual, German |
-| [GUEST_FILES.md](docs/GUEST_FILES.md) | how to write a guest for the sky of the weather page |
-| [guests/README.md](guests/README.md) | more guests to download, and how to add one of your own |
-| [LCD-7C_bring-up.md](docs/LCD-7C_bring-up.md) | what the 7C board needs and why |
-| [P4_PORT_PLAN.md](docs/P4_PORT_PLAN.md) | the port to the ESP32-P4, plan and results |
-| [LVGL_PORT_PLAN.md](docs/LVGL_PORT_PLAN.md) | the port from LovyanGFX to LVGL |
-| [manual_tools/README.md](docs/manual_tools/README.md) | how the manuals and the pictures are made |
+| [README.en.md](README.en.md) | diese Seite auf Englisch |
+| [Wetterdisplay_Bedienungsanleitung.pdf](docs/Wetterdisplay_Bedienungsanleitung.pdf) | Bedienungsanleitung, deutsch |
+| [WeatherDisplay_UserManual.pdf](docs/WeatherDisplay_UserManual.pdf) | Bedienungsanleitung, englisch |
+| [GUEST_FILES.md](docs/GUEST_FILES.md) | wie man einen Gast für den Himmel der Wetterseite schreibt (englisch) |
+| [guests/README.md](guests/README.md) | weitere Gäste zum Herunterladen, und wie man einen eigenen beisteuert |
+| [LCD-7C_bring-up.md](docs/LCD-7C_bring-up.md) | was das 7C braucht und warum (englisch) |
+| [P4_PORT_PLAN.md](docs/P4_PORT_PLAN.md) | die Portierung auf den ESP32-P4, Plan und Ergebnisse (englisch) |
+| [LVGL_PORT_PLAN.md](docs/LVGL_PORT_PLAN.md) | die Portierung von LovyanGFX auf LVGL (englisch) |
+| [manual_tools/README.md](docs/manual_tools/README.md) | wie die Bedienungsanleitungen und die Bilder entstehen (englisch) |
 
-## Licence and origin
+## Lizenz und Entstehung
 
-The author of this project wrote the basic program. Larger parts were added by [Claude](https://claude.com/claude-code),
-the AI model from Anthropic.
+Das grundlegende Programm hat der Autor dieses Projekts geschrieben. Größere Teile hat
+[Claude](https://claude.com/claude-code) ergänzt, das KI-Modell von Anthropic.
 
-You may use the project, change it and pass it on for anything that is not commercial. Commercial use needs the author's
-permission. [LICENSE.md](LICENSE.md) has the terms (PolyForm Noncommercial 1.0.0; CC BY-NC-SA 4.0 for manuals, pictures and
-cases), [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) the libraries, the font and the pictures by others.
+Für alles, was nicht kommerziell ist, dürfen Sie das Projekt nutzen, ändern und weitergeben. Eine kommerzielle Nutzung braucht
+die Erlaubnis des Autors. Die Bedingungen stehen in [LICENSE.md](LICENSE.md) (englisch; PolyForm Noncommercial 1.0.0, für
+Anleitungen, Bilder und Gehäuse CC BY-NC-SA 4.0), die Bibliotheken, die Schrift und die Bilder anderer in
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

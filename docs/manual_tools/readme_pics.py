@@ -1,4 +1,4 @@
-"""Makes the pictures of the project's README.md and README.de.md:
+"""Makes the pictures of the project's README.en.md and README.md (German):
 
     python readme_pics.py                        all of them, into ../images/ and ../images/de/
 

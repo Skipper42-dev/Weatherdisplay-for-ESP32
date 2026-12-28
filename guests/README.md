@@ -1,76 +1,78 @@
-# Guests for the sky
+# Gäste für den Himmel
 
-[Deutsch](README.de.md)
+[English](README.en.md)
 
-Small animations that pass the sky behind the clock now and then. This folder collects those that do **not** come with the
-display: pick the ones you like, and add your own. The [44 guests it brings with it](../README.md#guests-in-the-sky) are not here.
+Kleine Animationen, die ab und zu am Himmel hinter der Uhr vorbeikommen. Dieser Ordner sammelt die Gäste, die das Display **nicht**
+mitbringt: Suchen Sie sich aus, was Ihnen gefällt, und steuern Sie gern eigene bei. Die
+[44 mitgelieferten Gäste](../README.md#gäste-am-himmel) liegen nicht hier.
 
-A guest is one JSON file without program code. It says when it comes, how it moves and what it looks like. It can reach
-nothing on the display but the picture of the sky.
+Ein Gast ist eine einzelne JSON-Datei ohne Programmcode. Sie sagt, wann er kommt, wie er sich bewegt und wie er aussieht. Auf
+dem Display erreicht sie nichts außer dem Bild des Himmels.
 
-- [Loading a guest](#loading-a-guest) · [The collection](#the-collection) · [Writing your own](#writing-your-own) ·
-  [Adding yours to this folder](#adding-yours-to-this-folder)
+- [Einen Gast laden](#einen-gast-laden) · [Die Sammlung](#die-sammlung) · [Einen eigenen schreiben](#einen-eigenen-schreiben) ·
+  [Den eigenen hier aufnehmen lassen](#den-eigenen-hier-aufnehmen-lassen)
 
-## Loading a guest
+## Einen Gast laden
 
-1. Download the `.json` file: open it here and choose the download of the raw file.
-2. On the status page of your display, in the section "Guests in the sky", choose the file under "Load guests". Several at once
-   or a `.zip` with several work as well.
-3. "Show" lets it come at once. Otherwise it comes when the weather suits it.
+1. Laden Sie die `.json`-Datei herunter: hier öffnen und den Download der Rohdatei wählen.
+2. Wählen Sie die Datei auf der Statusseite Ihres Displays aus, im Bereich „Gäste am Himmel“ unter „Gäste laden“. Mehrere auf
+   einmal oder ein `.zip` mit mehreren gehen auch.
+3. Mit „Zeigen“ kommt er sofort. Sonst kommt er, sobald das Wetter zu ihm passt.
 
-It needs a display with the animated sky: Waveshare 5", 7" or 7C with 800×480, or the CrowPanel with ESP32-P4. There is room for
-32 guests of your own, 160 kB together. An update of the display keeps them.
+Dafür braucht es ein Display mit bewegtem Himmel: Waveshare 5", 7" oder 7C mit 800×480 oder das CrowPanel mit ESP32-P4. Platz ist
+für 32 eigene Gäste mit zusammen 160 kB. Bei einem Update des Displays bleiben sie erhalten.
 
-If the display refuses a file because it does not know an entry in it, its firmware is older than the guest: update the display
-first.
+Lehnt das Display eine Datei ab, weil es einen Eintrag darin nicht kennt, ist seine Firmware älter als der Gast: Dann zuerst das
+Display aktualisieren.
 
-## The collection
+## Die Sammlung
 
 <!-- gallery: made by tools/guest_sim/gallery.py -->
 
 | | |
 |---|---|
-| <img src="pictures/papierflieger.webp" width="332" alt="Paper plane"> | **Paper plane**<br>dry · by day · wind force up to 4<br>[papierflieger.json](papierflieger.json), 0.9 kB |
-| <img src="pictures/geschenk.webp" width="332" alt="Present on a parachute"> | **Present on a parachute**<br>dry · wind force up to 5 · 1 December to 26 December<br>[geschenk.json](geschenk.json), 1.6 kB |
-| <img src="pictures/himmelslaternen.webp" width="332" alt="Sky lanterns"> | **Sky lanterns**<br>clear or cloudy · by night · wind force up to 3<br>[himmelslaternen.json](himmelslaternen.json), 0.9 kB |
-| <img src="pictures/luftballon.webp" width="332" alt="Toy balloon"> | **Toy balloon**<br>dry · by day · from 5 °C · wind force up to 4<br>[luftballon.json](luftballon.json), 0.6 kB |
+| <img src="pictures/geschenk.webp" width="332" alt="Geschenk am Fallschirm"> | **Geschenk am Fallschirm**<br>trocken · Wind bis 5 Bft · 1. Dezember bis 26. Dezember<br>[geschenk.json](geschenk.json), 1,6 kB |
+| <img src="pictures/himmelslaternen.webp" width="332" alt="Himmelslaternen"> | **Himmelslaternen**<br>klar oder wolkig · in der Nacht · Wind bis 3 Bft<br>[himmelslaternen.json](himmelslaternen.json), 0,9 kB |
+| <img src="pictures/luftballon.webp" width="332" alt="Luftballon"> | **Luftballon**<br>trocken · am Tag · ab 5 °C · Wind bis 4 Bft<br>[luftballon.json](luftballon.json), 0,6 kB |
+| <img src="pictures/papierflieger.webp" width="332" alt="Papierflieger"> | **Papierflieger**<br>trocken · am Tag · Wind bis 4 Bft<br>[papierflieger.json](papierflieger.json), 0,9 kB |
 
 <!-- end of the gallery -->
 
-Toy balloon, paper plane, sky lanterns and the present are explained line by line in appendix A of the
-[user manual](../docs/WeatherDisplay_UserManual.pdf).
+Luftballon, Papierflieger, Himmelslaternen und Geschenk erklärt Anhang A der
+[Bedienungsanleitung](../docs/Wetterdisplay_Bedienungsanleitung.pdf) Zeile für Zeile.
 
-## Writing your own
+## Einen eigenen schreiben
 
-Take a file from here, change it, load it, look at it. The display checks each file before it takes it and names the place of a
-mistake. Everything a file can contain is in [docs/GUEST_FILES.md](../docs/GUEST_FILES.md); the user manual has the same with pictures.
+Nehmen Sie eine Datei von hier, ändern Sie sie, laden Sie sie und sehen Sie sich das Ergebnis an. Das Display prüft jede Datei,
+bevor es sie annimmt, und nennt die Stelle eines Fehlers. Was in einer Datei stehen kann, steht vollständig in
+[docs/GUEST_FILES.md](../docs/GUEST_FILES.md) (englisch) und mit Bildern in Anhang A der Bedienungsanleitung.
 
-`python tools/guest_sim/build.py` makes an editor for the browser that shows every change at once (German only so far).
+`python tools/guest_sim/build.py` erzeugt einen Editor für den Browser, der jede Änderung sofort zeigt.
 
-## Adding yours to this folder
+## Den eigenen hier aufnehmen lassen
 
-Send a pull request with your `.json` file in `guests/`, or open an issue and attach the file. The picture and the list
-above are made when it is taken in, you need not touch them.
+Schicken Sie einen Pull Request mit Ihrer `.json`-Datei in `guests/`, oder öffnen Sie ein Issue und hängen Sie die Datei an. Bild und
+Liste oben entstehen beim Aufnehmen, darum müssen Sie sich nicht kümmern.
 
-**What it has to be**
+**Was er sein muss**
 
-- **Your own work.** Draw it yourself. No characters from films, books or games, no logos or brands, nothing traced from someone
-  else's picture.
-- **Friendly.** The display hangs in homes where children look at it: nothing hurtful, frightening or political, no
-  advertising, no texts.
-- **Calm.** No flashing and no quick change between light and dark. It should come from outside the sky, or fade in, and leave
-  the same way.
-- **At the right time.** Say in `when` which weather, season or time of day suits it. What comes on some days only can come more
-  often then (`weight`).
+- **Ihr eigenes Werk.** Zeichnen Sie ihn selbst. Keine Figuren aus Filmen, Büchern oder Spielen, keine Logos oder Marken, nichts
+  von fremden Bildern abgezeichnet.
+- **Freundlich.** Das Display hängt in Wohnungen, in denen auch Kinder zusehen: nichts Verletzendes, Erschreckendes oder
+  Politisches, keine Werbung, keine Texte.
+- **Ruhig.** Kein Blitzen und kein schneller Wechsel zwischen Hell und Dunkel. Er sollte von außerhalb des Himmels kommen oder sanft
+  erscheinen und ebenso wieder gehen.
+- **Zur passenden Zeit da.** Geben Sie in `when` an, welches Wetter, welche Jahres- oder Tageszeit zu ihm passt. Was nur an
+  wenigen Tagen kommt, darf dann öfter kommen (`weight`).
 
-**What the file needs**
+**Was die Datei braucht**
 
-- Its name is its `id`: `toy-boat.json` for `"id": "toy-boat"`, only a–z, 0–9 and -, and not the id of another guest.
-- A name in German and in English. If you are not sure of one of them, say so in the pull request.
-- At most 16 kB, and within the other [limits](../docs/GUEST_FILES.md#limits).
-- If you like, a `note`, for example with your name. It is shown in the list above.
+- Ihr Name ist die `id`: `spielzeugboot.json` für `"id": "spielzeugboot"`, nur a–z, 0–9 und -, und nicht die `id` eines anderen Gastes.
+- Einen Namen auf Deutsch und auf Englisch. Sind Sie bei einem unsicher, schreiben Sie es im Pull Request dazu.
+- Höchstens 16 kB, und auch die übrigen [Grenzen](../docs/GUEST_FILES.md#limits) sind eingehalten.
+- Wenn Sie mögen, eine `note`, zum Beispiel mit Ihrem Namen. Sie erscheint oben in der Liste.
 
-`python tools/guest_sim/gallery.py --check` tests most of this; it needs Python with Pillow, and Edge or Chrome.
+`python tools/guest_sim/gallery.py --check` prüft das meiste davon; nötig sind Python mit Pillow und Edge oder Chrome.
 
-**Licence.** Guests are published under the [licence of the project](../LICENSE.md), free for everything that is not commercial. Please
-read the paragraph "Contributions" there before you send one.
+**Lizenz.** Gäste erscheinen unter der [Lizenz des Projekts](../LICENSE.md) und sind frei für alles, was nicht kommerziell ist. Lesen
+Sie dort bitte den Absatz „Contributions“, bevor Sie einen schicken.

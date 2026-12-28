@@ -43,7 +43,7 @@ The LGPL lets you build the firmware with a changed arduino-esp32: the whole sou
 | Cities of the airports, `data/flcity.bin` | [OurAirports](https://ourairports.com) | public domain |
 | Stars, `include/sky_data.h` | Yale Bright Star Catalogue, 5th edition | public domain |
 
-What the display fetches while it runs, and from whom, is in the section "Data sources" of [README.md](README.md). Those
+What the display fetches while it runs, and from whom, is in the section "Data sources" of [README.en.md](README.en.md). Those
 services have terms of their own, some for personal, non-commercial use only.
 
 ## Texts

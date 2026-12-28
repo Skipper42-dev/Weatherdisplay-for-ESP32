@@ -1,0 +1,76 @@
+# Guests for the sky
+
+[Deutsch](README.md)
+
+Small animations that pass the sky behind the clock now and then. This folder collects those that do **not** come with the
+display: pick the ones you like, and add your own. The [44 guests it brings with it](../README.en.md#guests-in-the-sky) are not here.
+
+A guest is one JSON file without program code. It says when it comes, how it moves and what it looks like. It can reach
+nothing on the display but the picture of the sky.
+
+- [Loading a guest](#loading-a-guest) · [The collection](#the-collection) · [Writing your own](#writing-your-own) ·
+  [Adding yours to this folder](#adding-yours-to-this-folder)
+
+## Loading a guest
+
+1. Download the `.json` file: open it here and choose the download of the raw file.
+2. On the status page of your display, in the section "Guests in the sky", choose the file under "Load guests". Several at once
+   or a `.zip` with several work as well.
+3. "Show" lets it come at once. Otherwise it comes when the weather suits it.
+
+It needs a display with the animated sky: Waveshare 5", 7" or 7C with 800×480, or the CrowPanel with ESP32-P4. There is room for
+32 guests of your own, 160 kB together. An update of the display keeps them.
+
+If the display refuses a file because it does not know an entry in it, its firmware is older than the guest: update the display
+first.
+
+## The collection
+
+<!-- gallery: made by tools/guest_sim/gallery.py -->
+
+| | |
+|---|---|
+| <img src="pictures/papierflieger.webp" width="332" alt="Paper plane"> | **Paper plane**<br>dry · by day · wind force up to 4<br>[papierflieger.json](papierflieger.json), 0.9 kB |
+| <img src="pictures/geschenk.webp" width="332" alt="Present on a parachute"> | **Present on a parachute**<br>dry · wind force up to 5 · 1 December to 26 December<br>[geschenk.json](geschenk.json), 1.6 kB |
+| <img src="pictures/himmelslaternen.webp" width="332" alt="Sky lanterns"> | **Sky lanterns**<br>clear or cloudy · by night · wind force up to 3<br>[himmelslaternen.json](himmelslaternen.json), 0.9 kB |
+| <img src="pictures/luftballon.webp" width="332" alt="Toy balloon"> | **Toy balloon**<br>dry · by day · from 5 °C · wind force up to 4<br>[luftballon.json](luftballon.json), 0.6 kB |
+
+<!-- end of the gallery -->
+
+Toy balloon, paper plane, sky lanterns and the present are explained line by line in appendix A of the
+[user manual](../docs/WeatherDisplay_UserManual.pdf).
+
+## Writing your own
+
+Take a file from here, change it, load it, look at it. The display checks each file before it takes it and names the place of a
+mistake. Everything a file can contain is in [docs/GUEST_FILES.md](../docs/GUEST_FILES.md); the user manual has the same with pictures.
+
+`python tools/guest_sim/build.py` makes an editor for the browser that shows every change at once (German only so far).
+
+## Adding yours to this folder
+
+Send a pull request with your `.json` file in `guests/`, or open an issue and attach the file. The picture and the list
+above are made when it is taken in, you need not touch them.
+
+**What it has to be**
+
+- **Your own work.** Draw it yourself. No characters from films, books or games, no logos or brands, nothing traced from someone
+  else's picture.
+- **Friendly.** The display hangs in homes where children look at it: nothing hurtful, frightening or political, no
+  advertising, no texts.
+- **Calm.** No flashing and no quick change between light and dark. It should come from outside the sky, or fade in, and leave
+  the same way.
+- **At the right time.** Say in `when` which weather, season or time of day suits it. What comes on some days only can come more
+  often then (`weight`).
+
+**What the file needs**
+
+- Its name is its `id`: `toy-boat.json` for `"id": "toy-boat"`, only a–z, 0–9 and -, and not the id of another guest.
+- A name in German and in English. If you are not sure of one of them, say so in the pull request.
+- At most 16 kB, and within the other [limits](../docs/GUEST_FILES.md#limits).
+- If you like, a `note`, for example with your name. It is shown in the list above.
+
+`python tools/guest_sim/gallery.py --check` tests most of this; it needs Python with Pillow, and Edge or Chrome.
+
+**Licence.** Guests are published under the [licence of the project](../LICENSE.md), free for everything that is not commercial. Please
+read the paragraph "Contributions" there before you send one.
