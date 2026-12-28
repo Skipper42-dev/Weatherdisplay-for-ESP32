@@ -144,6 +144,12 @@ typedef struct {
   uint8_t  sat_set;
   char     sat_extra[48];
 
+  /*----- time zone -------------------------------------------------------------------
+   *  The name and the rule, "Europe/Berlin CET-1CEST,M3.5.0,M10.5.0/3"; time_zone.h says
+   *  more. The longest on the status page's list has 60 characters. Zero-filled past the
+   *  terminator like elbe_station. */
+  char     tz[80];
+
   /*----- which pages there are -----------------------------------------------------
    *  Bit n set: page n (PAGE_* in main.h) is switched off. It is then skipped when
    *  swiping, Home Assistant cannot call it up, and whatever is fetched for that page
@@ -180,6 +186,7 @@ typedef struct {
 #define SAT_EXTRA_MAX 8
 
 #define SET_ELBE_STATION_DEFAULT  "hamburg_st-pauli"
+#define SET_TZ_DEFAULT            "Europe/Berlin CET-1CEST,M3.5.0,M10.5.0/3"
 
 #define LANG_DE  0
 #define LANG_EN  1

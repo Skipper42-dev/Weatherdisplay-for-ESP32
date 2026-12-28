@@ -1299,6 +1299,10 @@ DOC = [
          ["Sprache / Language",
           "German or English – for the display, the status page, the setup WiFi and the names in Home"
           " Assistant. Takes effect at once."],
+         ["Time zone",
+          "All times on the display follow it, the night mode too. Choose the place nearest to you; "
+          "summer time is included. Berlin by default. Below the field stands what time it is for "
+          "the display now. Takes effect at once."],
          ["Pollen region, sub-region",
           "Region of the pollen forecast, chapter {air}."],
          ["Radar scale, time step, time span, frame time, end pause",
@@ -1560,7 +1564,7 @@ DOC = [
           "continuously; recorded every 5 minutes (24 hours) and every hour (7 days, 1 year)"],
          ["Time",
           "time service on the internet",
-          "automatic, including summer time"],
+          "automatic; time zone: chapter {settings}"],
          ["Aircraft",
           "adsb.fi (https://adsb.fi), for personal use",
           "about every 10 seconds while the page is open"],

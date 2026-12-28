@@ -5,6 +5,7 @@
 #include "main.h"
 #include "logring.h"
 #include "scd4x.h"
+#include "time_zone.h"
 
 #include <Preferences.h>
 #include <math.h>
@@ -57,6 +58,8 @@ void settings_defaults(settings_t *s)
   s->star_mag = 4.0f;
   s->sat_set  = SAT_BRIGHT;
   memset(s->sat_extra, 0, sizeof(s->sat_extra));
+  memset(s->tz, 0, sizeof(s->tz));
+  strlcpy(s->tz, SET_TZ_DEFAULT, sizeof(s->tz));
   s->pages_off  = 0;             /* every page */
   s->nina_on    = 1;
   s->nina_night = NINA_WAKE_SEVERE;
@@ -246,6 +249,18 @@ void settings_clamp(settings_t *s, char *err, size_t errlen)
     memcpy(s->sat_extra, clean, sizeof(clean));
   }
 
+  /*----- time zone ----------------------------------------------------------------
+   *  A rule the C library cannot read would be UTC without a word, so it is not kept. */
+  s->tz[sizeof(s->tz) - 1] = '\0';
+  if (!tz_ok(s->tz)) {
+    strlcpy(s->tz, SET_TZ_DEFAULT, sizeof(s->tz));
+    note(err, errlen, L("Zeitzone ungültig, zurückgesetzt", "time zone invalid, reset"));
+  }
+  {
+    const size_t k = strlen(s->tz);
+    memset(s->tz + k, 0, sizeof(s->tz) - k);
+  }
+
   /*----- BME280 correction ------------------------------------------------------
    *  A gain of zero or NaN would silently turn the indoor readings into a constant
    *  or into nothing, and unlike a bad radar setting there is no visual cue that
@@ -359,6 +374,8 @@ void settings_begin(int frames_max)
   cfg.fa_day         =           p.getUChar ("faday", d.fa_day);
   if (p.isKey("satx"))
     p.getString("satx", cfg.sat_extra, sizeof(cfg.sat_extra));
+  if (p.isKey("tz"))
+    p.getString("tz", cfg.tz, sizeof(cfg.tz));
   p.end();
 
   /*  Clamp what came back as well as what comes in over HTTP: a namespace written
@@ -432,6 +449,7 @@ bool settings_apply(const settings_t *in, char *err, size_t errlen)
     p.putUChar ("ninan", cfg.nina_night);
     p.putUChar ("faday", cfg.fa_day);
     p.putString("satx",  cfg.sat_extra);
+    p.putString("tz",    cfg.tz);
     p.end();
   }
   else Log.println("cfg: NVS write failed, change is live but not stored");

@@ -305,6 +305,8 @@ Go on with the [first install](#first-install). If the board already runs the we
 3. Open the status page (address below, also shown at start-up) and enter the OpenWeather key in
    the section "Credentials". With a Google key the display finds its location by itself at the
    next start.
+4. If the display is not in Central Europe, choose the time zone on the status page in the section
+   "Settings".
 
 The status page is at `http://<name>.local/`: `wetterdisplay-480`, `-800`, `-800c`, `-800e`,
 `-1024` or `-p4`. The Waveshare 5" and 7" share `wetterdisplay-800`; with both on one network use
@@ -542,7 +544,8 @@ This is an experiment, and it can end with the board starting again only after t
 - **Display:** LVGL 9.6.1 over ESP-IDF's `esp_lcd`.
 - **Images:** the BMPs in `assets/` are the sources; `python tools/bmp_to_lvgl.py assets data` converts
   them after a change.
-- **Status page:** `web/index.html`; `tools/gzip_webui.py` packs it before every build.
+- **Status page:** `web/index.html`; `tools/gzip_webui.py` packs it before every build. Its list of
+  time zones is written by `tools/make_time_zones.py` from the database of the IANA (`pip install tzdata`).
 - **Guests of the sky:** the files are in `data/guests/`. `python tools/guest_sim/build.py` makes a page to write
   and try them in a browser; `tools/guest_sim/check.py` tests them, the display's reader and player. Six examples
   are explained in appendix A of the manuals; two of them are shipped, four are in [guests/](guests/README.en.md), the

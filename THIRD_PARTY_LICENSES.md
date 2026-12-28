@@ -41,6 +41,7 @@ The LGPL lets you build the firmware with a changed arduino-esp32: the whole sou
 | Data | Source | Terms |
 |---|---|---|
 | Cities of the airports, `data/flcity.bin` | [OurAirports](https://ourairports.com) | public domain |
+| Time zones, the list in `web/index.html` | [IANA Time Zone Database](https://www.iana.org/time-zones) | public domain |
 | Stars, `include/sky_data.h` | Yale Bright Star Catalogue, 5th edition | public domain |
 
 What the display fetches while it runs, and from whom, is in the section "Data sources" of [README.en.md](README.en.md). Those

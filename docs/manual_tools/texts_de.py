@@ -1352,6 +1352,10 @@ DOC = [
          ["Sprache / Language",
           "Deutsch oder Englisch – für das Display, die Statusseite, das Einrichtungs-WLAN und die "
           "Namen in Home Assistant. Wirkt sofort."],
+         ["Zeitzone",
+          "Danach richten sich alle Uhrzeiten auf dem Display, auch der Nachtmodus. Wählen Sie den "
+          "Ort in Ihrer Nähe; die Sommerzeit ist dabei. Ab Werk Berlin. Unter dem Feld steht, wie "
+          "spät es für das Display gerade ist. Wirkt sofort."],
          ["Pollenregion, Teilregion",
           "Region der Pollenvorhersage, Kapitel {air}."],
          ["Radar-Maßstab, Zeitschritt, Zeitraum, Bilddauer, Endpause",
@@ -1623,7 +1627,7 @@ DOC = [
           "laufend; aufgezeichnet wird alle 5 Minuten (24 Stunden) und stündlich (7 Tage, 1 Jahr)"],
          ["Uhrzeit",
           "Zeitdienst im Internet",
-          "automatisch, einschließlich Sommerzeit"],
+          "automatisch; Zeitzone: Kapitel {settings}"],
          ["Flugzeuge",
           "adsb.fi (https://adsb.fi), für private Nutzung",
           "etwa alle 10 Sekunden, solange die Seite offen ist"],

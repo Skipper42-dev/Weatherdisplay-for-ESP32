@@ -70,6 +70,7 @@
 #include "lv_port.h"            /* ui_glass(), lvp_word(): the picture of /api/screen.bmp */
 #include "test_build.h"
 #include "settings.h"
+#include "time_zone.h"
 #include "logring.h"
 #include "location_cache.h"
 #include "wifi_portal.h"
@@ -1350,6 +1351,15 @@ static void web_settings_get(void)
   js_f(o, "star_mag",       cfg.star_mag, 1);
   js_i(o, "sat_set",        cfg.sat_set);
   js_s(o, "sat_extra",      cfg.sat_extra);
+  js_s(o, "tz",             cfg.tz);
+  {
+    char         hm[8];
+    struct tm    lt;
+    const time_t now = time(NULL);
+    localtime_r(&now, &lt);
+    snprintf(hm, sizeof(hm), "%02d:%02d", lt.tm_hour, lt.tm_min);
+    js_s(o, "tz_clock",     hm);                /* what the display's clock shows */
+  }
   for (const auto &p : PAGE_ARG) js_i(o, p.arg, page_on(p.page) ? 1 : 0);
   js_i(o, "nina_on",        cfg.nina_on);
   js_i(o, "nina_night",     cfg.nina_night);
@@ -1418,6 +1428,7 @@ static void settings_follow(const settings_t &was)
 {
   const bool lang  = cfg.lang != was.lang;
   const bool pages = cfg.pages_off != was.pages_off;
+  const bool zone  = strcmp(cfg.tz, was.tz) != 0;
   /*  A page that has come back; net_task drops what belongs to one that has gone
    *  (pages_follow()). */
   const uint8_t back = (uint8_t)(was.pages_off & ~cfg.pages_off);
@@ -1435,9 +1446,20 @@ static void settings_follow(const settings_t &was)
   if (cfg.sat_set != was.sat_set || strcmp(cfg.sat_extra, was.sat_extra) != 0)
     force_tle = true;
 
-  /*  Every page carries text, and the marker that counts the pages. */
-  if (lang || pages) for (int i = 0; i < PAGE_COUNT; i++) page_stale[i] = true;
-  if (lang) radar_rebake = true;
+  /*  The log says how far from UTC, not where that is (logring.h). */
+  if (zone) {
+    char         off[8];
+    struct tm    lt;
+    const time_t now = time(NULL);
+    tz_apply(cfg.tz);
+    localtime_r(&now, &lt);
+    strftime(off, sizeof(off), "%z", &lt);
+    Log.printf("cfg: another time zone, UTC%s now\n", off);
+  }
+
+  /*  Every page carries text, times of day, and the marker that counts the pages. */
+  if (lang || pages || zone) for (int i = 0; i < PAGE_COUNT; i++) page_stale[i] = true;
+  if (lang || zone) radar_rebake = true;
   /*  Nobody may be left on a page that is no longer in the row. */
   if (!page_on(page_current)) remote_page_req = PAGE_WEATHER;
 
@@ -1518,6 +1540,7 @@ static void web_settings_post(void)
   arg_float("star_mag",       &s.star_mag);
   arg_int  ("sat_set",        &s.sat_set);
   arg_text ("sat_extra",       s.sat_extra);
+  arg_text ("tz",              s.tz);
   arg_int  ("nina_on",        &s.nina_on);
   arg_int  ("nina_night",     &s.nina_night);
   arg_int  ("fa_day",         &s.fa_day);

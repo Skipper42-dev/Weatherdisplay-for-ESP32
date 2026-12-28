@@ -126,8 +126,10 @@ uint32_t moon_phase(int year, int month, int day, double hour)
 
 void update_moon(void)
 {
-  struct tm t;
-  if (!getLocalTime(&t, 10)) return;
+  const time_t now = time(NULL);
+  struct tm    t;
+  if (now < 1700000000) return;                              /* no NTP time yet */
+  gmtime_r(&now, &t);                                        /* the moon knows no zones */
   ow_var.moon_phase = moon_phase(t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
                                  (double)t.tm_hour + t.tm_min / 60.0);
 }

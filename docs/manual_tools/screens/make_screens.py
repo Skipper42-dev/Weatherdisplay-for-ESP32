@@ -481,7 +481,7 @@ WIFI = dict(ssid="MeinHeimnetz", pass_set=True, note="", current="MeinHeimnetz",
                       dict(ssid="Nachbarn", rssi=-80, open=False), dict(ssid="Gast", rssi=-81, open=True)])
 KEYS = dict(ready=True, block=0, free=5, virtual=False, ow="••••a3f9", google="••••Q7xk", aero="••••m2Vd", webpw=True,
             ow_missing=False, job=dict(id=0, state="idle", msg=""))
-SETTINGS = dict(pollen_region=10, pollen_part=12, radar_m_per_px=300, radar_step_min=5, radar_span_min=25, radar_frame_ms=200,
+SETTINGS = dict(tz="Europe/Berlin CET-1CEST,M3.5.0,M10.5.0/3", tz_clock="14:36", pollen_region=10, pollen_part=12, radar_m_per_px=300, radar_step_min=5, radar_span_min=25, radar_frame_ms=200,
                 radar_hold_ms=1200, radar_frames=6, radar_frames_max=6, hourly_smooth=0, sky_anim=1, sky_speed=100, sky_guests=2, elbe_station="hamburg_st-pauli",
                 star_mag=4, sat_set=2, sat_extra="", page_radar=1, page_hourly=1, page_elbe=0, page_flights=1, page_climate=1,
                 page_air=1, nina_on=1, nina_night=1, fa_day=30, night_on=1, night_start="23:00", night_end="07:00", night_wake_min=2)

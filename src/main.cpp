@@ -86,6 +86,7 @@
 #include "logring.h"
 #include "psram_watch.h"
 #include "secret_store.h"
+#include "time_zone.h"
 #include "key_check.h"
 
 /*----- WiFi provisioning ----------------------------------------------------------------
@@ -959,9 +960,8 @@ void setup()
      *  the server's answer itself. It takes up to 5 s, because lwIP holds its first request
      *  back by a random time; without an answer the clock's own time has to do. */
     const int64_t kept = unix_us(), since = esp_timer_get_time();
-    configTime(0, 0, "pool.ntp.org");
-    setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1);
-    tzset();
+    configTime(0, 0, "pool.ntp.org");      /* sets the zone to UTC as well */
+    tz_apply(cfg.tz);
 
     bool     answer = false;
     uint32_t t0     = millis();

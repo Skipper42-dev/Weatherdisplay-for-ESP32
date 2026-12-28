@@ -310,6 +310,7 @@ kein Kabel mehr: siehe [Updates](#updates).
 3. Öffnen Sie die Statusseite (Adresse siehe unten, sie steht auch beim Start auf dem Display) und tragen Sie im
    Bereich „Zugangsdaten“ den OpenWeather-Key ein. Mit einem Google-Key bestimmt das Display beim nächsten Start
    seinen Standort selbst.
+4. Steht das Display nicht in Mitteleuropa, wählen Sie auf der Statusseite im Bereich „Einstellungen“ die Zeitzone.
 
 Die Statusseite steht unter `http://<Name>.local/`: `wetterdisplay-480`, `-800`, `-800c`, `-800e`, `-1024`
 oder `-p4`. Das 5"- und das 7"-Display von Waveshare teilen sich `wetterdisplay-800`; sind beide in einem Netz,
@@ -551,7 +552,8 @@ Das ist ein Versuch, der auch damit enden kann, dass das Board erst nach dem Han
 - **Display:** LVGL 9.6.1 über `esp_lcd` aus ESP-IDF.
 - **Bilder:** Die BMPs in `assets/` sind die Quellen; nach einer Änderung wandelt sie
   `python tools/bmp_to_lvgl.py assets data` um.
-- **Statusseite:** `web/index.html`; `tools/gzip_webui.py` packt sie vor jedem Bau.
+- **Statusseite:** `web/index.html`; `tools/gzip_webui.py` packt sie vor jedem Bau. Ihre Liste der Zeitzonen schreibt
+  `tools/make_time_zones.py` aus der Datenbank der IANA (`pip install tzdata`).
 - **Gäste am Himmel:** Die Dateien liegen in `data/guests/`. `python tools/guest_sim/build.py` erzeugt eine Seite, auf der
   man sie im Browser schreibt und ausprobiert; `tools/guest_sim/check.py` prüft sie sowie Leser und Abspieler des Displays.
   Anhang A der Bedienungsanleitungen erklärt sechs Beispiele; zwei davon werden mitgeliefert,
