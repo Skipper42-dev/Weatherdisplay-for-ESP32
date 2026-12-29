@@ -1,0 +1,341 @@
+# Dashboard für Home Assistant: das Display selbst, seine Messwerte und seine Bedienung.
+# English: dashboard.en.yaml
+#
+# Vorher auf der Statusseite des Displays im Bereich "Home Assistant (MQTT)":
+#   - MQTT einrichten (für die Ansicht "Werte")
+#   - "Display im Browser" auf "ein" stellen (für die Ansichten mit dem Bild)
+#
+# Einfügen: in Home Assistant unter Einstellungen > Dashboards ein neues, leeres Dashboard anlegen und öffnen,
+# "Dashboard bearbeiten", dann im Menü mit den drei Punkten "Raw-Konfigurationseditor". Den Inhalt dort durch diese Datei
+# ersetzen und speichern.
+#
+# Anpassen:
+#   1. Von den drei Ansichten mit dem Bild nur die behalten, die zu Ihrem Display passt.
+#   2. Die Namen ersetzen, wenn Sie ein anderes Display haben als das hier eingetragene (Waveshare 5" oder 7"):
+#
+#      Display                                   Adresse               Entitäten
+#      Waveshare 5" und 7" (800 x 480)           wetterdisplay-800     wetterdisplay_800
+#      Waveshare 7C                              wetterdisplay-800c    wetterdisplay_800
+#      CrowPanel Advance 7" mit ESP32-S3         wetterdisplay-800e    wetterdisplay_800
+#      Waveshare 5B (1024 x 600)                 wetterdisplay-1024    wetterdisplay_1024
+#      CrowPanel Advanced 7" mit ESP32-P4        wetterdisplay-p4      wetterdisplay_1024
+#      Eigenbau mit ILI9488 (480 x 320)          wetterdisplay-480     wetterdisplay_480
+#
+# Diese Datei passt zu einem Display, das auf Deutsch eingestellt ist. Bleibt eine Karte leer, heißt die Entität bei Ihnen
+# anders: Einstellungen > Geräte & Dienste > MQTT zeigt alle Namen.
+
+views:
+  # --- das Bild des Displays; Tippen und Wischen wirken wie auf dem Glas -----------------------------------------------
+  - title: Display 800 × 480
+    path: display-800
+    icon: mdi:monitor
+    type: panel
+    cards:
+      - type: iframe
+        url: http://wetterdisplay-800.local/mirror
+        aspect_ratio: "800:480"
+
+  - title: Display 1024 × 600
+    path: display-1024
+    icon: mdi:monitor
+    type: panel
+    cards:
+      - type: iframe
+        url: http://wetterdisplay-1024.local/mirror
+        aspect_ratio: "1024:600"
+
+  - title: Display 480 × 320
+    path: display-480
+    icon: mdi:monitor
+    type: panel
+    cards:
+      - type: iframe
+        url: http://wetterdisplay-480.local/mirror
+        aspect_ratio: "480:320"
+
+  # --- die Messwerte über MQTT --------------------------------------------------------------------------------------------
+  - title: Werte
+    path: werte
+    icon: mdi:weather-partly-cloudy
+    type: sections
+    max_columns: 4
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Innen
+            icon: mdi:home-thermometer
+          - type: tile
+            entity: sensor.wetterdisplay_800_innen_temperatur
+            name: Temperatur
+          - type: tile
+            entity: sensor.wetterdisplay_800_innen_luftfeuchte
+            name: Luftfeuchte
+          # CO2 gibt es nur mit einem SCD4x, den Luftdruck innen nur mit einem BME280.
+          - type: tile
+            entity: sensor.wetterdisplay_800_innen_co2
+            name: CO2
+            visibility:
+              - condition: state
+                entity: sensor.wetterdisplay_800_innen_co2
+                state_not: unavailable
+          - type: tile
+            entity: sensor.wetterdisplay_800_innen_luftdruck
+            name: Luftdruck
+            visibility:
+              - condition: state
+                entity: sensor.wetterdisplay_800_innen_luftdruck
+                state_not: unavailable
+          - type: tile
+            entity: sensor.wetterdisplay_800_innen_taupunkt
+            name: Taupunkt
+          - type: tile
+            entity: sensor.wetterdisplay_800_luftungsempfehlung
+            name: Lüften
+            grid_options:
+              columns: full
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Außen
+            icon: mdi:weather-partly-cloudy
+          - type: tile
+            entity: sensor.wetterdisplay_800_aussen_temperatur
+            name: Temperatur
+          - type: tile
+            entity: sensor.wetterdisplay_800_aussen_gefuhlte_temperatur
+            name: Gefühlt
+          - type: tile
+            entity: sensor.wetterdisplay_800_aussen_luftfeuchte
+            name: Luftfeuchte
+          - type: tile
+            entity: sensor.wetterdisplay_800_uv_index
+            name: UV-Index
+          - type: tile
+            entity: sensor.wetterdisplay_800_windstarke
+            name: Windstärke
+          - type: tile
+            entity: sensor.wetterdisplay_800_windrichtung
+            name: Windrichtung
+          - type: tile
+            entity: sensor.wetterdisplay_800_aussen_luftdruck
+            name: Luftdruck
+          - type: tile
+            entity: sensor.wetterdisplay_800_luftdrucktendenz
+            name: Tendenz
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Regen und Warnungen
+            icon: mdi:weather-pouring
+          - type: tile
+            entity: sensor.wetterdisplay_800_regen_jetzt
+            name: Regen jetzt
+          # nur zu sehen, wenn in der nächsten Stunde Regen kommt
+          - type: tile
+            entity: sensor.wetterdisplay_800_regen_in
+            name: Regen in
+            visibility:
+              - condition: numeric_state
+                entity: sensor.wetterdisplay_800_regen_in
+                above: -1
+          - type: tile
+            entity: sensor.wetterdisplay_800_wetterwarnung_text
+            name: Wetterwarnung
+            color: orange
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: binary_sensor.wetterdisplay_800_wetterwarnung
+                state: "on"
+          - type: tile
+            entity: sensor.wetterdisplay_800_wetterwarnung_bis
+            name: Wetterwarnung bis
+            color: orange
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: binary_sensor.wetterdisplay_800_wetterwarnung
+                state: "on"
+          - type: tile
+            entity: sensor.wetterdisplay_800_katastrophenwarnung_text
+            name: Amtliche Warnung
+            color: red
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: binary_sensor.wetterdisplay_800_katastrophenwarnung
+                state: "on"
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperatur, 24 Stunden
+            icon: mdi:chart-line
+          - type: history-graph
+            hours_to_show: 24
+            entities:
+              - entity: sensor.wetterdisplay_800_innen_temperatur
+                name: Innen
+              - entity: sensor.wetterdisplay_800_aussen_temperatur
+                name: Außen
+            grid_options:
+              columns: full
+
+      # Die beiden nächsten Abschnitte fehlen, solange die zugehörige Seite auf dem Display abgeschaltet ist.
+      - type: grid
+        visibility:
+          - condition: state
+            entity: sensor.wetterdisplay_800_luftqualitat
+            state_not: unavailable
+        cards:
+          - type: heading
+            heading: Luft und Pollen heute
+            icon: mdi:flower-pollen
+          - type: tile
+            entity: sensor.wetterdisplay_800_luftqualitat
+            name: Luftqualität
+          - type: tile
+            entity: sensor.wetterdisplay_800_feinstaub_pm2_5
+            name: PM2.5
+          # Pollen: 0 bis 3; zu sehen ist nur, was gerade fliegt
+          - type: tile
+            entity: sensor.wetterdisplay_800_pollen_hasel_heute
+            name: Hasel
+            visibility:
+              - condition: numeric_state
+                entity: sensor.wetterdisplay_800_pollen_hasel_heute
+                above: 0
+          - type: tile
+            entity: sensor.wetterdisplay_800_pollen_erle_heute
+            name: Erle
+            visibility:
+              - condition: numeric_state
+                entity: sensor.wetterdisplay_800_pollen_erle_heute
+                above: 0
+          - type: tile
+            entity: sensor.wetterdisplay_800_pollen_esche_heute
+            name: Esche
+            visibility:
+              - condition: numeric_state
+                entity: sensor.wetterdisplay_800_pollen_esche_heute
+                above: 0
+          - type: tile
+            entity: sensor.wetterdisplay_800_pollen_birke_heute
+            name: Birke
+            visibility:
+              - condition: numeric_state
+                entity: sensor.wetterdisplay_800_pollen_birke_heute
+                above: 0
+          - type: tile
+            entity: sensor.wetterdisplay_800_pollen_graser_heute
+            name: Gräser
+            visibility:
+              - condition: numeric_state
+                entity: sensor.wetterdisplay_800_pollen_graser_heute
+                above: 0
+          - type: tile
+            entity: sensor.wetterdisplay_800_pollen_roggen_heute
+            name: Roggen
+            visibility:
+              - condition: numeric_state
+                entity: sensor.wetterdisplay_800_pollen_roggen_heute
+                above: 0
+          - type: tile
+            entity: sensor.wetterdisplay_800_pollen_beifuss_heute
+            name: Beifuß
+            visibility:
+              - condition: numeric_state
+                entity: sensor.wetterdisplay_800_pollen_beifuss_heute
+                above: 0
+          - type: tile
+            entity: sensor.wetterdisplay_800_pollen_ambrosia_heute
+            name: Ambrosia
+            visibility:
+              - condition: numeric_state
+                entity: sensor.wetterdisplay_800_pollen_ambrosia_heute
+                above: 0
+
+      - type: grid
+        visibility:
+          - condition: state
+            entity: sensor.wetterdisplay_800_wasserstand
+            state_not: unavailable
+        cards:
+          - type: heading
+            heading: Wasserstand
+            icon: mdi:waves
+          - type: tile
+            entity: sensor.wetterdisplay_800_wasserstand
+            name: Jetzt
+          - type: tile
+            entity: sensor.wetterdisplay_800_nachstes_niedrigwasser
+            name: Niedrigwasser
+          - type: tile
+            entity: sensor.wetterdisplay_800_nachstes_hochwasser
+            name: Hochwasser
+          - type: tile
+            entity: sensor.wetterdisplay_800_nachstes_hochwasser_hohe
+            name: Scheitel
+          - type: tile
+            entity: sensor.wetterdisplay_800_sturmflut
+            name: Sturmflut
+            grid_options:
+              columns: full
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Polarlicht
+            icon: mdi:weather-night
+          - type: tile
+            entity: sensor.wetterdisplay_800_kp_index
+            name: Kp jetzt
+          - type: tile
+            entity: sensor.wetterdisplay_800_kp_index_heute_nacht
+            name: Kp nachts
+          - type: tile
+            entity: sensor.wetterdisplay_800_polarlicht_aussicht
+            name: Aussicht
+            grid_options:
+              columns: full
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Display bedienen
+            icon: mdi:monitor-dashboard
+          - type: tile
+            entity: select.wetterdisplay_800_seite
+            name: Seite
+            grid_options:
+              columns: full
+            features:
+              - type: select-options
+          - type: tile
+            entity: switch.wetterdisplay_800_hintergrundbeleuchtung
+            name: Beleuchtung
+          - type: tile
+            entity: button.wetterdisplay_800_neustart
+            name: Neustart
+            icon: mdi:restart
+            hide_state: true
+            icon_tap_action:
+              action: none
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.wetterdisplay_800_neustart
+              confirmation:
+                text: Das Display neu starten?
+          - type: tile
+            entity: sensor.wetterdisplay_800_wlan_signal
+            name: WLAN-Signal
+            grid_options:
+              columns: full

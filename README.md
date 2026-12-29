@@ -469,6 +469,16 @@ Den Namen Ihres Displays zeigt die Statusseite, das Seitenverhältnis ist die Au
 was sich auf dem Glas geändert hat; Uhr, Regen und Gäste bewegen sich deshalb gut. Bei der Radaranimation und der
 Flugzeugseite ändert sich fast alles, dort kommt weniger als ein Bild pro Sekunde.
 
+**Ein fertiges Dashboard** liegt in [home-assistant/dashboard.yaml](home-assistant/dashboard.yaml): das Display im Vollbild und eine Ansicht mit den Werten,
+die es über MQTT meldet, samt Bedienung. Für ein Display, das auf Englisch eingestellt ist, nehmen Sie
+[dashboard.en.yaml](home-assistant/dashboard.en.yaml), denn die Entitäten heißen dann anders.
+
+1. Legen Sie in Home Assistant unter **Einstellungen → Dashboards** ein neues, leeres Dashboard an und öffnen Sie es.
+2. Wählen Sie **Dashboard bearbeiten** und im Menü mit den drei Punkten den **Raw-Konfigurationseditor**.
+3. Ersetzen Sie den Inhalt durch den der Datei. Bei einem anderen Display als dem Waveshare 5" oder 7" passen Sie vorher die Namen
+   an; welche das sind, steht am Anfang der Datei.
+4. Speichern Sie und löschen Sie die Bild-Ansichten, die nicht zu Ihrem Display passen.
+
 - **Wer was darf:** Ohne Web-Passwort kann jeder in Ihrem Netz zusehen und bedienen. Mit Web-Passwort geht das Zusehen
   weiterhin ohne, das Bedienen nur damit. Der Browser fragt dann danach; innerhalb eines Dashboards tut er das
   möglicherweise nicht.
@@ -636,6 +646,7 @@ include/               Header; panel_geom.h enthält, was sich zwischen den Boar
 web/index.html         die Statusseite
 data/                  das Dateisystem: Bilder je Auflösung, Städte der Flughäfen, Gäste am Himmel
 assets/                die Quellen der Bilder
+home-assistant/        Vorlage für ein Dashboard in Home Assistant
 3D/                    Gehäuse für den 3D-Drucker (3MF)
 lib/Sgp4/              Satellitenbahnen
 tools/                 Generatoren für Bilder, Schriften und Daten; Helfer für den Bau
@@ -650,6 +661,7 @@ docs/                  Bedienungsanleitungen, Notizen, Beispielgäste, Bilder de
 | [CONTRIBUTING.md](CONTRIBUTING.md) | mitmachen: Fehler melden, Ideen, Gäste und Code beisteuern |
 | [Wetterdisplay_Bedienungsanleitung.pdf](docs/Wetterdisplay_Bedienungsanleitung.pdf) | Bedienungsanleitung, deutsch |
 | [WeatherDisplay_UserManual.pdf](docs/WeatherDisplay_UserManual.pdf) | Bedienungsanleitung, englisch |
+| [home-assistant/dashboard.yaml](home-assistant/dashboard.yaml) | Vorlage für ein Dashboard in Home Assistant, auch [auf Englisch](home-assistant/dashboard.en.yaml) |
 | [GUEST_FILES.md](docs/GUEST_FILES.md) | wie man einen Gast für den Himmel der Wetterseite schreibt (englisch) |
 | [guests/README.md](guests/README.md) | weitere Gäste zum Herunterladen, und wie man einen eigenen beisteuert |
 | [LCD-7C_bring-up.md](docs/LCD-7C_bring-up.md) | was das 7C braucht und warum (englisch) |

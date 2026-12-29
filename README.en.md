@@ -462,6 +462,16 @@ The name of your display is on the status page, the ratio is the resolution of i
 is sent, so clock, rain and guests move well; the radar animation and the aircraft page change nearly everything and come at
 less than one picture a second.
 
+**A ready-made dashboard** is in [home-assistant/dashboard.en.yaml](home-assistant/dashboard.en.yaml): the display filling the window, and a view with the values it
+reports over MQTT and its controls. For a display that is set to German take [dashboard.yaml](home-assistant/dashboard.yaml),
+because its entities have other names.
+
+1. In Home Assistant add a new, empty dashboard under **Settings → Dashboards** and open it.
+2. Choose **Edit dashboard** and, in the menu with the three dots, the **Raw configuration editor**.
+3. Replace what is there with the content of the file. With another display than the Waveshare 5" or 7" change the names first;
+   which ones is at the top of the file.
+4. Save, and delete the picture views that do not fit your display.
+
 - **Who can do what:** without a web password everybody in your network can look and operate; with one, looking needs none and
   operating does. The browser then asks for it; it may not do so inside a dashboard.
 - **https:** a dashboard that is opened by https cannot show the display, which only speaks http. Browsers forbid the mixture.
@@ -623,6 +633,7 @@ include/               headers; panel_geom.h has what differs between the boards
 web/index.html         the status page
 data/                  the file system: images per resolution, airport cities, guests of the sky
 assets/                the images' sources
+home-assistant/        template for a dashboard in Home Assistant
 3D/                    cases for the 3D printer (3MF)
 lib/Sgp4/              satellite orbits
 tools/                 generators for images, fonts and data; build helpers
@@ -637,6 +648,7 @@ docs/                  manuals, notes, example guests, pictures of the two READM
 | [CONTRIBUTING.en.md](CONTRIBUTING.en.md) | taking part: reporting faults, ideas, guests and code |
 | [WeatherDisplay_UserManual.pdf](docs/WeatherDisplay_UserManual.pdf) | user manual, English |
 | [Wetterdisplay_Bedienungsanleitung.pdf](docs/Wetterdisplay_Bedienungsanleitung.pdf) | user manual, German |
+| [home-assistant/dashboard.en.yaml](home-assistant/dashboard.en.yaml) | template for a dashboard in Home Assistant, also [for a display in German](home-assistant/dashboard.yaml) |
 | [GUEST_FILES.md](docs/GUEST_FILES.md) | how to write a guest for the sky of the weather page |
 | [guests/README.en.md](guests/README.en.md) | more guests to download, and how to add one of your own |
 | [LCD-7C_bring-up.md](docs/LCD-7C_bring-up.md) | what the 7C board needs and why |
