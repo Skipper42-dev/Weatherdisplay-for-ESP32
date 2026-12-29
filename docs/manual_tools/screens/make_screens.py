@@ -25,6 +25,7 @@
     into the picture there is
   - cards of the status page: web/index.html in a headless Edge or Chrome, with made-up
     answers of the display (API below)
+  - the page that installs from the browser, tools/web_install ("web_install")
 
 Results go to ../figs/<lang>/<name>.png, where the manual takes them from. Needs Pillow, a C++ compiler (g++ in the PATH, or MSYS2
 in C:/msys64) and Edge or Chrome. The satellite elements are a snapshot (elements_*.txt):
@@ -32,8 +33,10 @@ the same input gives the same picture.
 """
 import calendar
 import http.server
+import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -458,6 +461,25 @@ def editor_figure(tmp):
         save(written(png), "fig_guest_editor_%s.png" % lang)
 
 
+def install_figure(tmp):
+    """The page that installs from the browser: its first step with a board chosen, without the tool it loads from the internet."""
+    spec = importlib.util.spec_from_file_location("web_install", os.path.join(ROOT, "tools", "web_install", "build.py"))
+    web = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(web)
+    text = re.sub(r'<script type="(importmap|module)".*?</script>', "", web.make_page(""))
+    text = text.replace("</body>", "<style>.top,.hero,.note,footer,section:nth-of-type(n+2){display:none!important}main{padding:10px}section:first-of-type{margin-top:0}"
+                        "</style><script>document.querySelector('#boards input[value=rgb800e]').click();</script></body>")
+    for lang in ("de", "en"):
+        page, png = (os.path.join(tmp, "install_%s.%s" % (lang, e)) for e in ("html", "png"))
+        with open(page, "w", encoding="utf-8") as f:
+            f.write(text)
+        photograph("file:///" + page.replace("\\", "/") + "?lang=" + lang, png, (960, 800), 2, os.path.join(tmp, "profile_install_" + lang))
+        im = written(png)
+        bg = im.getpixel((2, im.height - 3))
+        row = next(y for y in range(im.height - 1, 0, -1) if im.getpixel((im.width // 2, y)) != bg)
+        save(im.crop((0, 0, im.width, min(im.height, row + 21))), "fig_web_install_%s.png" % lang)
+
+
 def overview_figure(tmp):
     x0, y0, x1, y1 = OVERVIEW["overview"]
     shot = weather_scenes(tmp, ["day"])
@@ -602,6 +624,6 @@ if __name__ == "__main__":
         for make, names in ((sky_figures, SKY), (flights_figures, FLIGHTS), (symbols_figures, SYMBOLS), (nina_figures, NINA),
                             (warning_figures, ("warning",)),
                             (weather_figures, WEATHER), (night_symbols_figure, ("night_symbols",)), (part_figures, PARTS), (example_figures, EXAMPLES), (axes_figure, AXES),
-                            (elements_figure, ELEMENTS), (editor_figure, ("guest_editor",)), (overview_figure, OVERVIEW), (air_figures, AIR), (web_figures, CARDS)):
+                            (elements_figure, ELEMENTS), (editor_figure, ("guest_editor",)), (install_figure, ("web_install",)), (overview_figure, OVERVIEW), (air_figures, AIR), (web_figures, CARDS)):
             if any(wanted(n) for n in names):
                 make(t)

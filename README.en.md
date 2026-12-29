@@ -56,7 +56,7 @@ over USB.
 **Contents**
 
 - **What it does:** [Screenshots](#screenshots) · [Pages](#pages) · [Guests in the sky](#guests-in-the-sky)
-- **Setting it up:** [Boards](#boards) · [Compile it yourself](#compile-it-yourself) · [First install](#first-install) · [Keys and passwords](#keys-and-passwords) · [Updates](#updates)
+- **Setting it up:** [Boards](#boards) · [First install](#first-install) · [Compile it yourself](#compile-it-yourself) · [Keys and passwords](#keys-and-passwords) · [Updates](#updates)
 - **Looking things up:** [Status page and interfaces](#status-page-and-interfaces) · [Data sources](#data-sources) · [PSRAM at 80 or 120 MHz](#psram-at-80-or-120-mhz) · [Development](#development) · [Documentation](#documentation) · [Licence and origin](#licence-and-origin)
 
 ## Screenshots
@@ -213,6 +213,40 @@ comes in a case) and `crowpanel-7-zoll-komplett.3mf` for the CrowPanel Advanced 
 
 </details>
 
+## First install
+
+1. Install the firmware, in one of two ways:
+
+   **From the browser:** open the [installation page](https://skipper42-dev.github.io/Weatherdisplay-for-ESP32/?lang=en) on a PC, choose your board, connect it
+   by USB and click "Install". This has been tried with Chrome and the CrowPanel Advance 7" with ESP32-S3; Edge and Firefox 151 or
+   later can do it too. It erases all of the board's memory, so if the weather display is running already, go by
+   [Updates](#updates) instead.
+
+   **Built yourself:** connect the board by USB and install the firmware first and then the file system (images, airport cities, guests in the sky).
+   In VS Code: ant's head → **Project Tasks** → your environment → **General → Upload** and then **Platform → Upload
+   Filesystem Image**. Or in the terminal:
+
+   ```
+   pio run -e <environment> -t upload
+   pio run -e <environment> -t uploadfs
+   ```
+
+   The CrowPanel with ESP32-P4 has two USB sockets: installing goes through the one with the CH340K, the other only supplies
+   power. Connect both, because the screen needs a lot of it. How to get and build the source is described under
+   [Compile it yourself](#compile-it-yourself).
+2. The display opens the WiFi **Wetterdisplay-Setup** (password `wetter1234`). Connect to it and
+   open http://192.168.4.1 to choose your WiFi. The display joins it again by itself after every
+   loss.
+3. Open the status page (address below, also shown at start-up) and enter the OpenWeather key in
+   the section "Credentials". With a Google key the display finds its location by itself at the
+   next start.
+4. If the display is not in Central Europe, choose the time zone on the status page in the section
+   "Settings".
+
+The status page is at `http://<name>.local/`: `wetterdisplay-480`, `-800`, `-800c`, `-800e`,
+`-1024` or `-p4`. The Waveshare 5" and 7" share `wetterdisplay-800`; with both on one network use
+the IP address. The page starts in German; the names here are those of its English version.
+
 ## Compile it yourself
 
 Only needed if you want to change something. The finished firmware gets onto the board [from the browser](#first-install) without any of this.
@@ -303,40 +337,6 @@ Go on with the [first install](#first-install). If the board already runs the we
 | A download breaks off | build once more, it goes on where it stopped |
 | No port is found when installing | try another USB cable; for the CrowPanels install the [driver for the CH340](https://www.wch-ic.com/downloads/CH341SER_EXE.html); otherwise hold the BOOT button while you plug in the cable |
 | The screen stays dark after installing | compare environment and board; look at the log (plug symbol in the bar at the very bottom, 115200 baud) |
-
-## First install
-
-1. Install the firmware, in one of two ways:
-
-   **From the browser:** open the [installation page](https://skipper42-dev.github.io/Weatherdisplay-for-ESP32/?lang=en) on a PC, choose your board, connect it
-   by USB and click "Install". This has been tried with Chrome and the CrowPanel Advance 7" with ESP32-S3; Edge and Firefox 151 or
-   later can do it too. It erases all of the board's memory, so if the weather display is running already, go by
-   [Updates](#updates) instead.
-
-   **Built yourself:** connect the board by USB and install the firmware first and then the file system (images, airport cities, guests in the sky).
-   In VS Code: ant's head → **Project Tasks** → your environment → **General → Upload** and then **Platform → Upload
-   Filesystem Image**. Or in the terminal:
-
-   ```
-   pio run -e <environment> -t upload
-   pio run -e <environment> -t uploadfs
-   ```
-
-   The CrowPanel with ESP32-P4 has two USB sockets: installing goes through the one with the CH340K, the other only supplies
-   power. Connect both, because the screen needs a lot of it. How to get and build the source is described under
-   [Compile it yourself](#compile-it-yourself).
-2. The display opens the WiFi **Wetterdisplay-Setup** (password `wetter1234`). Connect to it and
-   open http://192.168.4.1 to choose your WiFi. The display joins it again by itself after every
-   loss.
-3. Open the status page (address below, also shown at start-up) and enter the OpenWeather key in
-   the section "Credentials". With a Google key the display finds its location by itself at the
-   next start.
-4. If the display is not in Central Europe, choose the time zone on the status page in the section
-   "Settings".
-
-The status page is at `http://<name>.local/`: `wetterdisplay-480`, `-800`, `-800c`, `-800e`,
-`-1024` or `-p4`. The Waveshare 5" and 7" share `wetterdisplay-800`; with both on one network use
-the IP address. The page starts in German; the names here are those of its English version.
 
 ## Keys and passwords
 

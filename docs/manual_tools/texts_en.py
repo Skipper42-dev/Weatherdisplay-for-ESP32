@@ -47,6 +47,7 @@ DOC = [
 
     # ============================================================================================
     H1("setup", "Getting started"),
+    P("If the board is still empty, install the firmware first (chapter {install}). Then carry on here."),
 
     # --------------------------------------------------------------------------------------------
     H2("power", "Switching on"),
@@ -1463,7 +1464,7 @@ DOC = [
         "keys again."),
     BOX("Good to know",
         "Make a note of the web password: if it is forgotten, the only way is to erase the display "
-        "completely over USB and install it anew. Settings, keys and the climate recording are lost "
+        "completely over USB and install it anew (chapter {install}). Settings, keys and the climate recording are lost "
         "in the process. The status page sends what you enter unencrypted, so only enter keys and "
         "passwords on a WiFi you trust."),
 
@@ -1529,6 +1530,30 @@ DOC = [
         "Do not disconnect the display from power while installing. Settings, WiFi credentials, "
         "the climate recording and your own guests are kept with either file. If installing the symbols breaks off, the "
         "display carries on with simple symbols – just install the file once more."),
+
+    # --------------------------------------------------------------------------------------------
+    H2("install", "Installing on an empty board"),
+    P("A board without the weather display, whether new or completely erased, gets the firmware over USB. All you need is a "
+      "PC with Chrome and the installation page on the internet; there is nothing to compile:"),
+    P("<a href=\"https://skipper42-dev.github.io/Weatherdisplay-for-ESP32/\"><b>skipper42-dev.github.io/Weatherdisplay-for-ESP32</b></a>"),
+    FIG("web_install", width=450, cap="Step 1 on the installation page: choosing the board"),
+    STEPS([
+        "Open the page on the PC and choose your board. Look closely, for the page recognises the chip only, not the board. If "
+        "the screen stays dark at the end, it was mostly the wrong one; then install once more with the right one.",
+        "Connect the board to the PC with a USB cable that carries data. With the CrowPanel with ESP32-P4 connect both sockets; "
+        "one of them is for power only.",
+        "Click “Install …”, choose the port and click “Connect”. In the window that opens click “Install Weatherdisplay for "
+        "ESP32” and then “Install”.",
+        "Keep the page in the foreground and the cable connected for a few minutes. Then the display starts, and you set up the "
+        "WiFi (chapter {wifi})."]),
+    WARN("This erases everything",
+        "Settings, WiFi credentials, keys, the climate recording and your own guests are lost. If your display is running "
+        "already, install a new version as described in chapter {update} instead."),
+    BOX("Good to know",
+        "This has been tried with Chrome and the CrowPanel with ESP32-S3. Edge and Firefox 151 or later can do it too, Safari "
+        "cannot. If no port appears on Windows with a CrowPanel, the driver for the CH340 is mostly missing; the page gives the "
+        "address. Otherwise hold the BOOT button on the board while you plug the cable in. If the installation breaks off, just "
+        "start again."),
 
     # ============================================================================================
     H1("sources", "Where the data come from"),
@@ -1787,7 +1812,7 @@ DOC = [
           "29 December 2026",
           "The Elecrow CrowPanel with ESP32-S3 now shows the weather sky (4.1) and its guests (4.8) too. The memory for it comes from "
           "the rain radar: 20 instead of 25 minutes on this display (5.1). Nothing changes on the other displays. Coming from 3.10 or "
-          "later, only the firmware is needed."]],
+          "later, only the firmware is needed. An empty board can now be installed from the browser (7.2)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

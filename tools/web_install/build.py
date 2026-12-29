@@ -123,6 +123,28 @@ def check(name, chip, image, release, filesystem):
     return bad, at
 
 
+def make_page(version):
+    """The page itself. The manuals take their picture of it from here too (make_screens.py)."""
+    cards = ""
+    for de, en, group in BOARDS:
+        cards += "<h3>%s</h3><div class=\"boards\">" % (
+            de if de == en else '<span class="de">%s</span><span class="en">%s</span>' % (de, en))
+        for name, env, chip, usb, title, note_de, note_en in group:
+            cards += ('<label class="b"><input type="radio" name="board" value="%s" data-usb="%s"><b>%s</b>'
+                      '<span class="de">%s</span><span class="en">%s</span></label>'
+                      % (name, usb, html.escape(title), html.escape(note_de), html.escape(note_en)))
+        cards += "</div>"
+    page = read(os.path.join(HERE, "page.html")).decode("utf-8")
+    sri = {TOOL + f: "sha256-" + h for f, h in TOOL_FILES.items()}
+    for key, value in {"IMPORTMAP": json.dumps({"integrity": sri}), "TOOL_SRI": sri[TOOL + "install-button.js"], "TOOL": TOOL,
+                       "TOOL_VERSION": TOOL_VERSION, "VERSION": version, "BOARDS": cards, "REPO": REPO,
+                       "README_DE": REPO + "/blob/main/README.md", "README_EN": REPO + "/blob/main/README.en.md"}.items():
+        page = page.replace("@@%s@@" % key, value)
+    if "@@" in page:
+        sys.exit("a placeholder is left: " + page[page.index("@@"):][:30])
+    return page
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -131,11 +153,9 @@ def main():
         sys.exit("%s holds something else; nothing written" % out)
     z = zipfile.ZipFile(sys.argv[1])
     filesystem = z.read("littlefs.bin")
-    versions, images, faults, cards = set(), {}, 0, ""
-    for de, en, group in BOARDS:
-        cards += "<h3>%s</h3><div class=\"boards\">" % (
-            de if de == en else '<span class="de">%s</span><span class="en">%s</span>' % (de, en))
-        for name, env, chip, usb, title, note_de, note_en in group:
+    versions, images, faults = set(), {}, 0
+    for _, _, group in BOARDS:
+        for name, env, chip, *_ in group:
             release = z.read(name + "/firmware.bin")
             image = read(os.path.join(ROOT, ".pio", "build", env, "firmware.factory.bin"))
             found = {v.decode() for v in re.findall(rb"\d+\.\d+(?:\.\d+)? \([0-9a-f]{7}\+?\)", release)}
@@ -144,10 +164,6 @@ def main():
             faults += len(bad)
             print("%-13s %s  %8d B at 0x0, filesystem at 0x%x  %s" % (name, chip, len(image), at, "; ".join(bad) or "ok"))
             images[name] = (image, chip, at)
-            cards += ('<label class="b"><input type="radio" name="board" value="%s" data-usb="%s"><b>%s</b>'
-                      '<span class="de">%s</span><span class="en">%s</span></label>'
-                      % (name, usb, html.escape(title), html.escape(note_de), html.escape(note_en)))
-        cards += "</div>"
     if len(versions) != 1 or "+" in "".join(versions):
         faults += 1
         print("not one released version:", sorted(versions))
@@ -182,16 +198,8 @@ def main():
         f.write("* -text\n")                                    # git takes the P4's images for text and would change line ends
     open(os.path.join(out, ".nojekyll"), "w").close()           # GitHub Pages: files as they are
 
-    page = read(os.path.join(HERE, "page.html")).decode("utf-8")
-    sri = {TOOL + f: "sha256-" + h for f, h in TOOL_FILES.items()}
-    for key, value in {"IMPORTMAP": json.dumps({"integrity": sri}), "TOOL_SRI": sri[TOOL + "install-button.js"], "TOOL": TOOL,
-                       "TOOL_VERSION": TOOL_VERSION, "VERSION": version, "BOARDS": cards, "REPO": REPO,
-                       "README_DE": REPO + "/blob/main/README.md", "README_EN": REPO + "/blob/main/README.en.md"}.items():
-        page = page.replace("@@%s@@" % key, value)
-    if "@@" in page:
-        sys.exit("a placeholder is left: " + page[page.index("@@"):][:30])
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(page)
+        f.write(make_page(version))
     files = [os.path.join(d, f) for d, _, names in os.walk(out) for f in names]
     print("version %s: %d files, %.1f MB in %s" % (version, len(files), sum(map(os.path.getsize, files)) / 1e6, out))
 

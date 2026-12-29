@@ -49,6 +49,7 @@ DOC = [
 
     # ============================================================================================
     H1("setup", "Inbetriebnahme"),
+    P("Ist das Board noch leer, spielen Sie zuerst die Firmware auf (Kapitel {install}). Danach geht es hier weiter."),
 
     # --------------------------------------------------------------------------------------------
     H2("power", "Einschalten"),
@@ -1523,7 +1524,7 @@ DOC = [
         "getauscht oder ihr Speicher gelöscht, geben Sie die Keys neu ein."),
     BOX("Gut zu wissen",
         "Notieren Sie das Web-Passwort: Ist es vergessen, hilft nur, das Display über USB vollständig"
-        " zu löschen und neu aufzuspielen. Dabei gehen Einstellungen, Keys und Klimaaufzeichnung "
+        " zu löschen und neu zu bespielen (Kapitel {install}). Dabei gehen Einstellungen, Keys und Klimaaufzeichnung "
         "verloren. Die Statusseite überträgt Eingaben unverschlüsselt; geben Sie Keys und Passwörter "
         "deshalb nur in einem WLAN ein, dem Sie vertrauen."),
 
@@ -1592,6 +1593,31 @@ DOC = [
         "Trennen Sie das Display dabei nicht vom Strom. Einstellungen, WLAN-Zugangsdaten, "
         "Klimaaufzeichnung und eigene Gäste bleiben bei beiden Dateien erhalten. Bricht das Aufspielen der Symbole ab, "
         "läuft das Display mit einfachen Symbolen weiter; spielen Sie die Datei dann noch einmal auf."),
+
+    # --------------------------------------------------------------------------------------------
+    H2("install", "Ein leeres Board bespielen"),
+    P("Auf ein Board ohne Wetterdisplay, ob neu oder vollständig gelöscht, kommt die Firmware über USB. Dafür genügen "
+      "ein PC mit Chrome und die Installationsseite im Internet; kompilieren müssen Sie nichts:"),
+    P("<a href=\"https://skipper42-dev.github.io/Weatherdisplay-for-ESP32/\"><b>skipper42-dev.github.io/Weatherdisplay-for-ESP32</b></a>"),
+    FIG("web_install", width=450, cap="Schritt 1 auf der Installationsseite: das Board auswählen"),
+    STEPS([
+        "Öffnen Sie die Seite auf dem PC und wählen Sie Ihr Board aus. Sehen Sie genau hin, denn die Seite erkennt nur den "
+        "Chip, nicht das Board. Bleibt der Bildschirm am Ende dunkel, war es meist das falsche; installieren Sie dann noch "
+        "einmal mit dem richtigen.",
+        "Verbinden Sie das Board über ein USB-Kabel mit dem PC, das auch Daten überträgt. Beim CrowPanel mit ESP32-P4 "
+        "schließen Sie beide Buchsen an; eine davon liefert nur Strom.",
+        "Klicken Sie auf „Installieren …“, wählen Sie den Anschluss aus und klicken Sie auf „Verbinden“. Es öffnet sich ein "
+        "Fenster auf Englisch: Klicken Sie dort auf „Install Weatherdisplay for ESP32“ und danach auf „Install“.",
+        "Lassen Sie die Seite einige Minuten im Vordergrund und das Kabel stecken. Dann startet das Display, und Sie richten "
+        "das WLAN ein (Kapitel {wifi})."]),
+    WARN("Dabei wird alles gelöscht",
+        "Einstellungen, WLAN-Zugangsdaten, Keys, Klimaaufzeichnung und eigene Gäste gehen verloren. Läuft Ihr Display schon, "
+        "spielen Sie eine neue Version deshalb wie in Kapitel {update} auf."),
+    BOX("Gut zu wissen",
+        "Erprobt ist das mit Chrome und dem CrowPanel mit ESP32-S3. Edge und Firefox ab Version 151 können es auch, Safari "
+        "nicht. Erscheint unter Windows bei einem CrowPanel kein Anschluss, fehlt meist der Treiber für den CH340; die Seite "
+        "nennt die Adresse. Sonst halten Sie die Taste BOOT auf dem Board gedrückt, während Sie das Kabel einstecken. Bricht "
+        "die Installation ab, beginnen Sie einfach noch einmal."),
 
     # ============================================================================================
     H1("sources", "Woher die Daten kommen"),
@@ -1888,7 +1914,7 @@ DOC = [
           "29. Dezember 2026",
           "Das Elecrow CrowPanel mit ESP32-S3 zeigt jetzt auch den Wetterhimmel (4.1) und seine Gäste (4.8). Der Speicher dafür kommt "
           "vom Regenradar: 20 statt 25 Minuten auf diesem Display (5.1). Auf den anderen Displays ändert sich nichts. Wer 3.10 oder "
-          "neuer hat, braucht nur die Firmware."]],
+          "neuer hat, braucht nur die Firmware. Ein leeres Board lässt sich jetzt im Browser bespielen (7.2)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================
