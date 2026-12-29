@@ -388,3 +388,19 @@ Phase 0 needs none of this and can start without the board.
   experience with it: <https://forum.lvgl.io/t/esp-ppa-support-mixed-results/22744>
 - Installed here: Arduino core 4.0.0, ESP-IDF 6.1.1 (`esp_lcd/dsi`, `esp_psram`), LVGL 9.6.1
   (`src/draw/espressif/ppa`), pioarduino's P4 board files
+
+## The 9" of the same series (ordered 29 Dec 2026, not here yet)
+
+Elecrow CrowPanel Advanced 9", ESP32-P4, 1024 x 600. Compared on 29 Dec 2026 with the 7", from Elecrow's two repositories
+(`CrowPanel-Advanced-9inch-…`, `CrowPanel-Advanced-7inch-…`); nothing of it has been seen on hardware.
+
+- Examples for board V2.0: 35 991 files in both listings (GitHub cuts them off there), none differs; only the names in the
+  ESPHome file are others. So the same panel driver (EK79007), timing, touch (GT911) and pins as on the 7".
+- Schematics V2.0 against V2.0: the same pins for DSI, backlight (31), panel reset (41), touch (40, 42), I2C (45, 46), radio
+  (14 - 19, 32). Different on the P4: 9 - 13, 39, 43, 44 (SD card, camera, audio), which we do not use. Those we use are also the ones of the 7" V1.3.
+- Different around the glass: backlight sense resistor R159 1.4 instead of 1.1 ohm (21 % less LED current), other dividers for the
+  panel's voltages (R166, R168, R172, R174). So it is another glass; whether it is calm at our 60 MHz (70.3 Hz) has to be seen, Elecrow drives it with 48 MHz.
+- New on both V2.0 boards, on the sensor's bus: ES8311, ES7210, clock chip PCF8563. No clash with 0x5D, 0x62, 0x76/0x77.
+- Versions of the 9": V1.0, V1.1, V1.2 (chip 1.x, `dsi1024p4_v1`; V1.0 has other radio pins) and V2.0 (chip 3.2, `dsi1024p4`).
+- When it arrives: read the chip revision first, then the matching build. A V2.0 would be the first board `dsi1024p4` runs on: display, touch,
+  radio (version of the C6 firmware in the log line `radio:`), secret store, sensor, update over the status page. The case in `3D/` is for the 7".

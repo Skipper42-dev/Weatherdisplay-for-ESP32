@@ -244,8 +244,11 @@ Ein BME280 oder SCD4x kommt mit 3,3 V, GND, SDA und SCL an den I2C-Bus des Board
 
 ### Gehäuse
 
-Gehäuse für den 3D-Drucker liegen in [3D/](3D): `Waveshare-7-zoll.3mf` für das ESP32-S3-Touch-LCD-7 (nicht für das -7C,
-das schon ein Gehäuse hat) und `crowpanel-7-zoll-komplett.3mf` für das CrowPanel Advanced 7" mit ESP32-P4.
+Gehäuse für den 3D-Drucker liegen in [3D/](3D):
+
+- `Waveshare-7-zoll.3mf` für das ESP32-S3-Touch-LCD-7 (nicht für das -7C, das schon ein Gehäuse hat)
+- `displaygehäuse-crowpanel-advance-7-0-s3-complete.3mf` für das CrowPanel Advance 7" mit ESP32-S3, mit einem Fach für den Sensor im Fuß
+- `crowpanel-7-zoll-komplett.3mf` für das CrowPanel Advanced 7" mit ESP32-P4
 
 ## Erste Installation
 

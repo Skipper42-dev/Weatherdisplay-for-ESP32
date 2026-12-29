@@ -241,8 +241,11 @@ A BME280 or SCD4x goes on the board's I2C bus with 3.3 V, GND, SDA and SCL:
 
 ### Cases
 
-Cases for the 3D printer are in [3D/](3D): `Waveshare-7-zoll.3mf` for the ESP32-S3-Touch-LCD-7 (not the -7C, which
-comes in a case) and `crowpanel-7-zoll-komplett.3mf` for the CrowPanel Advanced 7" with ESP32-P4.
+Cases for the 3D printer are in [3D/](3D):
+
+- `Waveshare-7-zoll.3mf` for the ESP32-S3-Touch-LCD-7 (not the -7C, which comes in a case)
+- `displaygehäuse-crowpanel-advance-7-0-s3-complete.3mf` for the CrowPanel Advance 7" with ESP32-S3, with a compartment for the sensor in the foot
+- `crowpanel-7-zoll-komplett.3mf` for the CrowPanel Advanced 7" with ESP32-P4
 
 ## First install
 
