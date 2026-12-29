@@ -1419,7 +1419,7 @@ DOC = [
       "there as on the device: a tap or click works like a tap on the screen, and to turn the pages you swipe with a finger or "
       "drag with the mouse button held down. Set “Display in the browser” to “on” and click “Save”. The address is below "
       "the field, for example `http://wetterdisplay-800.local/mirror`."),
-    P("This is how the display gets into a dashboard of Home Assistant:"),
+    P("This is how the display gets into a dashboard of Home Assistant; a ready-made template is at the end of this section:"),
     STEPS([
         "Open the dashboard in Home Assistant and choose “Edit dashboard”.",
         "If the display is to fill the whole window, add a new view and choose the layout “Panel (single card)”. Otherwise "
@@ -1439,6 +1439,23 @@ DOC = [
     P("If the card stays empty, open the address of the display directly in the browser. If the picture appears there, you have "
       "probably opened the dashboard over <b>https</b>: browsers do not show a page in it that, like the display, only speaks "
       "http. In that case open Home Assistant over http in your home network."),
+    H3("A ready-made dashboard"),
+    P("A template saves you putting it together. It holds the display filling the window and a view “Values” with the most "
+      "important things the display reports over MQTT, along with the choice of page, the backlight and a restart. There are two "
+      "of it, because the names of the values in Home Assistant depend on the language of the display: <b>dashboard.en.yaml</b> for "
+      "a display in English, <b>dashboard.yaml</b> for one in German. Both are here:"),
+    P("<a href=\"https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/tree/main/home-assistant\"><b>github.com/Skipper42-dev/Weatherdisplay-for-ESP32/tree/main/home-assistant</b></a>"),
+    STEPS([
+        "Set up MQTT and set “Display in the browser” to “on”, as described above.",
+        "Open the file that fits at the address given and copy its content into a text editor. The Waveshare of 5 or 7 inches is "
+        "entered in it. If you have another display, the 7C included, replace the names; which ones is at the top of the file.",
+        "In Home Assistant add a new, empty dashboard under “Settings” and “Dashboards” and open it.",
+        "Choose “Edit dashboard” and, in the menu with the three dots, “Raw configuration editor”. Replace what is there with your "
+        "text and save.",
+        "Delete the picture views that do not fit your display."]),
+    P("Some cards appear only when there is something to show: CO2 only with the sensor for it, a warning only while it is in force, "
+      "pollen only when there is some in the air. If Home Assistant does not find a value, it has another name with you; all names are "
+      "there under “Settings”, “Devices &amp; services” and “MQTT”."),
 
     # --------------------------------------------------------------------------------------------
     H2("wifichange", "Changing the WiFi"),
@@ -1849,7 +1866,7 @@ DOC = [
           "The Elecrow CrowPanel with ESP32-S3 now shows the weather sky (4.1) and its guests (4.8) too. The memory for it comes from "
           "the rain radar: 20 instead of 25 minutes on this display (5.1). Nothing changes on the other displays. Coming from 3.10 or "
           "later, only the firmware is needed. An empty board can now be installed from the browser (7.2). New is "
-          "the description of how to connect the sensor for the indoor climate (2.8)."]],
+          "the description of how to connect the sensor for the indoor climate (2.8). For Home Assistant there is a ready-made dashboard (6.3)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

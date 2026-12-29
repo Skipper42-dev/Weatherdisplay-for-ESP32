@@ -1473,7 +1473,7 @@ DOC = [
       "Sie mit dem Finger oder ziehen mit gedrückter Maustaste. Stellen Sie dazu „Display im Browser“ auf „ein“ und "
       "klicken Sie auf „Speichern“. Unter dem Feld steht die Adresse, zum Beispiel "
       "`http://wetterdisplay-800.local/mirror`."),
-    P("So kommt das Display in ein Dashboard von Home Assistant:"),
+    P("So kommt das Display in ein Dashboard von Home Assistant; eine fertige Vorlage finden Sie am Ende dieses Abschnitts:"),
     STEPS([
         "Öffnen Sie das Dashboard in Home Assistant und wählen Sie „Dashboard bearbeiten“.",
         "Soll das Display das ganze Fenster füllen, fügen Sie eine neue Ansicht hinzu und wählen als Layout „Panel "
@@ -1494,6 +1494,24 @@ DOC = [
     P("Bleibt die Karte leer, öffnen Sie die Adresse des Displays direkt im Browser. Erscheint das Bild dort, haben Sie das "
       "Dashboard wahrscheinlich über <b>https</b> geöffnet: Browser zeigen darin keine Seite, die wie das Display nur "
       "http spricht. Öffnen Sie Home Assistant dann im Heimnetz über http."),
+    H3("Ein fertiges Dashboard"),
+    P("Das Zusammenstellen nimmt Ihnen eine Vorlage ab. Sie enthält das Display im Vollbild und eine Ansicht „Werte“ mit dem "
+      "Wichtigsten, was das Display über MQTT meldet, dazu Seitenwahl, Beleuchtung und Neustart. Es gibt sie zweimal, weil die "
+      "Werte in Home Assistant je nach Sprache des Displays anders heißen: <b>dashboard.yaml</b> für ein Display auf Deutsch, "
+      "<b>dashboard.en.yaml</b> für eines auf Englisch. Beide liegen hier:"),
+    P("<a href=\"https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/tree/main/home-assistant\"><b>github.com/Skipper42-dev/Weatherdisplay-for-ESP32/tree/main/home-assistant</b></a>"),
+    STEPS([
+        "Richten Sie MQTT ein und stellen Sie „Display im Browser“ auf „ein“, wie oben beschrieben.",
+        "Öffnen Sie die passende Datei unter der genannten Adresse und kopieren Sie ihren Inhalt in einen Texteditor. Eingetragen "
+        "ist das Waveshare mit 5 oder 7 Zoll. Haben Sie ein anderes Display, auch das 7C, ersetzen Sie die Namen; am Anfang der Datei "
+        "steht, welche.",
+        "Legen Sie in Home Assistant unter „Einstellungen“ und „Dashboards“ ein neues, leeres Dashboard an und öffnen Sie es.",
+        "Wählen Sie „Dashboard bearbeiten“ und im Menü mit den drei Punkten „Raw-Konfigurationseditor“. Ersetzen Sie den Inhalt "
+        "durch Ihren Text und speichern Sie.",
+        "Löschen Sie die Bild-Ansichten, die nicht zu Ihrem Display passen."]),
+    P("Manche Karten erscheinen nur, wenn es etwas zu zeigen gibt: CO2 nur mit dem passenden Sensor, eine Warnung nur, solange "
+      "sie gilt, Pollen nur, wenn welche fliegen. Findet Home Assistant einen Wert nicht, heißt er bei Ihnen anders; alle Namen stehen "
+      "dort unter „Einstellungen“, „Geräte &amp; Dienste“ und „MQTT“."),
 
     # --------------------------------------------------------------------------------------------
     H2("wifichange", "WLAN wechseln"),
@@ -1951,7 +1969,7 @@ DOC = [
           "Das Elecrow CrowPanel mit ESP32-S3 zeigt jetzt auch den Wetterhimmel (4.1) und seine Gäste (4.8). Der Speicher dafür kommt "
           "vom Regenradar: 20 statt 25 Minuten auf diesem Display (5.1). Auf den anderen Displays ändert sich nichts. Wer 3.10 oder "
           "neuer hat, braucht nur die Firmware. Ein leeres Board lässt sich jetzt im Browser bespielen (7.2). Neu "
-          "beschrieben ist, wie der Sensor für das Raumklima angeschlossen wird (2.8)."]],
+          "beschrieben ist, wie der Sensor für das Raumklima angeschlossen wird (2.8). Für Home Assistant gibt es ein fertiges Dashboard (6.3)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================
