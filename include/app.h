@@ -46,7 +46,7 @@ extern const char BUILD_TIME[];
 /*  The version, "3.3 (98f00db+)": the number is raised by hand for each delivery and goes
  *  with that of the manuals; behind it the commit the build was made from, "+" if the
  *  source had changed since (tools/gzip_webui.py). FW_TEXT is in src/build_time.cpp. */
-#define FW_VERSION  "3.11"
+#define FW_VERSION  "3.12"
 extern const char FW_TEXT[];
 
 /*--------------------------------------------------------------------------------------

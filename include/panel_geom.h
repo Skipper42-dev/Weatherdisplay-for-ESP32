@@ -159,8 +159,11 @@
      *  a block of its own. With 7 frames (and that block at 256 kB) the lowest free PSRAM
      *  came to 156 kB within 10 min on 20 Dec 2026 - the margin of 17 Dec, when the water
      *  level and the aircraft found none - so 6 frames (25 min of nowcast) and a 128 kB
-     *  block. The 80 MHz fallback (rgb800e) has no check and keeps 7. */
-    #define PANEL_RADAR_FRAMES    6
+     *  block. Since 29 Dec 2026 the sky behind the arc (PANEL_SKY, below) takes one more: with 5
+     *  (20 min) and the sky 414 kB were free after the first forecast, 399 kB at the lowest of the
+     *  start, so with 6 it would have been some 25 kB.
+     *  The 80 MHz fallback (rgb800e) has neither check nor sky and keeps 7. */
+    #define PANEL_RADAR_FRAMES    5
     #define PANEL_LOG_KB         64
   #elif PANEL_CODE_IN_PSRAM && defined(BOARD_CROWPANEL7)
     #define PANEL_RADAR_FRAMES    7     /* 8 left too little, see above           */
@@ -259,13 +262,14 @@
 /*  The weather painted behind the arc of the sun (weather_sky.h): in full on the P4, which has the
  *  memory (some 5 MB) and the computing power for it, and with SKY_LEAN 1 in half a megabyte, where
  *  the clouds stand still and only what falls, blows or flashes is drawn anew. SKY_IMG_* are the
- *  sizes of the pictures that tools/sky/make_skies.py makes. */
+ *  sizes of the pictures that tools/sky/make_skies.py makes. Not on the CrowPanel S3 at 80 MHz
+ *  (rgb800e): its panel alone needs more of the PSRAM than 80 MHz has been shown to carry. */
 #if defined(PANEL_DSI1024)
   #define PANEL_SKY               1
   #define SKY_IMG_W             755
   #define SKY_IMG_H             295
   #define SKY_TREE_H             95
-#elif defined(PANEL_RGB800) && !defined(BOARD_CROWPANEL7)
+#elif defined(PANEL_RGB800) && (!defined(BOARD_CROWPANEL7) || defined(CONFIG_SPIRAM_SPEED_120M))
   #define PANEL_SKY               1
   #define SKY_LEAN                1
   #define SKY_IMG_W             520

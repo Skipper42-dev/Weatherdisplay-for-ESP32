@@ -4,8 +4,8 @@ from book import *
 META = {
     "title": "Weather display",
     "subtitle": "User manual",
-    "version": "3.11",
-    "issued": "issued 28 December 2026",
+    "version": "3.12",
+    "issued": "issued 29 December 2026",
     "author": "Weather display",
     "footer": "Weather display · User manual · Version %s",
     "page": "Page %d",
@@ -402,9 +402,9 @@ DOC = [
       "and thunderstorm, from wind force 5 on with drifting leaves. Rain shows as drops on a window pane: "
       "the harder it rains, the more and the larger the drops that run down, and the darker the sky."),
     FIG("skies", width=481.9, cap="The sky behind the arc in six kinds of weather (made-up values)"),
-    P("The CrowPanel with ESP32-P4 has this weather sky, and so do all Waveshare displays with 800 × 480 "
-      "pixels: 5 inch, 7 inch and 7C. On the CrowPanel clouds and fog drift as well; on the "
-      "Waveshare displays they stand still, and only what falls, blows or flashes moves. On the other "
+    P("Both CrowPanels have this weather sky, and so do all Waveshare displays with 800 × 480 "
+      "pixels: 5 inch, 7 inch and 7C. On the CrowPanel with ESP32-P4 clouds and fog drift as well; on the "
+      "others they stand still, and only what falls, blows or flashes moves. On the remaining "
       "displays the arc is plain blue and the sky behind it black."),
     P("Now and then a guest crosses this sky, such as a hot-air balloon or, at night, an owl "
       "(chapter {guests})."),
@@ -1016,7 +1016,7 @@ DOC = [
          ["800 × 480 pixels, 5 inch, and 7 inch (Waveshare without “C”)",
           "25 minutes"],
          ["800 × 480 pixels, 7 inch (Elecrow CrowPanel with ESP32-S3)",
-          "25 minutes"],
+          "20 minutes"],
          ["1024 × 600 pixels, 5 inch",
           "5 minutes"]],
         [337.6, 144.3]),
@@ -1782,7 +1782,12 @@ DOC = [
          ["3.11",
           "28 December 2026",
           "The time zone can be set on the status page (6.2); until now it was always Central European Time. The phase of the "
-          "moon is calculated a little more exactly. Coming from 3.10 or 3.10.1, only the firmware is needed."]],
+          "moon is calculated a little more exactly. Coming from 3.10 or 3.10.1, only the firmware is needed."],
+         ["3.12",
+          "29 December 2026",
+          "The Elecrow CrowPanel with ESP32-S3 now shows the weather sky (4.1) and its guests (4.8) too. The memory for it comes from "
+          "the rain radar: 20 instead of 25 minutes on this display (5.1). Nothing changes on the other displays. Coming from 3.10 or "
+          "later, only the firmware is needed."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

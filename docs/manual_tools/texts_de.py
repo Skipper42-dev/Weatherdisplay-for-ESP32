@@ -4,8 +4,8 @@ from book import *
 META = {
     "title": "Wetterdisplay",
     "subtitle": "Bedienungsanleitung",
-    "version": "3.11",
-    "issued": "Ausgabe vom 28. Dezember 2026",
+    "version": "3.12",
+    "issued": "Ausgabe vom 29. Dezember 2026",
     "author": "Wetterdisplay",
     "footer": "Wetterdisplay · Bedienungsanleitung · Version %s",
     "page": "Seite %d",
@@ -421,9 +421,9 @@ DOC = [
       "an einer Fensterscheibe: Je stärker es regnet, desto mehr und größere Tropfen laufen herunter, "
       "und desto dunkler wird der Himmel."),
     FIG("skies", width=481.9, cap="Der Himmel hinter dem Bogen bei sechs Wetterlagen (erfundene Werte)"),
-    P("Diesen Wetterhimmel haben das CrowPanel mit ESP32-P4 und alle Displays von Waveshare mit 800 × 480 "
-      "Bildpunkten, also 5 Zoll, 7 Zoll und 7C. Auf dem CrowPanel ziehen auch Wolken und Nebel; auf den "
-      "Displays von Waveshare stehen sie still, und nur was fällt, weht oder blitzt, bewegt sich. Auf den "
+    P("Diesen Wetterhimmel haben beide CrowPanel und alle Displays von Waveshare mit 800 × 480 "
+      "Bildpunkten, also 5 Zoll, 7 Zoll und 7C. Auf dem CrowPanel mit ESP32-P4 ziehen auch Wolken und Nebel; auf den "
+      "anderen stehen sie still, und nur was fällt, weht oder blitzt, bewegt sich. Auf den "
       "übrigen Displays ist der Bogen einfarbig blau, der Himmel dahinter schwarz."),
     P("Ab und zu zieht ein Gast durch diesen Himmel, etwa ein Heißluftballon oder nachts eine Eule "
       "(Kapitel {guests})."),
@@ -1055,7 +1055,7 @@ DOC = [
          ["800 × 480 Bildpunkte, 5 Zoll, und 7 Zoll (Waveshare ohne „C“)",
           "25 Minuten"],
          ["800 × 480 Bildpunkte, 7 Zoll (Elecrow CrowPanel mit ESP32-S3)",
-          "25 Minuten"],
+          "20 Minuten"],
          ["1024 × 600 Bildpunkte, 5 Zoll",
           "5 Minuten"]],
         [337.6, 144.3]),
@@ -1883,7 +1883,12 @@ DOC = [
          ["3.11",
           "28. Dezember 2026",
           "Die Zeitzone lässt sich auf der Statusseite einstellen (6.2), bisher galt immer die mitteleuropäische Zeit. Die "
-          "Mondphase wird etwas genauer berechnet. Wer 3.10 oder 3.10.1 hat, braucht nur die Firmware."]],
+          "Mondphase wird etwas genauer berechnet. Wer 3.10 oder 3.10.1 hat, braucht nur die Firmware."],
+         ["3.12",
+          "29. Dezember 2026",
+          "Das Elecrow CrowPanel mit ESP32-S3 zeigt jetzt auch den Wetterhimmel (4.1) und seine Gäste (4.8). Der Speicher dafür kommt "
+          "vom Regenradar: 20 statt 25 Minuten auf diesem Display (5.1). Auf den anderen Displays ändert sich nichts. Wer 3.10 oder "
+          "neuer hat, braucht nur die Firmware."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================
