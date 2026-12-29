@@ -280,7 +280,7 @@ Results of phase 3 (23 Dec 2026, same board, **no indoor sensor**, at the user's
 - Drawn into the buffer (test build, `-DLVGL_TEST`): weather 95 - 115 ms, radar 115, aircraft 90,
   hourly 69, water level 64, air 55, climate 52 ms; the 1 Hz update 2.6 - 3.6 ms. The first three miss
   the 70 ms of phase 4.
-- Not tested: a sensor on the I2C connector, MQTT.
+- Not tested then: a sensor on the I2C connector, MQTT. An SCD43 works there (log of 29 Dec 2026).
 
 **Phase 4 - speed and tearing**
 - Measure with the test build as on 21 Dec (`lvt_time()`): pages, 1 Hz update, radar frame, slide.

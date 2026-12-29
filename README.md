@@ -33,6 +33,17 @@ mit ESP32-P4.
 
 Genaueres steht unter [Boards](#boards).
 
+**Für das Raumklima braucht es einen Sensor:** Schließen Sie per I2C einen **BME280** oder einen **SCD4x** (SCD40, SCD41 oder
+SCD43) an. Das Display erkennt ihn beim Start von selbst.
+
+| Sensor | Misst im Raum |
+|---|---|
+| BME280 | Temperatur, Luftfeuchte, Luftdruck |
+| SCD4x | Temperatur, Luftfeuchte, **CO2** |
+
+Alles andere läuft auch ohne Sensor, nur die Innenwerte bleiben dann leer. Pins und Adressen stehen unter
+[Sensor anschließen](#sensor-anschließen).
+
 - **Sieben Touch-Seiten**: Wetter, Regenradar mit Vorhersage, Stundenvorhersage, Wasserstand der Elbe,
   Flugzeuge in der Umgebung, Raumklima mit CO2, Luftqualität und Pollen
 - **Mehr auf der Wetterseite**: Hinweise zu Schirm und Frost, Lüftungsempfehlung, Polarlicht-Vorhersage,
@@ -148,8 +159,8 @@ Schirm, Frost und Glätte werden aus der Vorhersage berechnet. In einem Test üb
 Warndreieck auf dem Display nur 3 bis 4 von 10 Tagen mit Glatteis. **Kein Dreieck ist also keine Entwarnung.** Auch die amtlichen
 Warnungen sind nur eine Annehmlichkeit und ersetzen kein Warngerät: Ohne WLAN oder Strom zeigt das Display nichts.
 
-Ein SCD4x (CO2, Temperatur, Feuchte) oder ein BME280 am I2C-Bus des Boards wird von selbst erkannt. Ohne Sensor
-bleiben die Innenwerte leer.
+Die Innenwerte kommen von einem SCD4x oder BME280 am I2C-Bus des Boards ([Sensor anschließen](#sensor-anschließen)). Ohne
+Sensor bleiben sie leer.
 
 ## Gäste am Himmel
 
@@ -199,9 +210,6 @@ Das gemalte Wetter hinter dem Sonnenbogen gibt es nur auf `rgb800`, `rgb800c`, `
 Himmel 6 Radarbilder. Das Panel mit 480 × 320 hat für die Wetterseite eine eigene Aufteilung ohne
 den Bogen.
 
-Gehäuse für den 3D-Drucker liegen in [3D/](3D): `Waveshare-7-zoll.3mf` für das ESP32-S3-Touch-LCD-7 (nicht für das -7C,
-das schon ein Gehäuse hat) und `crowpanel-7-zoll-komplett.3mf` für das CrowPanel Advanced 7" mit ESP32-P4.
-
 <details>
 <summary>Weitere Umgebungen aus demselben Quelltext</summary>
 
@@ -214,6 +222,28 @@ das schon ein Gehäuse hat) und `crowpanel-7-zoll-komplett.3mf` für das CrowPan
 | `dsi1024p4_v1_c6` | kein Display: aktualisiert den Funkchip des ESP32-P4-Boards (`tools/c6_update.cpp`) |
 
 </details>
+
+### Sensor anschließen
+
+Ein BME280 oder SCD4x kommt mit 3,3 V, GND, SDA und SCL an den I2C-Bus des Boards:
+
+| Umgebung | SDA | SCL |
+|---|---|---|
+| `ili9488` | GPIO 41 | GPIO 42 |
+| `rgb800`, `rgb1024` | GPIO 8 | GPIO 9 |
+| `rgb800c` | GPIO 47 | GPIO 48 |
+| `rgb800e_120M` (Buchse J13) | GPIO 15 | GPIO 16 |
+| `dsi1024p4_v1`, `dsi1024p4` (Buchse I2C_OUT) | GPIO 45 | GPIO 46 |
+
+- **Adresse:** Der BME280 muss auf 0x76 stehen (SDO an GND), unter 0x77 findet ihn das Display nicht. Der SCD4x hat immer 0x62.
+- Ein BMP280 geht nicht, ihm fehlt die Luftfeuchte.
+- Gesucht wird nur beim Start. Haben Sie den Sensor im Betrieb angesteckt, starten Sie das Display neu.
+- Sind beide angeschlossen, nimmt das Display den SCD4x.
+
+### Gehäuse
+
+Gehäuse für den 3D-Drucker liegen in [3D/](3D): `Waveshare-7-zoll.3mf` für das ESP32-S3-Touch-LCD-7 (nicht für das -7C,
+das schon ein Gehäuse hat) und `crowpanel-7-zoll-komplett.3mf` für das CrowPanel Advanced 7" mit ESP32-P4.
 
 ## Erste Installation
 

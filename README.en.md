@@ -33,6 +33,17 @@ with an ESP32-P4.
 
 More about them under [Boards](#boards).
 
+**The indoor climate needs a sensor:** connect a **BME280** or an **SCD4x** (SCD40, SCD41 or SCD43) over I2C. The display finds
+it by itself at start-up.
+
+| Sensor | Measures in the room |
+|---|---|
+| BME280 | temperature, humidity, air pressure |
+| SCD4x | temperature, humidity, **CO2** |
+
+Everything else works without a sensor too, only the indoor values then stay empty. Pins and addresses are under
+[Connecting a sensor](#connecting-a-sensor).
+
 - **Seven touch pages**: weather, rain radar with nowcast, hourly forecast, water level of the
   Elbe, aircraft in the area, indoor climate with CO2, air quality and pollen
 - **More on the weather page**: umbrella and frost advice, airing advice, aurora outlook, a star map
@@ -148,8 +159,8 @@ Hamburg weather the triangle found only 3 to 4 in 10 days with glaze, so **no tr
 all-clear**. The civil protection warnings are a convenience too, not a warning device: without
 WiFi or power the display shows nothing.
 
-An SCD4x (CO2, temperature, humidity) or a BME280 on the board's I2C bus is found automatically.
-Without one the indoor values stay empty.
+The indoor values come from an SCD4x or BME280 on the board's I2C bus ([Connecting a sensor](#connecting-a-sensor)).
+Without one they stay empty.
 
 ## Guests in the sky
 
@@ -197,9 +208,6 @@ The weather painted behind the arc of the sun is on `rgb800`, `rgb800c`, `rgb800
 [guests in the sky](#guests-in-the-sky). The CrowPanel with ESP32-S3 has both from version 3.12 on; up to 3.11 it had 6 radar
 frames and no sky. The 480 × 320 panel has a layout of its own for the weather page, without the arc.
 
-Cases for the 3D printer are in [3D/](3D): `Waveshare-7-zoll.3mf` for the ESP32-S3-Touch-LCD-7 (not the -7C, which
-comes in a case) and `crowpanel-7-zoll-komplett.3mf` for the CrowPanel Advanced 7" with ESP32-P4.
-
 <details>
 <summary>Other environments, from the same source</summary>
 
@@ -212,6 +220,28 @@ comes in a case) and `crowpanel-7-zoll-komplett.3mf` for the CrowPanel Advanced 
 | `dsi1024p4_v1_c6` | no display: updates the radio chip of the ESP32-P4 board (`tools/c6_update.cpp`) |
 
 </details>
+
+### Connecting a sensor
+
+A BME280 or SCD4x goes on the board's I2C bus with 3.3 V, GND, SDA and SCL:
+
+| Environment | SDA | SCL |
+|---|---|---|
+| `ili9488` | GPIO 41 | GPIO 42 |
+| `rgb800`, `rgb1024` | GPIO 8 | GPIO 9 |
+| `rgb800c` | GPIO 47 | GPIO 48 |
+| `rgb800e_120M` (socket J13) | GPIO 15 | GPIO 16 |
+| `dsi1024p4_v1`, `dsi1024p4` (socket I2C_OUT) | GPIO 45 | GPIO 46 |
+
+- **Address:** the BME280 has to be set to 0x76 (SDO to GND); at 0x77 the display does not find it. The SCD4x is always at 0x62.
+- A BMP280 will not do, it has no humidity.
+- The display looks for the sensor at start-up only. If you connected it while the display was running, restart the display.
+- With both connected, the display uses the SCD4x.
+
+### Cases
+
+Cases for the 3D printer are in [3D/](3D): `Waveshare-7-zoll.3mf` for the ESP32-S3-Touch-LCD-7 (not the -7C, which
+comes in a case) and `crowpanel-7-zoll-komplett.3mf` for the CrowPanel Advanced 7" with ESP32-P4.
 
 ## First install
 
