@@ -51,6 +51,9 @@ Bedienungsanleitungen (PDF): [Deutsch](docs/Wetterdisplay_Bedienungsanleitung.pd
 [English](docs/WeatherDisplay_UserManual.pdf). Sie beschreiben jede Seite, jede Einstellung und den Weg zu
 den Keys; diese Datei ist der Überblick und beschreibt Bau und Installation.
 
+**Ohne Kompilieren installieren:** Die [Installationsseite](https://skipper42-dev.github.io/Weatherdisplay-for-ESP32/?lang=de) spielt die fertige Firmware im Browser über USB auf ein neues
+Board.
+
 **Inhalt**
 
 - **Was es kann:** [Bilder](#bilder) · [Seiten](#seiten) · [Gäste am Himmel](#gäste-am-himmel)
@@ -214,6 +217,8 @@ das schon ein Gehäuse hat) und `crowpanel-7-zoll-komplett.3mf` für das CrowPan
 
 ## Selbst kompilieren
 
+Nur nötig, wenn Sie etwas ändern möchten. Die fertige Firmware kommt ohne all das [aus dem Browser](#erste-installation) aufs Board.
+
 Programmieren müssen Sie dafür nicht können. Sie brauchen einen PC mit Internet, rund 15 GB freien Platz und ein
 USB-Kabel, das auch Daten überträgt, nicht nur Strom. Gebaut wurde das Projekt bisher nur unter Windows 11; Linux und macOS
 hat noch niemand ausprobiert.
@@ -307,7 +312,14 @@ kein Kabel mehr: siehe [Updates](#updates).
 
 ## Erste Installation
 
-1. Das Board per USB anschließen und aufspielen, erst die Firmware und dann das Dateisystem (Bilder, Städte der Flughäfen,
+1. Die Firmware aufspielen, auf einem von zwei Wegen:
+
+   **Im Browser:** Öffnen Sie auf einem PC die [Installationsseite](https://skipper42-dev.github.io/Weatherdisplay-for-ESP32/?lang=de), wählen Sie Ihr
+   Board aus, schließen Sie es per USB an und klicken Sie auf „Installieren“. Ausprobiert ist das mit Chrome und dem CrowPanel
+   Advance 7" mit ESP32-S3; Edge und Firefox ab Version 151 können es auch. Dabei wird der ganze Speicher des Boards gelöscht. Läuft
+   das Wetterdisplay schon, nehmen Sie deshalb den Weg unter [Updates](#updates).
+
+   **Selbst gebaut:** Das Board per USB anschließen und aufspielen, erst die Firmware und dann das Dateisystem (Bilder, Städte der Flughäfen,
    Gäste am Himmel). In VS Code: Ameisenkopf → **Project Tasks** → Ihre Umgebung → **General → Upload** und danach
    **Platform → Upload Filesystem Image**. Oder im Terminal:
 
@@ -569,6 +581,8 @@ Das ist ein Versuch, der auch damit enden kann, dass das Board erst nach dem Han
   `python tools/bmp_to_lvgl.py assets data` um.
 - **Statusseite:** `web/index.html`; `tools/gzip_webui.py` packt sie vor jedem Bau. Ihre Liste der Zeitzonen schreibt
   `tools/make_time_zones.py` aus der Datenbank der IANA (`pip install tzdata`).
+- **Installationsseite:** `python tools/web_install/build.py <Zip des Releases>` stellt sie aus dem Zip und den Bauten in
+  `.pio/build` zusammen und vergleicht beide. Das Aufspielen übernimmt [ESP Web Tools](https://github.com/esphome/esp-web-tools).
 - **Gäste am Himmel:** Die Dateien liegen in `data/guests/`. `python tools/guest_sim/build.py` erzeugt eine Seite, auf der
   man sie im Browser schreibt und ausprobiert; `tools/guest_sim/check.py` prüft sie sowie Leser und Abspieler des Displays.
   Anhang A der Bedienungsanleitungen erklärt sechs Beispiele; zwei davon werden mitgeliefert,

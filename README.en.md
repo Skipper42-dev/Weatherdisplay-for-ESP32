@@ -50,6 +50,9 @@ User manuals (PDF): [English](docs/WeatherDisplay_UserManual.pdf),
 to get the keys; this file is the overview and describes building and
 installing.
 
+**Install without compiling:** the [installation page](https://skipper42-dev.github.io/Weatherdisplay-for-ESP32/?lang=en) puts the finished firmware on a new board from the browser,
+over USB.
+
 **Contents**
 
 - **What it does:** [Screenshots](#screenshots) · [Pages](#pages) · [Guests in the sky](#guests-in-the-sky)
@@ -212,6 +215,8 @@ comes in a case) and `crowpanel-7-zoll-komplett.3mf` for the CrowPanel Advanced 
 
 ## Compile it yourself
 
+Only needed if you want to change something. The finished firmware gets onto the board [from the browser](#first-install) without any of this.
+
 You need not be able to program for this. You need a PC with internet access, about 15 GB of free space and a USB cable
 that carries data, not only power. So far the project has only been built on Windows 11; nobody has tried Linux or macOS yet.
 
@@ -301,7 +306,14 @@ Go on with the [first install](#first-install). If the board already runs the we
 
 ## First install
 
-1. Connect the board by USB and install the firmware first and then the file system (images, airport cities, guests in the sky).
+1. Install the firmware, in one of two ways:
+
+   **From the browser:** open the [installation page](https://skipper42-dev.github.io/Weatherdisplay-for-ESP32/?lang=en) on a PC, choose your board, connect it
+   by USB and click "Install". This has been tried with Chrome and the CrowPanel Advance 7" with ESP32-S3; Edge and Firefox 151 or
+   later can do it too. It erases all of the board's memory, so if the weather display is running already, go by
+   [Updates](#updates) instead.
+
+   **Built yourself:** connect the board by USB and install the firmware first and then the file system (images, airport cities, guests in the sky).
    In VS Code: ant's head → **Project Tasks** → your environment → **General → Upload** and then **Platform → Upload
    Filesystem Image**. Or in the terminal:
 
@@ -560,6 +572,8 @@ This is an experiment, and it can end with the board starting again only after t
   them after a change.
 - **Status page:** `web/index.html`; `tools/gzip_webui.py` packs it before every build. Its list of
   time zones is written by `tools/make_time_zones.py` from the database of the IANA (`pip install tzdata`).
+- **Installation page:** `python tools/web_install/build.py <zip of the release>` puts it together from the zip and the builds in
+  `.pio/build` and compares the two. [ESP Web Tools](https://github.com/esphome/esp-web-tools) does the installing.
 - **Guests of the sky:** the files are in `data/guests/`. `python tools/guest_sim/build.py` makes a page to write
   and try them in a browser; `tools/guest_sim/check.py` tests them, the display's reader and player. Six examples
   are explained in appendix A of the manuals; two of them are shipped, four are in [guests/](guests/README.en.md), the
