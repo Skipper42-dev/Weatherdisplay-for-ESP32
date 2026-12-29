@@ -18,8 +18,8 @@ nothing on the display but the picture of the sky.
    or a `.zip` with several work as well.
 3. "Show" lets it come at once. Otherwise it comes when the weather suits it.
 
-It needs a display with the animated sky: Waveshare 5", 7" or 7C with 800×480, or the CrowPanel with ESP32-P4. There is room for
-32 guests of your own, 160 kB together. An update of the display keeps them.
+It needs a display with the animated sky: Waveshare 5", 7" or 7C with 800×480, or a CrowPanel (the one with
+ESP32-S3 from version 3.12 on). There is room for 32 guests of your own, 160 kB together. An update of the display keeps them.
 
 If the display refuses a file because it does not know an entry in it, its firmware is older than the guest: update the display
 first.

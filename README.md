@@ -23,13 +23,24 @@ gespannt!
 **Ein Wetterdisplay für Touchpanels mit ESP32-S3 und ESP32-P4**, eine Firmware für sechs Boards: fünf mit ESP32-S3, eines
 mit ESP32-P4.
 
+| Displays | Auflösung |
+|---|---|
+| Waveshare ESP32-S3-Touch-LCD-5, -7 und -7C | 800 × 480 |
+| Elecrow CrowPanel Advance 7" mit ESP32-S3 (`rgb800e`) | 800 × 480 |
+| Elecrow CrowPanel Advanced 7" mit ESP32-P4 | 1024 × 600 |
+| Waveshare ESP32-S3-Touch-LCD-5B | 1024 × 600 |
+| Eigenbau: ESP32-S3 mit ILI9488-Panel | 480 × 320 |
+
+Genaueres steht unter [Boards](#boards).
+
 - **Sieben Touch-Seiten**: Wetter, Regenradar mit Vorhersage, Stundenvorhersage, Wasserstand der Elbe,
   Flugzeuge in der Umgebung, Raumklima mit CO2, Luftqualität und Pollen
 - **Mehr auf der Wetterseite**: Hinweise zu Schirm und Frost, Lüftungsempfehlung, Polarlicht-Vorhersage,
   Sternkarte mit den nächsten sichtbaren ISS-Überflügen, amtliche Bevölkerungsschutz-Warnungen (NINA) als
   rotes Band
-- **Ein lebendiger Himmel** hinter der Uhr auf drei der Boards: das Wetter des Augenblicks, und ab und zu
-  kommt einer von 44 Gästen vorbei, von Möwen und Segelflugzeug bis zum Schneemann, der seinem Hut nachläuft
+- **Ein lebendiger Himmel** hinter der Uhr auf den Displays von Waveshare mit 800 × 480 und auf beiden CrowPanels: das
+  Wetter des Augenblicks, und ab und zu kommt einer von 44 Gästen vorbei, von Möwen und Segelflugzeug bis zum Schneemann,
+  der seinem Hut nachläuft
 - **Statusseite im Browser**: aktuelle Werte, alle Einstellungen, Updates, Protokoll; deutsch und englisch
   wie das Display
 - **Schnittstellen**: MQTT mit Home-Assistant-Erkennung, das Display im Browser zum Ansehen und Bedienen, z. B. in
@@ -169,7 +180,7 @@ schicken, steht auf der Seite.
 | `ili9488` | Eigenbau, ILI9488 + FT6236 | 480 × 320, 8 Bit i80 | N16R8 | 25 Bilder, 2 h |
 | `rgb800` | Waveshare ESP32-S3-Touch-LCD-5 und -7 (nicht die -7C) | 800 × 480 RGB | N16R8 | 6 Bilder, 25 min |
 | `rgb800c` (Standard) | Waveshare ESP32-S3-Touch-LCD-7C(-BOX) | 800 × 480 RGB | N32R16V, 120 MHz | 25 Bilder, 2 h |
-| `rgb800e_120M` | Elecrow CrowPanel Advance 7.0" HMI, ESP32-S3, V1.3–V1.5 | 800 × 480 RGB | N16R8, 120 MHz | 6 Bilder, 25 min |
+| `rgb800e_120M` | Elecrow CrowPanel Advance 7.0" HMI, ESP32-S3, V1.3–V1.5 | 800 × 480 RGB | N16R8, 120 MHz | 5 Bilder, 20 min |
 | `rgb1024` | Waveshare ESP32-S3-Touch-LCD-5B | 1024 × 600 RGB | N16R8 | 2 Bilder, 5 min |
 | `dsi1024p4_v1` | Elecrow CrowPanel Advanced 7", ESP32-P4, V1.1–V1.3 | 1024 × 600 MIPI DSI | 16 MB Flash, 32 MB PSRAM | 13 Bilder, 1 h |
 | `dsi1024p4` | dasselbe, V2.0 – noch auf keinem Board erprobt | 1024 × 600 MIPI DSI | wie darüber | 13 Bilder, 1 h |
@@ -178,8 +189,11 @@ Die beiden Firmwares für den ESP32-P4 gehören zu verschiedenen Chip-Revisionen
 anderen nicht ([docs/P4_PORT_PLAN.md](docs/P4_PORT_PLAN.md)). Was die 120 MHz in der Tabelle bedeuten, steht unter
 [PSRAM mit 80 oder 120 MHz](#psram-mit-80-oder-120-mhz).
 
-Das gemalte Wetter hinter dem Sonnenbogen gibt es nur auf `rgb800`, `rgb800c` und dem ESP32-P4, und mit ihm die
-[Gäste am Himmel](#gäste-am-himmel). Das Panel mit 480 × 320 hat für die Wetterseite eine eigene Aufteilung ohne
+`rgb800e_120M` heißt auf der Statusseite, im Protokoll und im Zip eines Releases kurz `rgb800e`.
+
+Das gemalte Wetter hinter dem Sonnenbogen gibt es nur auf `rgb800`, `rgb800c`, `rgb800e_120M` und dem ESP32-P4, und mit ihm die
+[Gäste am Himmel](#gäste-am-himmel). Das CrowPanel mit ESP32-S3 hat beides ab Version 3.12; bis 3.11 waren es dort ohne
+Himmel 6 Radarbilder. Das Panel mit 480 × 320 hat für die Wetterseite eine eigene Aufteilung ohne
 den Bogen.
 
 Gehäuse für den 3D-Drucker liegen in [3D/](3D): `Waveshare-7-zoll.3mf` für das ESP32-S3-Touch-LCD-7 (nicht für das -7C,
@@ -192,7 +206,7 @@ das schon ein Gehäuse hat) und `crowpanel-7-zoll-komplett.3mf` für das CrowPan
 |---|---|
 | `ili9488_stock`, `rgb800_stock`, `rgb1024_stock` | die normale Plattform `espressif32` mit vorkompiliertem ESP-IDF, Code im Flash |
 | `rgb800c_80` | das 7C mit PSRAM und Flash bei 80 MHz, als Ausweichlösung |
-| `rgb800e` | das CrowPanel (ESP32-S3) bei 80 MHz; baut mit einer Warnung, weil sein Panel mehr PSRAM-Durchsatz braucht, als 80 MHz nachweislich schaffen |
+| `rgb800e` | das CrowPanel (ESP32-S3) bei 80 MHz; baut mit einer Warnung, weil sein Panel mehr PSRAM-Durchsatz braucht, als 80 MHz nachweislich schaffen. Ohne Himmel und Gäste, dafür 7 Radarbilder |
 | `rgb800c_lvgl` | das 7C mit Testbildern und Fernsteuerung für die Entwicklung (`/api/lvtest`) |
 | `dsi1024p4_v1_c6` | kein Display: aktualisiert den Funkchip des ESP32-P4-Boards (`tools/c6_update.cpp`) |
 
@@ -475,7 +489,7 @@ Abstürze. Außerdem muss der Flash mit auf 120 MHz, weil beide am selben Takt h
 | Board | 120 MHz | Umgebung | Rückfall mit 80 MHz |
 |---|---|---|---|
 | Waveshare 7C | ja, voreingestellt; kein Fehler zwischen 20 und 51 °C | `rgb800c` | `rgb800c_80` |
-| CrowPanel Advance 7" mit ESP32-S3 | ja, voreingestellt | `rgb800e_120M` | `rgb800e` |
+| CrowPanel Advance 7" mit ESP32-S3 | ja, voreingestellt; kein Fehler zwischen 32 und 43 °C | `rgb800e_120M` | `rgb800e` |
 | Waveshare 5" und 5B, Eigenbau mit ILI9488 (Modul N16R8) | nein, das 5" startet damit nicht | – | `rgb800`, `rgb1024`, `ili9488` |
 | CrowPanel Advanced 7" mit ESP32-P4 | betrifft ihn nicht, sein PSRAM läuft mit 200 MHz | `dsi1024p4_v1`, `dsi1024p4` | – |
 

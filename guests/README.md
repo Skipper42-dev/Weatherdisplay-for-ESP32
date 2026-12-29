@@ -19,8 +19,8 @@ dem Display erreicht sie nichts außer dem Bild des Himmels.
    einmal oder ein `.zip` mit mehreren gehen auch.
 3. Mit „Zeigen“ kommt er sofort. Sonst kommt er, sobald das Wetter zu ihm passt.
 
-Dafür braucht es ein Display mit bewegtem Himmel: Waveshare 5", 7" oder 7C mit 800×480 oder das CrowPanel mit ESP32-P4. Platz ist
-für 32 eigene Gäste mit zusammen 160 kB. Bei einem Update des Displays bleiben sie erhalten.
+Dafür braucht es ein Display mit bewegtem Himmel: Waveshare 5", 7" oder 7C mit 800×480 oder ein CrowPanel (das mit
+ESP32-S3 ab Version 3.12). Platz ist für 32 eigene Gäste mit zusammen 160 kB. Bei einem Update des Displays bleiben sie erhalten.
 
 Lehnt das Display eine Datei ab, weil es einen Eintrag darin nicht kennt, ist seine Firmware älter als der Gast: Dann zuerst das
 Display aktualisieren.
