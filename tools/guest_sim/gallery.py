@@ -30,7 +30,14 @@ import check
 FOLDER = check.COLLECTION
 PICTURES = os.path.join(FOLDER, "pictures")
 # id: (visit 1 to 3, seconds after it came[, the middle of the picture in the sky of 520 x 236])
-MOMENT = {}
+MOMENT = {
+    "ark": (3, 9, (108, 176)),
+    "counting-sheep": (2, 9.9, (60, 176)),
+    "cow": (2, 12.3, (72, 62)),
+    "fish-roll": (3, 17.4, (96, 176)),
+    "ice-fishing": (1, 12.7, (92, 176)),
+    "woolly-jumpers": (2, 10.8, (100, 176)),
+}
 MARKS = "<!-- gallery: made by tools/guest_sim/gallery.py -->", "<!-- end of the gallery -->"
 
 # In the page of the simulation: for every file the sky, the moment, the picture and where the guest is in it.
@@ -196,7 +203,10 @@ def gallery(guests, lang):
     for o in sorted(guests, key=lambda o: o["name"][lang].lower()):
         i = o["id"]
         size = ("%.1f" % (os.path.getsize(os.path.join(FOLDER, i + ".json")) / 1000)).replace(".", WORDS[lang]["comma"])
-        note = "<br>*%s*" % words(o["note"]) if str(o.get("note", "")).strip() else ""
+        note = o.get("note", "")
+        if isinstance(note, dict):              # in both languages, like the name
+            note = note.get(lang) or note.get("en") or note.get("de") or ""
+        note = "<br>*%s*" % words(note) if str(note).strip() else ""
         rows.append('| <img src="pictures/%s.webp" width="332" alt="%s"> | **%s**<br>%s%s<br>[%s.json](%s.json), %s kB |'
                     % (i, words(o["name"][lang]), words(o["name"][lang]), conditions(o.get("when", {}), lang), note, i, i, size))
     return "\n".join(rows)

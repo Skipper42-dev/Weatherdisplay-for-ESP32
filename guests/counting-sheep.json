@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "id": "counting-sheep",
+  "name": { "de": "Schäfchen zählen", "en": "Counting sheep" },
+  "note": {
+    "de": "Für alle, die noch wach sind: Drei Schafe springen auf einer Wolke über den Zaun. Das vierte sieht ihn sich an, geht außen herum, legt sich hin und schläft als Erstes ein.",
+    "en": "For those who are still awake: three sheep jump over the fence on a cloud. The fourth looks at it, walks round, lies down and falls asleep first."
+  },
+
+  "when": { "sky": ["clear", "clouds", "overcast"], "light": "night", "hours": [23, 4] },
+  "weight": 3,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "q": "rnd(0, 60)",
+    "v": 46, "gap": 4.1, "f": "rnd(78, 86)", "big": 1.28,
+    "t0": "3 * gap + 0.6", "ta": "t0 + (f - 12) / 25", "tb": "ta + 3.4", "tc": "tb + 3.3", "td": "tc + 2.2",
+    "leave": "td + 7.4",
+    "dark": "#3b3d58"
+  },
+  "functions": {
+    "to_x(u)": "d > 0 ? u : W - u",
+    "part(u)": "u - floor(u)",
+    "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)",
+    "top(x)": "H - 21 - 3.4 * abs(sin(3.1 * x + q)) - 5 * noise(x / 60 + q)",
+    "last(s)": "s < ta ? 25 * (s - t0) - 24 : f - 36 + 74 * smooth(tb, tc, s)"
+  },
+  "each": {
+    "show": "smooth(0, 1.6, t) * (1 - smooth(leave, leave + 1.8, t))",
+    "nap": "smooth(tc + 0.5, td, t)",
+    "look": "from(ta + 0.3, ta + 0.8, ta + 1.4, ta + 1.8)",
+    "sigh": "sin(110 * (t - td))"
+  },
+  "end": "t > leave + 1.9",
+
+  "parts": {
+    "leg": {
+      "with": ["hx", "ph", "on", "air", "fold", "col"],
+      "set": {
+        "c": "part(ph)",
+        "fx": "hx + on * (1 - air) * (c < 0.5 ? 4 - 16 * c : 16 * c - 12) + air * (hx > 0 ? 6 : -6) + 4 * fold",
+        "fy": "(c < 0.5 ? 0 : 3.4 * on * (1 - air) * sin(360 * c - 180)) + 5 * air"
+      },
+      "draw": [
+        { "line": ["hx", 9, "(hx + fx) / 2 + 0.6", "(10 + fy) / 2", "fx", "fy + 1"], "round": 2, "width": 2.7, "color": "col", "light": "own" }
+      ]
+    },
+    "wool": {
+      "with": ["x", "y", "rx", "ry"],
+      "draw": [ { "fill": { "v": [0, 360, 41], "x": "x + rx * (0.9 + 0.12 * abs(sin(4.5 * v))) * cos(v)", "y": "y + ry * (0.9 + 0.12 * abs(sin(4.5 * v))) * sin(v)" }, "color": ["#eef2fc", "#a3afd0"], "light": "own" } ]
+    },
+    "sheep": {
+      "note": "u where it is, h how high above the ground, lean its slope, z 1 when it lies.",
+      "with": ["n", "u", "base", "h", "lean", "on", "z"],
+      "set": { "p": "u / 20.5 + 0.3 * n", "air": "h > 0.5 ? min(1, h / 8) : 0", "bob": "0.7 * on * (1 - air) * cos(720 * p)", "shut": "max(z, part(t / 2.9 + 0.31 * n) > 0.95 ? 1 : 0)" },
+      "draw": [
+        { "at": ["to_x(u)", "base - h"], "scale": ["d * big", "-big"], "turn": "-d * lean", "group": [
+          { "use": "leg", "with": { "hx": -6.6, "ph": "p + 0.75", "on": "on", "air": "air", "fold": "z", "col": "#2b2d44" } },
+          { "use": "leg", "with": { "hx": 7, "ph": "p + 0.25", "on": "on", "air": "air", "fold": "z", "col": "#2b2d44" } },
+          { "at": [0, "bob - 6.6 * z"], "group": [
+            { "use": "wool", "with": { "x": -13, "y": 16, "rx": 3, "ry": 3 } },
+            { "use": "wool", "with": { "x": 0, "y": "15 + 0.4 * z * sigh", "rx": 13.4, "ry": "9 + 0.6 * z * sigh" } } ] },
+          { "if": "z < 0.7", "use": "leg", "with": { "hx": -8.4, "ph": "p", "on": "on", "air": "air", "fold": "z", "col": "dark" } },
+          { "if": "z < 0.7", "use": "leg", "with": { "hx": 6, "ph": "p + 0.5", "on": "on", "air": "air", "fold": "z", "col": "dark" } },
+          { "at": ["13.4 + 1.6 * z", "20 + 1.5 * bob - 9.6 * z + (n == 3 ? 3 * look : 0)"], "turn": "(n == 3 ? 16 * look : 0) - 14 * z", "group": [
+            { "fill": [-3, 3.6, 1.6, 4.4, 5.6, 1.4, 9, -2.6, 8.6, -5.2, 5, -5.8, 0, -4.4, -3.4, -1], "round": 3, "color": ["#4a4d6c", "dark"], "light": "own" },
+            { "use": "wool", "with": { "x": -0.8, "y": 4, "rx": 4.6, "ry": 3.4 } },
+            { "fill": [-2, 1.4, -6.4, "2 - 2 * z", -8, "-1.2 - 2 * z", -4, -2], "round": 2, "color": "#565a7c", "light": "own" },
+            { "if": "shut < 0.5", "group": [
+              { "oval": [3.4, 0.4, 1.9, 2.1], "color": "#ffffff", "light": "own" },
+              { "oval": ["n == 3 ? 3.6 + 0.6 * look : 4", "0.2 + (n == 3 ? 0.8 * look : 0)", 0.95, 1.15], "color": "#14141e", "light": "own" } ] },
+            { "if": "shut >= 0.5", "line": [1.8, 0.4, 3.4, -0.8, 5, 0.2], "round": 2, "width": 0.9, "color": "#c9cfe6", "light": "own" },
+            { "oval": [8, -2.8, 0.6, 0.6], "color": "#a0a6c6", "light": "own" },
+            { "if": "n == 3", "at": [-1, 6], "group": [
+              { "fill": [-5, -0.6, -3.4, 4.6, "-6 - 2 * z", "8 - 3 * z", "-11 - z", "6 - 6 * z", "-10.4 - z", "4.4 - 6 * z", -5.6, "4 - z", 4.6, -0.4], "round": 2, "color": ["#6f8fe0", "#4660ac"], "light": "own" },
+              { "line": [-5, -0.4, 4.6, -0.4], "width": 2.4, "color": "#f2f5ff", "light": "own" },
+              { "oval": ["-11.4 - z", "4.4 - 6.4 * z", 2, 2], "color": "#f2f5ff", "light": "own" } ] }
+          ] }
+        ] }
+      ]
+    },
+    "rail": {
+      "with": ["y"],
+      "draw": [ { "line": ["to_x(f - 5)", "H - 17 - y", "to_x(f + 6)", "H - 10 - y"], "width": 2.6, "color": ["#d9c4a0", "#a98e68"], "light": "own" } ]
+    }
+  },
+
+  "draw": [
+    { "note": "Drawn to the right, x forward, y up, the soles at 0. The fourth stands from ta to tb, is round at tc and asleep from td on.",
+      "alpha": "show", "group": [
+      { "fill": [ { "v": [0, 540, 46], "x": "v", "y": "top(v)" }, "W + 20", "H + 2", 0, "H + 2" ], "color": ["#8b97c2", "#3d4872"], "light": "own" },
+      { "times": 26, "as": "i", "set": { "x": "21 * i + 12 * hash(i)" }, "repeat": [
+        { "oval": ["x + 2 * sin(30 * t + 50 * i)", "H - 15 + 11 * hash(i + 30)", "13 + 9 * hash(i + 60)", "4 + 3 * hash(i + 90)"], "color": ["#a9b4da", "#6a76a4"], "light": "own", "alpha": [0.6, 0.05] } ] },
+      { "times": 3, "as": "n", "set": { "u": "v * (t - gap * n) - 24", "w": "(u - f) / 34", "h": "abs(w) < 1 ? 30 * (1 - w * w) : 0" }, "repeat": [
+        { "if": "u > -30 && u < W + 30", "use": "sheep", "with": { "n": "n", "u": "u", "base": "H - 12", "h": "h", "lean": "abs(w) < 1 ? -24 * w : 0", "on": 1, "z": 0 } } ] },
+      { "line": ["to_x(f - 5)", "H - 16", "to_x(f - 5)", "H - 34"], "width": 3.2, "color": ["#e6d3b2", "#a98e68"], "light": "own" },
+      { "use": "rail", "with": { "y": 7 } }, { "use": "rail", "with": { "y": 13 } },
+      { "line": ["to_x(f + 6)", "H - 8", "to_x(f + 6)", "H - 28"], "width": 3.6, "color": ["#f0dfc0", "#b89c74"], "light": "own" },
+      { "if": "t > t0", "use": "sheep", "with": { "n": 3, "u": "last(t)", "base": "H - 12 + 8 * from(tb, tb + 0.9, tc + 20, tc + 21)", "h": 0, "lean": 0, "on": "1 - smooth(ta - 0.2, ta, t) + from(tb, tb + 0.3, tc - 0.3, tc)", "z": "nap" } },
+      { "times": 3, "as": "i", "set": { "s": "(t - td) / 4.3 - i / 3", "k": "part(s)" }, "repeat": [
+        { "if": "s > 0", "at": ["to_x(f + 59 - 17 * k + 2 * sin(300 * k))", "H - 28 - 52 * k"], "scale": ["0.75 + k", "-0.75 - k"], "turn": "10 * sin(300 * k)", "group": [
+          { "line": [-3.2, 4, 3.2, 4, -3.2, -4, 3.2, -4], "width": 1.7, "color": "#e6edff", "light": "own", "alpha": "smooth(0, 0.1, k) * (1 - smooth(0.82, 1, k))" } ] } ] }
+    ] }
+  ]
+}

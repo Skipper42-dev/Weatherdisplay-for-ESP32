@@ -86,7 +86,7 @@ little wider (`W` = 532). Angles are degrees, positive ones clockwise on the scr
 | `format` | 1 |
 | `id` | 1 to 24 characters of a–z, 0–9 and -; also the name of the file on the display |
 | `name` | `{ "de": …, "en": … }`, at most 60 bytes each |
-| `note` | a remark for whoever reads the file; also allowed in shapes, parts and birds |
+| `note` | a remark for whoever reads the file; also allowed in shapes, parts and birds. That of the file is shown in the list of the collection [`guests/`](../guests/README.en.md) and may be given in both languages there, like `name` |
 | `when` | when it may come, see below; without it, on any dry day and night |
 | `weight` | how often, compared with the others that may come: above 0 up to 20, 3 if not said. Gulls have 3, the ship 2, the sleigh on Christmas Eve 12 |
 | `peak` | `{ "dates": […], "weight": … }`: another weight on some days, as for the shooting stars in August |

@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "id": "fish-roll",
+  "name": { "de": "Möwe und Fischbrötchen", "en": "Gull and fish roll" },
+  "note": {
+    "de": "Jemand sitzt mit einem Fischbrötchen am Hafen, und eine Möwe ist schneller. In der Tüte ist noch ein zweites, und es gibt auch eine zweite Möwe.",
+    "en": "Someone sits on the quay with a fish roll, and a gull is faster. There is a second roll in the bag, and there is a second gull."
+  },
+
+  "when": { "sky": ["clear", "clouds", "overcast"], "light": "day", "temp": [5, null], "wind": [0, 7] },
+  "weight": 2,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "spot": "rnd(74, 82)", "big": 1.3,
+    "tg": 5.2, "tb": 10.4, "tc": 12, "tl": 14.6, "td": 19.6, "leave": 23.4,
+    "gx": "spot + 15 * big", "gy": "H - 9 - 35 * big",
+    "skin": "#f3c4a0", "navy": "#27375e", "ink": "#241f22"
+  },
+  "functions": {
+    "to_x(u)": "d > 0 ? u : W - u",
+    "part(u)": "u - floor(u)",
+    "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)",
+    "dip(s, a)": "a * (1 - 1 / (1 + 2.4 * s * s))"
+  },
+  "each": {
+    "show": "smooth(0, 1.5, t) * (1 - smooth(leave, leave + 1.6, t))",
+    "s": "t - tg",
+    "up": "from(tg - 2, tg - 0.9, tg + 1.4, tg + 2.2) + from(tc + 0.4, tc + 1.3, td + 9, td + 10)",
+    "gape": "from(tg - 0.9, tg - 0.3, tg + 0.12, tg + 0.2) + from(tc + 1.3, tc + 1.6, tc + 1.9, tc + 2) + from(tc + 4.4, tc + 4.7, tc + 5, tc + 5.1)",
+    "chew": "(from(tg + 0.2, tg + 0.3, tg + 1, tg + 1.1) + from(tc + 2, tc + 2.1, tc + 4.2, tc + 4.3) + from(tc + 5.1, tc + 5.2, td - 0.3, td)) * sin(760 * t)",
+    "after": "from(tg + 2.6, tg + 3.1, tg + 4.4, tg + 4.8)",
+    "bag": "from(tb, tb + 0.6, tc - 0.5, tc)",
+    "wary": "from(tc - 0.1, tc, tc + 0.5, tc + 0.6)",
+    "roll": "t < tg ? 1 : (t > tc - 0.7 ? 2 : 0)",
+    "caught": "smooth(td, td + 0.4, t)",
+    "hx": "mix(12, 13.4, up) - 22 * bag", "hy": "mix(20, 33, up) - 12 * bag + 0.5 * chew",
+    "peer": "from(tl + 1, tl + 1.5, tl + 2.3, tl + 2.8) + from(td - 1.2, td - 0.7, td + 9, td + 10)"
+  },
+  "end": "t > leave + 1.7",
+
+  "birds": {
+    "gull": {
+      "wing": [[0, 0.055, -0.075], [0.45, 0.085, -0.045], [0.75, 0.04, -0.045], [1, -0.05, -0.062]],
+      "wrist": 0.45,
+      "wing_color": ["#d8dce3", "#d8dce3", "#42444a"],
+      "body": [[-0.215, 0.032], [-0.17, 0.022], [-0.1, 0.034], [0, 0.048], [0.075, 0.045], [0.115, 0.033], [0.15, 0.031], [0.178, 0.02], [0.212, 0.005]],
+      "color": ["#fafafa", "#cdd2da"],
+      "glide": [13, -21], "flap": [24, 22], "through": 0.75
+    }
+  },
+
+  "parts": {
+    "bun": {
+      "draw": [
+        { "fill": [-8, 0.4, -7, -3.4, 0, -4.8, 7, -3.4, 8, 0.4], "round": 2, "color": ["#e2a558", "#b8752e"] },
+        { "fill": [-9.4, 0.2, -5, 2.2, 0, 0.8, 5, 2.2, 9.4, 0.4, 5, -1, 0, 0, -5, -1], "round": 2, "color": "#78b04a" },
+        { "fill": [-9.6, 1.2, -13, 3.8, -13, -0.8, -9.6, 0.4, 8, -0.2, 10.4, 1, 8, 2.6], "color": ["#dfe7ee", "#8d9cac"] },
+        { "times": 3, "as": "i", "repeat": [ { "oval": ["4.6 * i - 4.4", 2.4, 2, 0.8], "color": "#fbf6ff" } ] },
+        { "fill": [-8, 2, -6.8, 5.6, 0, 7.4, 6.8, 5.6, 8, 2], "round": 2, "color": ["#f0bb6c", "#d28f40"] },
+        { "times": 4, "as": "i", "repeat": [ { "oval": ["3 * i - 4.6", "5.6 - 0.5 * abs(i - 1.5)", 0.6, 0.4], "color": "#fff0cc" } ] }
+      ]
+    },
+    "sitting_gull": {
+      "note": "Stands on the cap and looks down at the roll.",
+      "draw": [
+        { "line": [-1.4, 5, -1.4, 0], "width": 0.9, "color": "#eda63a" }, { "line": [1.4, 5, 1.6, 0], "width": 0.9, "color": "#eda63a" },
+        { "fill": [-6, 8, -14, 9.6, -15, 7.6, -6, 5.6], "color": ["#4a4d55", "#2f3138"] },
+        { "fill": [-8, 9, -3, 12.4, 4, 13, 7, 9.6, 5, 5.4, -1, 4, -6, 5.4], "round": 3, "color": ["#ffffff", "#ced4dc"] },
+        { "fill": [-12, 8.8, -4, 11.8, 3, 11, 2, 7.2, -4, 6.4], "round": 2, "color": ["#c3cad4", "#9aa3b0"] },
+        { "at": [5.6, 11.4], "turn": "46 * peer + 6 * sin(200 * t)", "group": [
+          { "fill": [-3, -1.6, -2.6, 4.6, 3, 4.6, 2.6, -1.6], "round": 2, "color": "#ffffff" },
+          { "oval": [0.8, 5.4, 3.8, 3.5], "color": ["#ffffff", "#e2e6ec"] },
+          { "fill": [4, 6.4, 10, 5, 9.4, 3, 4, 3.6], "round": 2, "color": "#f4b93a" }, { "oval": [8.6, 3.7, 0.7, 0.6], "color": "#d8382e" },
+          { "oval": [2.2, 6.2, 0.9, 0.9], "color": "ink" } ] }
+      ]
+    },
+    "head": {
+      "draw": [
+        { "fill": [-7, 3, -8, 9, -4, 12, 0, 6, -3, 0], "round": 2, "color": "#a8602c" },
+        { "oval": [0, 7, 7.4, 8], "color": ["#f9d3b2", "#e6ae86"] },
+        { "oval": ["7.6 + 0.2 * chew", 7, 2.4, 2], "color": ["#f6b593", "#e29774"] },
+        { "oval": [-2.4, 6.4, 1.7, 2.2], "color": "#e09a74" },
+        { "oval": [3, "3.6 + 0.4 * chew", 2.1, 1.7], "color": "#f0a088", "alpha": 0.8 },
+        { "if": "gape > 0.05", "oval": [5.2, 2, "1.4 + 1.2 * gape", "3.2 * gape"], "color": "#7a2a2a" },
+        { "if": "gape <= 0.05", "line": [3.2, "1.6 + 0.6 * chew + 1.2 * after", 5, "1.2 + 0.8 * chew + 1.6 * after", 6.6, "2 + 0.6 * chew - 0.8 * after - 0.8 * caught"], "round": 2, "width": 1, "color": "#9a4a3c" },
+        { "oval": [4, 9.6, 1.9, 2.1], "color": "#ffffff" },
+        { "oval": ["4.6 + 0.3 * after", "9.5 + 0.9 * after + 1 * caught - (t > tg + 1.4 && t < tg + 2.4 ? 0.9 : 0)", 0.95, "part(t / 2.7) > 0.95 ? 0.3 : 1.15"], "color": "ink" },
+        { "line": [2.4, "12.2 + 0.8 * after + 0.8 * caught", 6, "12.4 + 0.8 * after + 0.8 * caught"], "width": 1, "color": "#8a4a20" },
+        { "fill": [-8, 11.4, -8.4, 15.4, -2, 18.4, 6, 17, 8, 12.6, 0, 13], "round": 2, "color": ["#35477a", "#1f2c50"] },
+        { "line": [-7.6, 12, 0, 13, 7.6, 12.8], "round": 2, "width": 1.6, "color": "#141c36" },
+        { "fill": [4, 13, 13, 11.4, 12, 9.8, 4.6, 11.4], "round": 2, "color": "#141c36" },
+        { "oval": [4.8, 14.6, 1, 1], "color": "#f0c14a" }
+      ]
+    },
+    "someone": {
+      "draw": [
+        { "note": "bag", "fill": [-27, 0, -28, 11, -16, 11, -15, 0], "color": ["#d9a860", "#a87838"] },
+        { "line": { "v": [0, 180, 9], "x": "-22 + 3.4 * cos(v)", "y": "11 + 5 * sin(v)" }, "width": 1, "color": "#8a5f2c" },
+        { "fill": [-12, 0, -12, 12, 8, 12, 8, 0], "color": ["#4f8fb4", "#2c5f80"] },
+        { "times": 2, "as": "i", "repeat": [ { "line": [-12, "4 + 4 * i", 8, "4 + 4 * i"], "width": 1, "color": "#22495f" } ] },
+        { "line": [1, 14, 12.6, 14.4, 13.6, 4], "round": 2, "width": 5.8, "color": "#1f2c4c" },
+        { "fill": [10.6, 0, 10.8, 4.6, 15, 4.4, 20, 2, 20, 0], "round": 2, "color": "#c8a02c" },
+        { "fill": [-8, 11, -9.4, 20, -6.4, 30, 2.4, 30.6, 6.6, 22, 5.4, 11], "round": 2, "color": ["#ffffff", "#d6dbe4"] },
+        { "times": 5, "as": "i", "repeat": [ { "line": ["-8.6 + 0.4 * abs(i - 2)", "13.6 + 3.6 * i", "5.8 - 0.5 * abs(i - 2)", "13.6 + 3.6 * i"], "width": 1.5, "color": "#3566a8" } ] },
+        { "line": [-1, 14, "10 + 0.4 * sin(110 * t)", 14.8, 10.6, 4], "round": 2, "width": 6, "color": ["navy", "#1f2c4c"] },
+        { "fill": [7.6, 0, 7.8, 4.6, 12, 4.4, 17.4, 2, 17.4, 0], "round": 2, "color": ["#f0c440", "#c8982a"] },
+        { "at": ["-1.4 + 1.4 * gape - 1.2 * from(tg + 0.12, tg + 0.2, tg + 0.8, tg + 1.4)", 30.6], "scale": ["cos(180 * wary) < 0 ? min(-0.3, cos(180 * wary)) : max(0.3, cos(180 * wary))", 1], "turn": "-17 * after - 9 * caught + 15 * from(tg + 1.4, tg + 1.8, tg + 2.4, tg + 2.8) + 8 * gape", "group": [
+          { "use": "head" },
+          { "if": "t > tl", "at": [-1, 17.4], "group": [ { "use": "sitting_gull" } ] } ] },
+        { "fill": [-5, 31.4, 3, 31.6, 5, 28.6, 1, 27, -5, 28.4], "round": 2, "color": ["#e04a3c", "#a8302a"] },
+        { "if": "roll && t < tb + 9", "at": ["hx + 3.4", "hy + 2.6"], "scale": 0.92, "turn": "-8 + 10 * up", "group": [ { "use": "bun" } ] },
+        { "line": [-2, 27, "mix(4, 7.6, up) - 13 * bag", "mix(18, 22.6, up) - 1 * bag", "hx", "hy"], "round": 2, "width": 4.8, "color": ["#ffffff", "#c4ccd8"] },
+        { "oval": ["hx + 1", "hy + 0.4", 2.7, 2.5], "color": "skin" },
+        { "if": "bag > 0.6", "fill": [-27.4, 0, -28.2, 8, -16, 8, -15, 0], "color": ["#cf9e56", "#a87838"] }
+      ]
+    }
+  },
+
+  "draw": [
+    { "note": "Drawn to the right, x forward, y up, the quay at 0. At tg the gull has it, from tb to tc the second roll comes out, at tl the other gull lands on the cap, from td on it is found out.",
+      "alpha": "show", "group": [
+      { "fill": ["W + 10", "H - 11", 0, "H - 11", 0, "H + 2", "W + 10", "H + 2"], "color": ["#a9a39a", "#6c675f"] },
+      { "line": [0, "H - 11", "W + 10", "H - 11"], "width": 1.6, "color": "#cfc9be" },
+      { "times": 13, "as": "i", "set": { "x": "43 * i + 12 * hash(i)" }, "repeat": [ { "line": ["x", "H - 10", "x", "H + 2"], "width": 1, "color": "#57534c" } ] },
+      { "at": ["to_x(128)", "H - 7"], "scale": ["d", -1], "group": [
+        { "fill": [-5, 0, -4.4, 10, -7, 12, -6, 16, 6, 16, 7, 12, 4.4, 10, 5, 0], "color": ["#5a616c", "#2f343c"] },
+        { "line": [-5.4, 3, 0, 1.6, 5.4, 3], "round": 2, "width": 2.4, "color": "#d8bf8c" }, { "line": [-5.2, 6, 0, 4.6, 5.2, 6], "round": 2, "width": 2.4, "color": "#c9ae78" } ] },
+      { "at": ["to_x(spot)", "H - 9"], "scale": ["d * big", "-big"], "group": [ { "use": "someone" } ] },
+      { "if": "s > 0 && s < 1.6", "times": 5, "as": "i", "repeat": [ { "oval": ["to_x(gx + 20 * (hash(i) - 0.3) * s)", "gy - 20 * s * hash(i + 5) + 70 * s * s", 1.2, 0.8], "color": "i % 2 ? #e2a558 : #78b04a" } ] },
+      { "if": "s > -2 && s < 6", "set": { "x": "gx + 92 * s", "y": "gy - dip(s, s < 0 ? 150 : 152) - 7", "k": "smooth(-0.2, 0.3, s)" }, "group": [
+        { "bird": "gull", "at": ["to_x(x)", "y"], "span": 58, "view": 26, "heading": "d > 0 ? 0 : 180", "bank": "8 * sin(130 * t)", "beat": "1000 * t", "flap": "0.15 + 0.85 * k" },
+        { "if": "s > 0", "at": ["to_x(x + 15)", "y + 6"], "scale": ["d", -1], "turn": "d * 8 * sin(500 * t)", "group": [ { "use": "bun" } ] } ] },
+      { "if": "t > tl - 2.6 && t <= tl", "set": { "w": "tl - t" }, "group": [ { "bird": "gull", "at": ["to_x(spot - 3 - 38 * w)", "H - 9 - 57 * big - 14 * w - 9 * w * w"], "span": 52, "view": 26, "heading": "d > 0 ? 0 : 180", "beat": "1100 * t", "flap": 1 } ] }
+    ] }
+  ]
+}

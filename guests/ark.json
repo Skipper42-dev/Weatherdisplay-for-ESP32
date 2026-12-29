@@ -1,0 +1,152 @@
+{
+  "format": 1,
+  "id": "ark",
+  "name": { "de": "Arche Noah", "en": "Noah's Ark" },
+  "note": {
+    "de": "Nur bei richtigem Starkregen. Der Elefant pumpt das Wasser hinaus, zwei Giraffen schauen aus dem Dach, und zwei Pinguine, die zu spät kamen, paddeln im Zuber hinterher.",
+    "en": "Only in a real downpour. The elephant bails out, two giraffes look through the roof, and two penguins who are late paddle after them in a tub."
+  },
+
+  "when": { "sky": ["rain"], "rain": [8, null], "wind": [0, 8] },
+  "weight": 6,
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "v": 23, "T": "(W + 214) / v",
+    "plank": "#5d3a20", "ink": "#2a211c", "skin": "#f0c39c"
+  },
+  "functions": {
+    "to_x(u)": "d > 0 ? u : W - u",
+    "part(u)": "u - floor(u)",
+    "sea(x)": "H - 17 + 1.6 * sin(5 * x + 75 * t) + 0.9 * sin(11 * x - 55 * t)"
+  },
+  "each": {
+    "u": "v * t - 82",
+    "tub": "u - 122 + 24 * t / T + 3 * sin(230 * t)",
+    "show": "smooth(0, 1.4, t) * (1 - smooth(T - 1.4, T, t))",
+    "jet": "part(t / 3.7)",
+    "stroke": "420 * t"
+  },
+  "end": "t > T",
+
+  "parts": {
+    "giraffe": {
+      "with": ["x", "e", "ph"],
+      "set": { "l": "3.4 * sin(62 * t + ph)" },
+      "draw": [
+        { "fill": ["x - 4.6", 44, "x - 3.6 + 0.4 * l", 64, "x - 2.6 + l", 83, "x + 2.8 + l", 83, "x + 3.6 + 0.4 * l", 64, "x + 4.6", 44], "color": ["#f6cf6c", "#d89c3c"] },
+        { "times": 6, "as": "i", "repeat": [ { "oval": ["x + (i % 2 ? 1.7 : -1.6) + l * (i / 6) * (i / 6)", "50 + 5.6 * i", 1.7, 2.1], "color": "#a2632a" } ] },
+        { "at": ["x + l", 84], "scale": ["e", 1], "turn": "5 * sin(75 * t + ph)", "group": [
+          { "line": [-1.6, 3, -2.4, 8], "width": 1.3, "color": "#d89c3c" }, { "oval": [-2.4, 8.4, 1.3, 1.3], "color": "ink" },
+          { "line": [1, 3.4, 0.8, 8.4], "width": 1.3, "color": "#d89c3c" }, { "oval": [0.8, 8.8, 1.3, 1.3], "color": "ink" },
+          { "fill": [-2.6, 2, -8, 4.4, -7, 0.6, -3, -0.6], "round": 2, "color": "#e4b04e" },
+          { "fill": [-4, 0, -2.6, 4, 2, 4.8, 7, 1.8, 11.6, -0.4, 12, -3.4, 8, -4.6, 2, -3.6, -3, -3.4], "round": 3, "color": ["#f8d67c", "#dfa646"] },
+          { "fill": [8.4, 0.8, 11.8, -0.4, 12, -3.4, 8.4, -4.4], "round": 2, "color": "#c98a48" },
+          { "oval": [2.6, 1.6, 1.5, 1.6], "color": "#ffffff" }, { "oval": [3.1, 1.4, 0.8, 1], "color": "ink" },
+          { "if": "part(t / 3.1 + ph / 360) > 0.94", "oval": [2.6, 1.6, 1.6, 1.7], "color": "#e4b04e" },
+          { "line": [11.6, -2.6, "15 + sin(300 * t + ph)", -1.4, 18, "0.6 + 1.6 * sin(300 * t + ph)"], "round": 2, "width": 0.9, "color": "#4f8c34" },
+          { "oval": [17.4, "0.8 + 1.6 * sin(300 * t + ph)", 1.9, 1.1, 30], "color": "#6fae48" }
+        ] }
+      ]
+    },
+    "window": {
+      "with": ["x", "r"],
+      "draw": [
+        { "oval": ["x", 29, "r + 1.6", "r + 1.6"], "color": ["#8a5a2e", "#5d3a20"] },
+        { "oval": ["x", 29, "r", "r"], "color": "night ? #ffd079 : #46342a", "light": "own" }
+      ]
+    },
+    "ship": {
+      "draw": [
+        { "use": "giraffe", "with": { "x": -16, "e": -1, "ph": 0 } },
+        { "use": "giraffe", "with": { "x": 9, "e": 1, "ph": 130 } },
+        { "fill": [-41, 15, -39, 41, 29, 41, 31, 15], "color": ["#dcab6a", "#b07a3e"] },
+        { "times": 6, "as": "i", "repeat": [ { "line": ["12 * i - 31", 40, "12 * i - 31.6", 16], "width": 0.7, "color": "#94642f" } ] },
+        { "fill": [-47, 39, -36, 54, 24, 54, 37, 39], "color": ["#b85a40", "#833a2a"] },
+        { "times": 3, "as": "i", "repeat": [ { "line": ["-45 + 3.6 * i", "42 + 4.4 * i", "35 - 4.2 * i", "42 + 4.4 * i"], "width": 0.7, "color": "#6c2c20" } ] },
+        { "use": "window", "with": { "x": -25, "r": 9 } },
+        { "use": "window", "with": { "x": -1, "r": 7.4 } },
+        { "use": "window", "with": { "x": 18.6, "r": 7.4 } },
+
+        { "note": "elephant", "oval": [-19.4, 29.6, 5, 6.4, 12], "color": ["#8d97a8", "#6b7485"] },
+        { "oval": [-26, 28.6, 6.6, 6.8], "color": ["#b3bccb", "#8791a3"] },
+        { "oval": [-29, 30.6, 1.1, 1.3], "color": "ink" },
+        { "line": [-31, 27, -40, 24, -48, 26, "-51.6 + sin(90 * t)", "33 + sin(90 * t)"], "round": 3, "width": 4.4, "color": ["#a4adbd", "#8791a3"] },
+        { "times": 16, "as": "i", "set": { "a": "4 * jet - i / 22", "s": "0.5 + 0.2 * hash(i)" }, "repeat": [
+          { "if": "a > 0 && a < 1.25", "oval": ["-52 - 34 * s * a - 7 * a", "34 + 42 * a - 74 * a * a", "0.9 + 0.7 * hash(i + 9)", "0.9 + 0.7 * hash(i + 9)"], "color": "#dcecf6", "alpha": 0.9 } ] },
+
+        { "note": "lion", "fill": { "v": [0, 360, 28], "x": "-1 + 6.6 * (0.88 + 0.12 * abs(sin(3.5 * v))) * cos(v)", "y": "28.8 + 6.4 * (0.88 + 0.12 * abs(sin(3.5 * v))) * sin(v)" }, "color": ["#c8742a", "#96501a"] },
+        { "oval": [-0.4, 28.4, 4.2, 4.1], "color": "#f2c36a" },
+        { "oval": [-1.6, 29.6, 0.7, 0.8], "color": "ink" }, { "oval": [1.8, 29.6, 0.7, 0.8], "color": "ink" },
+        { "fill": [-0.8, 28.4, 1.2, 28.4, 0.2, 27.2], "color": "ink" },
+        { "line": [-1.6, 26.6, 0.2, 26, 2, 26.6], "round": 2, "width": 0.7, "color": "ink" },
+
+        { "note": "pig", "fill": [13.6, 31, 13.4, 36, 17, 33.8], "color": "#d9868c" }, { "fill": [23.4, 31, 23.8, 36, 20, 33.8], "color": "#d9868c" },
+        { "oval": [18.6, 28.4, 5.8, 5.5], "color": ["#f8bcc0", "#e4969c"] },
+        { "oval": [19, "26.8 + 0.4 * sin(220 * t)", 2.7, 2], "color": "#df8890" },
+        { "oval": [18.1, "26.8 + 0.4 * sin(220 * t)", 0.5, 0.7], "color": "#8a4650" }, { "oval": [20, "26.8 + 0.4 * sin(220 * t)", 0.5, 0.7], "color": "#8a4650" },
+        { "oval": [16.4, 30.4, 0.7, 0.8], "color": "ink" }, { "oval": [21, 30.4, 0.7, 0.8], "color": "ink" },
+
+        { "note": "Noah, his umbrella, and the dove on it", "fill": [41, 15, 42.6, 29, 46, 35, 51, 35, 54.6, 29, 56, 15], "round": 2, "color": ["#4f7fc0", "#325a94"] },
+        { "line": [48, 32, 53, 29.4, 57, 32], "round": 2, "width": 3.6, "color": "#5f8fd0" },
+        { "oval": [57.4, 32.4, 1.9, 1.9], "color": "skin" },
+        { "oval": [49, 40, 4.6, 5], "color": "skin" }, { "oval": [53.8, 39.4, 1.4, 1.2], "color": "#e4a884" },
+        { "fill": [44.4, 41, 44.6, 34.6, 48.6, 27, 53.4, 33.4, 53.6, 38, 50.6, 37.4, 47.4, 38.6], "round": 2, "color": ["#ffffff", "#d4d9e0"] },
+        { "oval": [51.4, 41.2, 0.8, 1], "color": "ink" },
+        { "fill": [42, 41, 45, 46.4, 49, 48, 53, 46, 57.6, 41.6, 50, 43.6], "round": 2, "color": ["#ffd94a", "#d8a21c"] },
+        { "line": [57.6, 27, 57.6, 60], "width": 1.2, "color": "#6a5a4c" },
+        { "fill": [40, 56, 45, 65.4, 57.6, 70, 70, 65.4, 75, 56, 69, 58.6, 63.4, 56.4, 57.6, 58.8, 51.8, 56.4, 46, 58.6], "round": 2, "color": ["#e2503e", "#a8302a"] },
+        { "fill": [51.8, 56.6, 53, 65, 57.6, 69.6, 62.2, 65, 63.4, 56.6, 57.6, 58.8], "round": 2, "color": ["#fff3df", "#dcc8a8"] },
+        { "at": [57, 73], "turn": "5 * sin(140 * t)", "group": [
+          { "fill": [-3, 0.6, -9, 2.4, -9.4, -0.4, -3, -1.6], "round": 2, "color": "#dfe5ec" },
+          { "oval": [-0.4, 0, 4.4, 2.9, 8], "color": ["#ffffff", "#d9e0e8"] }, { "oval": [3.6, 3.2, 2.2, 2.2], "color": "#ffffff" },
+          { "fill": [5.4, 3.6, 7.8, 2.8, 5.4, 2.4], "color": "#eda63a" }, { "oval": [4.2, 3.6, 0.5, 0.5], "color": "ink" },
+          { "line": [6.4, 2.6, 9.4, 0.4], "width": 0.7, "color": "#4f8c34" }, { "oval": [8.8, 2.2, 1.5, 0.8, 30], "color": "#6fae48" }, { "oval": [9.8, 0, 1.5, 0.8, -40], "color": "#6fae48" } ] },
+
+        { "fill": [-65, 24, -61, 6, -52, -10, 44, -10, 58, 3, 70, 30, 57, 20, 40, 16.6, -42, 16.6, -55, 19.6], "round": 2, "color": ["#a8703c", "#69411f"] },
+        { "line": [-63, 14, -30, 10.6, 30, 10.6, 62, 15.4], "round": 2, "width": 0.9, "color": "plank" },
+        { "line": [-60, 6.6, -30, 4.4, 30, 4.4, 57.6, 7.6], "round": 2, "width": 0.9, "color": "plank" },
+        { "line": [-64.6, 23, -54, 18.4, -42, 15.8, 40, 15.8, 57, 19.4, 69, 29], "round": 2, "width": 2.6, "color": "#c68d52" },
+        { "at": [-20, 7.6], "turn": -9, "group": [
+          { "fill": [-8, -2.6, 8, -2.6, 8, 2.6, -8, 2.6], "color": ["#e2bd84", "#bd9152"] },
+          { "times": 4, "as": "i", "repeat": [ { "oval": ["i % 2 ? 6.4 : -6.4", "i < 2 ? 1.2 : -1.2", 0.6, 0.6], "color": "plank" } ] } ] }
+      ]
+    },
+    "penguin": {
+      "with": ["x", "ph"],
+      "set": { "b": "1.2 * sin(stroke + ph)" },
+      "draw": [ { "at": ["x", "b"], "turn": "6 * cos(stroke + ph)", "group": [
+        { "oval": [0, 13, 5.2, 9], "color": ["night ? #66729a : #2b3040", "night ? #3f486c : #171a26"] },
+        { "oval": [1.6, 12, 3.8, 7.6], "color": "#ffffff" },
+        { "oval": [0.4, 23, 4.8, 4.6], "color": ["night ? #66729a : #2b3040", "night ? #3f486c : #171a26"] },
+        { "oval": [2.4, 22.4, 2.9, 3], "color": "#ffffff" },
+        { "fill": [4.4, 23.6, 9.4, 22, 4.6, 20.8], "color": "#f0a030" },
+        { "oval": [2.6, 23.8, 0.9, 1.1], "color": "ink" }
+      ] } ]
+    }
+  },
+
+  "draw": [
+    { "note": "Drawn with the bow to the right, x forward, y up, the water line at 0.",
+      "alpha": "show", "group": [
+      { "at": ["to_x(u)", "sea(to_x(u)) + 3 - 1.6 * sin(66 * t + 90)"], "scale": ["1.06 * d", -1.06], "turn": "-d * 2.8 * sin(66 * t)", "group": [ { "use": "ship" } ] },
+      { "at": ["to_x(tub)", "sea(to_x(tub)) - 1"], "scale": ["1.15 * d", -1.15], "turn": "-d * 5 * sin(170 * t)", "group": [
+        { "use": "penguin", "with": { "x": -7, "ph": 0 } }, { "use": "penguin", "with": { "x": 5.6, "ph": 45 } },
+        { "fill": [-15, 9, -12, -7, 12, -7, 15, 9], "color": ["#c08a4e", "#80562a"] },
+        { "line": [-14.4, 6, 14.4, 6], "width": 1.4, "color": "#7c8794" }, { "line": [-13.2, 0, 13.2, 0], "width": 1.4, "color": "#7c8794" },
+        { "times": 2, "as": "i", "set": { "a": "stroke + 45 * i", "x": "12.6 * i - 7" }, "repeat": [
+          { "line": ["x + 1 + 2 * cos(a)", "15 + 2 * sin(a)", "x + 7 - 7 * cos(a)", "-2 + 8 * sin(a)"], "width": 1.3, "color": "#e6c48e" },
+          { "oval": ["x + 7.4 - 7.8 * cos(a)", "-3.4 + 8 * sin(a)", 1.9, 3.6, "17 - 27 * cos(a)"], "color": "#e6c48e" },
+          { "line": ["x", 16, "x + 2 + 2 * cos(a)", "13.6 + 2 * sin(a)"], "width": 2.8, "color": "night ? #515c82 : #20242f" } ] }
+      ] },
+      { "fill": [ { "v": [0, 540, 25], "x": "v", "y": "sea(v)" }, "W + 10", "H + 2", 0, "H + 2" ], "color": ["#6d9fb8", "#234a63"], "alpha": 0.88 },
+      { "line": [ { "v": [0, 540, 25], "x": "v", "y": "sea(v) + 0.4" } ], "width": 1.2, "color": "#cfe3ee" },
+      { "times": 10, "as": "i", "set": { "x": "u + 66 - 8 * i - 5 * part(3 * t + 0.37 * i)" }, "repeat": [
+        { "oval": ["to_x(i < 3 ? x : u - 62 - 7 * (i - 3))", "sea(to_x(x)) + 1", "4.6 - 0.25 * i", 1.5], "color": "#f2f8fc", "alpha": "0.7 - 0.05 * i" } ] },
+      { "times": 12, "as": "i", "set": { "a": "part(2.3 * t + hash(i))", "x": "tub - 4 + 16 * hash(i + 20) - 16 * a" }, "repeat": [
+        { "oval": ["to_x(x)", "sea(to_x(x)) - 30 * a * (1 - a) * (0.5 + hash(i + 40))", 1.2, 1.2], "color": "#eaf4fa", "alpha": 0.85 } ] },
+      { "times": 6, "as": "i", "set": { "s": "0.93 * t + 0.29 * i", "k": "part(s)", "x": "hash(17 * floor(s) + i) * W" }, "repeat": [
+        { "line": [ { "v": [0, 360, 8], "x": "x + (1 + 7 * k) * cos(v)", "y": "sea(x) + 7 + 0.22 * (1 + 7 * k) * sin(v)" } ], "width": 0.6, "color": "#eef5fa", "alpha": "0.8 * (1 - k)" } ] }
+    ] }
+  ]
+}

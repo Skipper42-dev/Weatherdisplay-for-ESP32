@@ -44,10 +44,16 @@ Die mitgelieferten Gäste aus Dateien sind schon darin. Wie flüssig ein Gast l�
 
 | | |
 |---|---|
+| <img src="pictures/ark.webp" width="332" alt="Arche Noah"> | **Arche Noah**<br>Regen · Wind bis 8 Bft · Regen ab 8 mm/h<br>*Nur bei richtigem Starkregen. Der Elefant pumpt das Wasser hinaus, zwei Giraffen schauen aus dem Dach, und zwei Pinguine, die zu spät kamen, paddeln im Zuber hinterher.*<br>[ark.json](ark.json), 11,3 kB |
+| <img src="pictures/ice-fishing.webp" width="332" alt="Eisbär beim Eisangeln"> | **Eisbär beim Eisangeln**<br>klar oder wolkig oder bedeckt · in der Nacht · bis -5 °C · Wind bis 6 Bft<br>*Er nickt über der Angel ein, etwas beißt an, und es ist ein Stiefel. Er passt. Das sieht sich auch der Fisch an.*<br>[ice-fishing.json](ice-fishing.json), 10,6 kB |
 | <img src="pictures/geschenk.webp" width="332" alt="Geschenk am Fallschirm"> | **Geschenk am Fallschirm**<br>trocken · Wind bis 5 Bft · 1. Dezember bis 26. Dezember<br>[geschenk.json](geschenk.json), 1,6 kB |
 | <img src="pictures/himmelslaternen.webp" width="332" alt="Himmelslaternen"> | **Himmelslaternen**<br>klar oder wolkig · in der Nacht · Wind bis 3 Bft<br>[himmelslaternen.json](himmelslaternen.json), 0,9 kB |
+| <img src="pictures/cow.webp" width="332" alt="Kuh im Sturm"> | **Kuh im Sturm**<br>klar oder wolkig oder bedeckt oder Regen · Wind ab 9 Bft<br>*Der Sturm trägt sie hinter ihrem Eimer her. Sie schaut zurück, kaut und nimmt es gelassen. Das Huhn hinter ihr nicht.*<br>[cow.json](cow.json), 8,9 kB |
 | <img src="pictures/luftballon.webp" width="332" alt="Luftballon"> | **Luftballon**<br>trocken · am Tag · ab 5 °C · Wind bis 4 Bft<br>[luftballon.json](luftballon.json), 0,6 kB |
+| <img src="pictures/fish-roll.webp" width="332" alt="Möwe und Fischbrötchen"> | **Möwe und Fischbrötchen**<br>klar oder wolkig oder bedeckt · am Tag · ab 5 °C · Wind bis 7 Bft<br>*Jemand sitzt mit einem Fischbrötchen am Hafen, und eine Möwe ist schneller. In der Tüte ist noch ein zweites, und es gibt auch eine zweite Möwe.*<br>[fish-roll.json](fish-roll.json), 10,1 kB |
 | <img src="pictures/papierflieger.webp" width="332" alt="Papierflieger"> | **Papierflieger**<br>trocken · am Tag · Wind bis 4 Bft<br>[papierflieger.json](papierflieger.json), 0,9 kB |
+| <img src="pictures/woolly-jumpers.webp" width="332" alt="Schafe im Strickpulli"> | **Schafe im Strickpulli**<br>klar oder wolkig oder bedeckt oder Regen · am Tag · bis 12 °C · 4. Juni bis 20. Juni<br>*Schafskälte&#58; Im Juni sind die Schafe frisch geschoren, und dann wird es noch einmal kalt. Zwei haben vorgesorgt, das dritte bibbert, bis ihm eine Mütze zufliegt.*<br>[woolly-jumpers.json](woolly-jumpers.json), 9,4 kB |
+| <img src="pictures/counting-sheep.webp" width="332" alt="Schäfchen zählen"> | **Schäfchen zählen**<br>klar oder wolkig oder bedeckt · in der Nacht · 23 bis 4 Uhr<br>*Für alle, die noch wach sind&#58; Drei Schafe springen auf einer Wolke über den Zaun. Das vierte sieht ihn sich an, geht außen herum, legt sich hin und schläft als Erstes ein.*<br>[counting-sheep.json](counting-sheep.json), 7,2 kB |
 
 <!-- end of the gallery -->
 
@@ -85,7 +91,7 @@ Liste oben entstehen beim Aufnehmen, darum müssen Sie sich nicht kümmern.
 - Ihr Name ist die `id`: `spielzeugboot.json` für `"id": "spielzeugboot"`, nur a–z, 0–9 und -, und nicht die `id` eines anderen Gastes.
 - Einen Namen auf Deutsch und auf Englisch. Sind Sie bei einem unsicher, schreiben Sie es im Pull Request dazu.
 - Höchstens 16 kB, und auch die übrigen [Grenzen](../docs/GUEST_FILES.md#limits) sind eingehalten.
-- Wenn Sie mögen, eine `note`, zum Beispiel mit Ihrem Namen. Sie erscheint oben in der Liste.
+- Wenn Sie mögen, eine `note`, zum Beispiel mit Ihrem Namen. Sie erscheint oben in der Liste, auf Wunsch zweisprachig wie der Name: `"note": { "de": "…", "en": "…" }`.
 
 `python tools/guest_sim/gallery.py --check` prüft das meiste davon; nötig sind Python mit Pillow und Edge oder Chrome.
 
