@@ -232,10 +232,12 @@ Ein BME280 oder SCD4x kommt mit 3,3 V, GND, SDA und SCL an den I2C-Bus des Board
 | `ili9488` | GPIO 41 | GPIO 42 |
 | `rgb800`, `rgb1024` | GPIO 8 | GPIO 9 |
 | `rgb800c` | GPIO 47 | GPIO 48 |
-| `rgb800e_120M` (Buchse J13) | GPIO 15 | GPIO 16 |
-| `dsi1024p4_v1`, `dsi1024p4` (Buchse I2C_OUT) | GPIO 45 | GPIO 46 |
+| `rgb800e_120M` (Buchse I2C-OUT) | GPIO 15 | GPIO 16 |
+| `dsi1024p4_v1`, `dsi1024p4` (Buchse I2C-OUT) | GPIO 45 | GPIO 46 |
 
 - **Adresse:** Der BME280 muss auf 0x76 stehen (SDO an GND), unter 0x77 findet ihn das Display nicht. Der SCD4x hat immer 0x62.
+- **Spannung:** Beim Waveshare ESP32-S3-Touch-LCD-7 lässt sie sich am I2C-Anschluss zwischen 3,3 und 5 V umschalten; stellen Sie
+  3,3 V ein.
 - Ein BMP280 geht nicht, ihm fehlt die Luftfeuchte.
 - Gesucht wird nur beim Start. Haben Sie den Sensor im Betrieb angesteckt, starten Sie das Display neu.
 - Sind beide angeschlossen, nimmt das Display den SCD4x.

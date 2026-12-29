@@ -47,7 +47,8 @@ DOC = [
 
     # ============================================================================================
     H1("setup", "Getting started"),
-    P("If the board is still empty, install the firmware first (chapter {install}). Then carry on here."),
+    P("If the board is still empty, install the firmware first (chapter {install}). Then carry on here. "
+      "A sensor for the indoor climate is best connected before switching on (chapter {sensor})."),
 
     # --------------------------------------------------------------------------------------------
     H2("power", "Switching on"),
@@ -272,6 +273,40 @@ DOC = [
         "the internet address of your connection, but not your location. Without a FlightAware key "
         "the display asks nothing there."),
 
+    # --------------------------------------------------------------------------------------------
+    H2("sensor", "Connecting a sensor for the indoor climate", page=True),
+    P("Temperature and humidity in the room are measured by a small sensor that you connect to the board's I2C connector with "
+      "four wires. The display knows two kinds and finds out by itself at start-up which one is there. Without a sensor "
+      "everything else works just the same, only the indoor values and the airing advice are missing."),
+    TAB(["Sensor", "Measures in the room"], [
+         ["BME280",
+          "temperature, humidity and air pressure"],
+         ["SCD4x (SCD40, SCD41 or SCD43)",
+          "temperature, humidity and CO2. With it the display also advises airing when the air is stale "
+          "(chapter {inbox})."]],
+        [173.3, 308.6]),
+    STEPS([
+        "Disconnect the display from power.",
+        "Connect 3.3 V, GND, SDA and SCL of the sensor to the same pins of the board. Go by the labels, not by the colours of "
+        "the wires; the table names the connector of your board.",
+        "Switch the display on again. After a few seconds the weather page shows the values under <b>Inside</b>."]),
+    TAB(["Board", "Connector", "SDA", "SCL"], [
+         ["Waveshare ESP32-S3-Touch-LCD-5, -5B and -7", "I2C", "GPIO 8", "GPIO 9"],
+         ["Waveshare ESP32-S3-Touch-LCD-7C", "I2C", "GPIO 47", "GPIO 48"],
+         ["Elecrow CrowPanel Advance 7\" with ESP32-S3", "I2C-OUT", "GPIO 15", "GPIO 16"],
+         ["Elecrow CrowPanel Advanced 7\" with ESP32-P4", "I2C-OUT", "GPIO 45", "GPIO 46"],
+         ["Own build with ILI9488 (480 × 320)", "wired freely", "GPIO 41", "GPIO 42"]],
+        [232, 89.9, 80, 80]),
+    WARN("3.3 volts, not 5 volts",
+        "Not every sensor board tolerates 5 volts. On the Waveshare ESP32-S3-Touch-LCD-7 the voltage of the I2C connector can "
+        "be switched: set it to 3.3 volts. The Waveshare displays of 5 inches are set to 3.3 volts at the factory."),
+    BOX("If dashes remain under Inside",
+        "The display looks for the sensor at start-up only, so restart it if you connected the sensor later. A BME280 has to "
+        "be set to the address 0x76 (SDO to GND); at 0x77 the display does not find it. A BMP280 looks almost the same but "
+        "does not measure humidity and will not do. With both kinds connected, the SCD4x is used."),
+    P("Do not put the sensor right against the warm back of the display, or it will read too high a temperature and too low a "
+      "humidity. A piece of cable in between helps."),
+
     # ============================================================================================
     H1("use", "Operation"),
     P("The display has no buttons. Everything is done with two gestures on the screen."),
@@ -379,7 +414,7 @@ DOC = [
         "wind force in Beaufort.",
         "From when or until when it <b>rains</b>; beside it a symbol for <b>frost</b> or <b>slippery "
         "roads</b> appears when needed (chapter {outbox}).",
-        "<b>Inside</b>: temperature and humidity from the built-in sensor, with a CO2 sensor the CO2 "
+        "<b>Inside</b>: temperature and humidity from the connected sensor, with a CO2 sensor the CO2 "
         "value too (chapter {inbox}).",
         "Today and the next three days",
         "The weather of the day",
@@ -440,18 +475,19 @@ DOC = [
     H3("Where the data come from"),
     P("Weather, forecast, wind and the times of sun and moon come from OpenWeather, every ten minutes – "
       "OpenWeather does not renew them more often anyway. The display needs a key for it (chapter "
-      "{owkey}). The values under <b>Inside</b> are measured by the built-in sensor. The weather page "
+      "{owkey}). The values under <b>Inside</b> are measured by the connected sensor. The weather page "
       "cannot be switched off."),
 
     # --------------------------------------------------------------------------------------------
     H2("inbox", "Inside: indoor climate and airing", page=True),
-    P("<b>Inside</b> shows what the built-in sensor measures in the room: beside the word the humidity "
+    P("<b>Inside</b> shows what the connected sensor measures in the room: beside the word the humidity "
       "with two blue drops before it, below them the temperature. A small <b>window</b> appears to the "
       "right of the humidity when airing is advised; a tap on this area then shows the details. How the values have developed over hours, days and a year is shown on the page Indoor "
-      "climate (chapter {climate}). Without a sensor both show dashes."),
+      "climate (chapter {climate}). Without a sensor both show dashes; how to connect "
+      "one is described in chapter {sensor}."),
     H3("Displays with a CO2 sensor"),
-    P("Some displays have a CO2 sensor built in instead of the usual indoor-climate sensor. The "
-      "display recognises it by itself when switched on. It then also shows how stale the air in the "
+    P("With an SCD4x connected instead of a BME280 (chapter {sensor}) the display measures CO2 as well. "
+      "It then also shows how stale the air in the "
       "room is: people breathe out CO2, and the higher the value rises, the sooner concentration and "
       "well-being suffer. It is measured in ppm (parts per million); fresh outdoor air has a little "
       "over 400 ppm."),
@@ -564,7 +600,7 @@ DOC = [
           " to it, raise the value by the difference."]],
         [144.3, 337.6]),
     H3("Where the data come from"),
-    P("All values under Inside are measured by the sensor in the display. Only the outdoor values that "
+    P("All values under Inside are measured by the connected sensor. Only the outdoor values that "
       "the airing advice compares with come from the internet: from OpenWeather, every ten minutes."),
 
     # --------------------------------------------------------------------------------------------
@@ -1226,7 +1262,7 @@ DOC = [
         "The “Clear history” button in the sensor correction section removes the entire "
         "indoor-climate recording – including the one for the last year. This cannot be undone."),
     H3("Where the data come from"),
-    P("All values are measured by the sensor in the display, only the outdoor values come from "
+    P("All values are measured by the connected sensor, only the outdoor values come from "
       "OpenWeather. They are recorded every five minutes for the 24-hour curve and every hour for 7 "
       "days and 1 year – even while the page is switched off."),
 
@@ -1586,7 +1622,7 @@ DOC = [
           "d3-celestial",
           "with every picture of the star map"],
          ["Indoor climate",
-          "built-in sensor",
+          "connected sensor (chapter {sensor})",
           "continuously; recorded every 5 minutes (24 hours) and every hour (7 days, 1 year)"],
          ["Time",
           "time service on the internet",
@@ -1632,7 +1668,7 @@ DOC = [
           "2.4 GHz WiFi often help."],
          ["Dashes “--” instead of numbers",
           "This value is not available yet or right now. After switching on the fields fill within a "
-          "few minutes. Only indoors: no sensor answers."],
+          "few minutes. Only indoors: no sensor answers (chapter {sensor})."],
          ["Symbols missing, “NO IMAGES”, or no weather sky",
           "Install the current file littlefs.bin (chapter {update}). Not every display has the weather sky "
           "(chapter {wx})."],
@@ -1812,7 +1848,8 @@ DOC = [
           "29 December 2026",
           "The Elecrow CrowPanel with ESP32-S3 now shows the weather sky (4.1) and its guests (4.8) too. The memory for it comes from "
           "the rain radar: 20 instead of 25 minutes on this display (5.1). Nothing changes on the other displays. Coming from 3.10 or "
-          "later, only the firmware is needed. An empty board can now be installed from the browser (7.2)."]],
+          "later, only the firmware is needed. An empty board can now be installed from the browser (7.2). New is "
+          "the description of how to connect the sensor for the indoor climate (2.8)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

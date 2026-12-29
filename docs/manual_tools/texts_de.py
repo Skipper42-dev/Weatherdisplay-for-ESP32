@@ -49,7 +49,8 @@ DOC = [
 
     # ============================================================================================
     H1("setup", "Inbetriebnahme"),
-    P("Ist das Board noch leer, spielen Sie zuerst die Firmware auf (Kapitel {install}). Danach geht es hier weiter."),
+    P("Ist das Board noch leer, spielen Sie zuerst die Firmware auf (Kapitel {install}). Danach geht es hier weiter. "
+      "Einen Sensor für das Raumklima schließen Sie am besten vor dem Einschalten an (Kapitel {sensor})."),
 
     # --------------------------------------------------------------------------------------------
     H2("power", "Einschalten"),
@@ -287,6 +288,41 @@ DOC = [
         "die Internetadresse Ihres Anschlusses, nicht aber Ihren Standort. Ohne FlightAware-Key fragt"
         " das Display dort nichts an."),
 
+    # --------------------------------------------------------------------------------------------
+    H2("sensor", "Sensor für das Raumklima anschließen", page=True),
+    P("Temperatur und Luftfeuchte im Raum misst ein kleiner Sensor, den Sie mit vier Leitungen an den I2C-Anschluss des "
+      "Boards anschließen. Das Display kennt zwei Arten und erkennt beim Start von selbst, welche da ist. Ohne Sensor "
+      "läuft alles andere genauso, nur die Innenwerte und der Lüftungshinweis fehlen."),
+    TAB(["Sensor", "Misst im Raum"], [
+         ["BME280",
+          "Temperatur, Luftfeuchte und Luftdruck"],
+         ["SCD4x (SCD40, SCD41 oder SCD43)",
+          "Temperatur, Luftfeuchte und CO2. Damit rät das Display auch dann zum Lüften, wenn die Luft verbraucht ist "
+          "(Kapitel {inbox})."]],
+        [173.3, 308.6]),
+    STEPS([
+        "Trennen Sie das Display vom Strom.",
+        "Verbinden Sie am Sensor und am Board jeweils 3,3 V, GND, SDA und SCL miteinander. Richten Sie sich nach der "
+        "Beschriftung, nicht nach den Farben der Kabel; die Tabelle nennt den Anschluss Ihres Boards.",
+        "Schalten Sie das Display wieder ein. Nach einigen Sekunden stehen auf der Wetterseite unter <b>Innen</b> die Werte."]),
+    TAB(["Board", "Anschluss", "SDA", "SCL"], [
+         ["Waveshare ESP32-S3-Touch-LCD-5, -5B und -7", "I2C", "GPIO 8", "GPIO 9"],
+         ["Waveshare ESP32-S3-Touch-LCD-7C", "I2C", "GPIO 47", "GPIO 48"],
+         ["Elecrow CrowPanel Advance 7\" mit ESP32-S3", "I2C-OUT", "GPIO 15", "GPIO 16"],
+         ["Elecrow CrowPanel Advanced 7\" mit ESP32-P4", "I2C-OUT", "GPIO 45", "GPIO 46"],
+         ["Eigenbau mit ILI9488 (480 × 320)", "frei verdrahtet", "GPIO 41", "GPIO 42"]],
+        [232, 89.9, 80, 80]),
+    WARN("3,3 Volt, nicht 5 Volt",
+        "Nicht jede Sensorplatine verträgt 5 Volt. Beim Waveshare ESP32-S3-Touch-LCD-7 lässt sich die Spannung am "
+        "I2C-Anschluss umschalten: Stellen Sie sie auf 3,3 Volt. Bei den Waveshare-Displays mit 5 Zoll sind 3,3 Volt ab Werk "
+        "eingestellt."),
+    BOX("Wenn unter Innen Striche bleiben",
+        "Das Display sucht den Sensor nur beim Start; starten Sie es also neu, wenn Sie ihn erst danach angeschlossen haben. "
+        "Ein BME280 muss auf die Adresse 0x76 eingestellt sein (SDO an GND), unter 0x77 findet ihn das Display nicht. Ein "
+        "BMP280 sieht fast genauso aus, misst aber keine Luftfeuchte und geht nicht. Sind beide Arten angeschlossen, gilt der SCD4x."),
+    P("Setzen Sie den Sensor nicht direkt an die warme Rückseite des Displays, sonst zeigt er zu viel Temperatur und zu wenig "
+      "Feuchte an. Ein Stück Kabel dazwischen hilft."),
+
     # ============================================================================================
     H1("use", "Bedienung"),
     P("Das Display hat keine Tasten. Alles geschieht mit zwei Gesten auf dem Bildschirm."),
@@ -398,7 +434,7 @@ DOC = [
         "Windstärke in Beaufort.",
         "Ab wann oder bis wann es <b>regnet</b>; daneben erscheint bei Bedarf ein Symbol für <b>Frost</b> "
         "oder <b>Glätte</b> (Kapitel {outbox}).",
-        "<b>Innen</b>: Temperatur und Luftfeuchte vom eingebauten Sensor, mit CO2-Sensor auch der "
+        "<b>Innen</b>: Temperatur und Luftfeuchte vom angeschlossenen Sensor, mit CO2-Sensor auch der "
         "CO2-Wert (Kapitel {inbox}).",
         "Heute und die drei folgenden Tage",
         "Das Wetter des Tages",
@@ -459,20 +495,20 @@ DOC = [
     H3("Woher die Daten kommen"),
     P("Wetter, Vorhersage, Wind sowie Auf- und Untergang von Sonne und Mond kommen von OpenWeather, alle "
       "zehn Minuten – häufiger erneuert OpenWeather sie ohnehin nicht. Dafür braucht das Display einen "
-      "Key (Kapitel {owkey}). Die Werte unter <b>Innen</b> misst der eingebaute Sensor. Abschalten lässt "
+      "Key (Kapitel {owkey}). Die Werte unter <b>Innen</b> misst der angeschlossene Sensor. Abschalten lässt "
       "sich die Wetterseite nicht."),
 
     # --------------------------------------------------------------------------------------------
     H2("inbox", "Innen: Raumklima und Lüften", page=True),
-    P("Unter <b>Innen</b> steht, was der eingebaute Sensor im Raum misst: neben dem Wort die Luftfeuchte "
+    P("Unter <b>Innen</b> steht, was der angeschlossene Sensor im Raum misst: neben dem Wort die Luftfeuchte "
       "mit zwei blauen Tropfen davor, darunter die Temperatur. Rechts neben der Luftfeuchte erscheint ein "
       "kleines <b>Fenster</b>, wenn Lüften empfohlen ist; ein Tipp auf diesen Bereich zeigt dann die "
       "Einzelheiten. Wie sich die Werte über Stunden, Tage und ein Jahr "
       "entwickelt haben, zeigt die Seite Raumklima (Kapitel {climate}). Ohne Sensor stehen dort und "
-      "hier Striche."),
+      "hier Striche; wie Sie einen anschließen, steht in Kapitel {sensor}."),
     H3("Geräte mit CO2-Sensor"),
-    P("Manche Displays haben statt des üblichen Raumklima-Sensors einen CO2-Sensor eingebaut. Das "
-      "Display erkennt ihn beim Einschalten selbst. Es zeigt dann zusätzlich, wie verbraucht die Luft"
+    P("Ist statt eines BME280 ein SCD4x angeschlossen (Kapitel {sensor}), misst das Display auch CO2. "
+      "Es zeigt dann zusätzlich, wie verbraucht die Luft"
       " im Raum ist: Menschen atmen CO2 aus, und je höher der Wert steigt, desto eher lassen "
       "Konzentration und Wohlbefinden nach. Gemessen wird in ppm (Teilchen je Million); frische "
       "Außenluft hat gut 400 ppm."),
@@ -583,7 +619,7 @@ DOC = [
           "daneben, erhöhen Sie den Wert um den Unterschied."]],
         [144.3, 337.6]),
     H3("Woher die Daten kommen"),
-    P("Alle Werte unter Innen misst der Sensor im Display. Aus dem Internet kommen nur die Werte für "
+    P("Alle Werte unter Innen misst der angeschlossene Sensor. Aus dem Internet kommen nur die Werte für "
       "draußen, mit denen der Lüftungshinweis vergleicht: von OpenWeather, alle zehn Minuten."),
 
     # --------------------------------------------------------------------------------------------
@@ -1277,7 +1313,7 @@ DOC = [
         "Aufzeichnung des Raumklimas – auch die für das letzte Jahr. Das lässt sich nicht rückgängig "
         "machen."),
     H3("Woher die Daten kommen"),
-    P("Alle Werte misst der Sensor im Display, nur die Werte für draußen kommen von OpenWeather. "
+    P("Alle Werte misst der angeschlossene Sensor, nur die Werte für draußen kommen von OpenWeather. "
       "Aufgezeichnet wird alle fünf Minuten für die 24-Stunden-Kurve und stündlich für 7 Tage und 1 "
       "Jahr – auch dann, wenn die Seite abgeschaltet ist."),
 
@@ -1650,7 +1686,7 @@ DOC = [
           "d3-celestial",
           "bei jedem Bild der Sternkarte"],
          ["Raumklima",
-          "eingebauter Sensor",
+          "angeschlossener Sensor (Kapitel {sensor})",
           "laufend; aufgezeichnet wird alle 5 Minuten (24 Stunden) und stündlich (7 Tage, 1 Jahr)"],
          ["Uhrzeit",
           "Zeitdienst im Internet",
@@ -1692,7 +1728,7 @@ DOC = [
           "ein eigener Name für das 2,4-GHz-WLAN."],
          ["Striche „--“ statt Zahlen",
           "Der Wert liegt gerade nicht vor. Nach dem Einschalten füllen sich die Felder in wenigen "
-          "Minuten. Nur innen: Kein Sensor antwortet."],
+          "Minuten. Nur innen: Kein Sensor antwortet (Kapitel {sensor})."],
          ["Symbole fehlen, „NO IMAGES“, oder der Wetterhimmel fehlt",
           "Spielen Sie die aktuelle Datei littlefs.bin auf (Kapitel {update}). Den Wetterhimmel hat nicht "
           "jedes Display (Kapitel {wx})."],
@@ -1914,7 +1950,8 @@ DOC = [
           "29. Dezember 2026",
           "Das Elecrow CrowPanel mit ESP32-S3 zeigt jetzt auch den Wetterhimmel (4.1) und seine Gäste (4.8). Der Speicher dafür kommt "
           "vom Regenradar: 20 statt 25 Minuten auf diesem Display (5.1). Auf den anderen Displays ändert sich nichts. Wer 3.10 oder "
-          "neuer hat, braucht nur die Firmware. Ein leeres Board lässt sich jetzt im Browser bespielen (7.2)."]],
+          "neuer hat, braucht nur die Firmware. Ein leeres Board lässt sich jetzt im Browser bespielen (7.2). Neu "
+          "beschrieben ist, wie der Sensor für das Raumklima angeschlossen wird (2.8)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================
