@@ -31,7 +31,7 @@ den Himmel“ oder als Pull Request.
 2. Kompilieren und aufspielen: [Schritt für Schritt in der README](README.md#selbst-kompilieren), der Aufbau des Projekts
    steht unter [Entwicklung](README.md#entwicklung).
 3. Schicken Sie einen Pull Request, der eine Sache ändert, und schreiben Sie dazu, auf welchem Board Sie ihn ausprobiert haben.
-   Es gibt sechs Boards; „nur übersetzt“ ist auch eine nützliche Angabe.
+   Es gibt acht Displays; „nur übersetzt“ ist auch eine nützliche Angabe.
 
 Dabei gilt:
 

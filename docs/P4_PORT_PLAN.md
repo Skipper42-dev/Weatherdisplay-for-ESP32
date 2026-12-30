@@ -389,10 +389,10 @@ Phase 0 needs none of this and can start without the board.
 - Installed here: Arduino core 4.0.0, ESP-IDF 6.1.1 (`esp_lcd/dsi`, `esp_psram`), LVGL 9.6.1
   (`src/draw/espressif/ppa`), pioarduino's P4 board files
 
-## The 9" of the same series (ordered 29 Dec 2026, not here yet)
+## The 9" of the same series (here since 30 Dec 2026, board V1.2)
 
 Elecrow CrowPanel Advanced 9", ESP32-P4, 1024 x 600. Compared on 29 Dec 2026 with the 7", from Elecrow's two repositories
-(`CrowPanel-Advanced-9inch-…`, `CrowPanel-Advanced-7inch-…`); nothing of it has been seen on hardware.
+(`CrowPanel-Advanced-9inch-…`, `CrowPanel-Advanced-7inch-…`); before it was here.
 
 - Examples for board V2.0: 35 991 files in both listings (GitHub cuts them off there), none differs; only the names in the
   ESPHome file are others. So the same panel driver (EK79007), timing, touch (GT911) and pins as on the 7".
@@ -404,3 +404,17 @@ Elecrow CrowPanel Advanced 9", ESP32-P4, 1024 x 600. Compared on 29 Dec 2026 wit
 - Versions of the 9": V1.0, V1.1, V1.2 (chip 1.x, `dsi1024p4_v1`; V1.0 has other radio pins) and V2.0 (chip 3.2, `dsi1024p4`).
 - When it arrives: read the chip revision first, then the matching build. A V2.0 would be the first board `dsi1024p4` runs on: display, touch,
   radio (version of the C6 firmware in the log line `radio:`), secret store, sensor, update over the status page. The case in `3D/` is for the 7".
+
+**Bring-up, 30 Dec 2026**, board V1.2, no sensor connected, with the images of the 7" V1.x (`dsi1024p4_v1`), nothing changed:
+
+- Read before anything was written: chip revision **v1.3** as on the 7" V1.3, 16 MB flash of another maker (id `ba 4018`), 32 MB PSRAM, all six eFuse key blocks free. The factory program is Elecrow's `Demo_for_P4`
+  (ESP-IDF 5.5.2, 4 Aug 2026), its NVS is empty.
+- The factory flash is saved, all 16 MB, verified against the chip, beside that of the 7" (`crowpanel_p4_9inch_v1.2_factory_16MB.bin`, sha256 `2c824103…`). Read in pieces of 2 MB at 921 600, no retry.
+- Radio: the C6 came with ESP-Hosted 2.12.3, **now 2.13.1** by `tools/c6_update.cpp`, 1 300 432 B in 13.4 s, both sides the same after the restart. Same pins, an answer 2.0 s after the start.
+- Firmware 3.12 (2bea308) and the filesystem with 51 guests over USB. First start: EK79007 at 60 MHz, **70.3 Hz measured**, full-screen push 8 ms, GT911 at 0x5D, 13 of 13 radar frames, 472 kB of internal RAM free,
+  no sensor found (right), the setup portal opens.
+- **Seen by the user on the glass:** picture calm at 60 MHz, colours and touch in order. So the 9" needs no timing of its own.
+- Set up by the user over the portal and the status page: Wi-Fi, keys stored, key burned into BLOCK_KEY0. After the next start every source comes, 12 radar frames, 51 guests without an error, 296 kB of internal RAM and
+  14.2 MB of PSRAM free, sky 27.6 pictures/s.
+- Open: a long run, a sensor on this board, an update over its status page, a case (the one in `3D/` is for the 7"). The 7" and the 9" have the same network name and MQTT prefix (`wetterdisplay-p4`): with both
+  running, one of them needs another prefix, and the name leads to only one of them.

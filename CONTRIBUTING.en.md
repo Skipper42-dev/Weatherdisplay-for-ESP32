@@ -29,7 +29,7 @@ be is in [guests/README.en.md](guests/README.en.md). Send it with the issue form
 1. **Please open an issue first for larger changes**, so that you do not work in vain.
 2. Compiling and installing: [step by step in the README](README.en.md#compile-it-yourself); how the project is laid out is under
    [Development](README.en.md#development).
-3. Send a pull request that changes one thing, and say on which board you have tried it. There are six boards; "only compiled" is
+3. Send a pull request that changes one thing, and say on which board you have tried it. There are eight displays; "only compiled" is
    useful to know as well.
 
 Please keep to this:

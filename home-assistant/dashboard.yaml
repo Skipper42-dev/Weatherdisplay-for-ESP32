@@ -18,7 +18,7 @@
 #      Waveshare 7C                              wetterdisplay-800c    wetterdisplay_800
 #      CrowPanel Advance 7" mit ESP32-S3         wetterdisplay-800e    wetterdisplay_800
 #      Waveshare 5B (1024 x 600)                 wetterdisplay-1024    wetterdisplay_1024
-#      CrowPanel Advanced 7" mit ESP32-P4        wetterdisplay-p4      wetterdisplay_1024
+#      CrowPanel Advanced 7", 9" mit ESP32-P4    wetterdisplay-p4      wetterdisplay_1024
 #      Eigenbau mit ILI9488 (480 x 320)          wetterdisplay-480     wetterdisplay_480
 #
 # Diese Datei passt zu einem Display, das auf Deutsch eingestellt ist. Bleibt eine Karte leer, heißt die Entität bei Ihnen

@@ -36,9 +36,9 @@ BOARDS = [
     ("Elecrow", "Elecrow", [
         ("rgb800e", "rgb800e_120M", "ESP32-S3", "ch340", "CrowPanel Advance 7″ (ESP32-S3)",
          "800 × 480, Platine V1.3 bis V1.5", "800 × 480, board V1.3 to V1.5"),
-        ("dsi1024p4_v1", "dsi1024p4_v1", "ESP32-P4", "p4", "CrowPanel Advanced 7″ (ESP32-P4), V1.x",
+        ("dsi1024p4_v1", "dsi1024p4_v1", "ESP32-P4", "p4", "CrowPanel Advanced 7″ / 9″ (ESP32-P4), V1.x",
          "1024 × 600, Aufschrift V1.x auf der Platine", "1024 × 600, V1.x printed on the board"),
-        ("dsi1024p4", "dsi1024p4", "ESP32-P4", "p4", "CrowPanel Advanced 7″ (ESP32-P4), V2.0",
+        ("dsi1024p4", "dsi1024p4", "ESP32-P4", "p4", "CrowPanel Advanced 7″ / 9″ (ESP32-P4), V2.0",
          "1024 × 600, Aufschrift V2.0. Noch auf keinem Board erprobt",
          "1024 × 600, V2.0 printed on the board. Not tried on a board yet"),
     ]),

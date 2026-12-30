@@ -294,7 +294,7 @@ DOC = [
          ["Waveshare ESP32-S3-Touch-LCD-5, -5B and -7", "I2C", "GPIO 8", "GPIO 9"],
          ["Waveshare ESP32-S3-Touch-LCD-7C", "I2C", "GPIO 47", "GPIO 48"],
          ["Elecrow CrowPanel Advance 7\" with ESP32-S3", "I2C-OUT", "GPIO 15", "GPIO 16"],
-         ["Elecrow CrowPanel Advanced 7\" with ESP32-P4", "I2C-OUT", "GPIO 45", "GPIO 46"],
+         ["Elecrow CrowPanel Advanced 7\", 9\" with ESP32-P4", "I2C-OUT", "GPIO 45", "GPIO 46"],
          ["Own build with ILI9488 (480 × 320)", "wired freely", "GPIO 41", "GPIO 42"]],
         [232, 89.9, 80, 80]),
     WARN("3.3 volts, not 5 volts",
@@ -1050,7 +1050,7 @@ DOC = [
           "2 hours"],
          ["800 × 480 pixels, 7 inch (Waveshare 7C)",
           "2 hours"],
-         ["1024 × 600 pixels, 7 inch (Elecrow CrowPanel with ESP32-P4)",
+         ["1024 × 600 pixels, 7 and 9 inch (Elecrow CrowPanel with ESP32-P4)",
           "60 minutes"],
          ["800 × 480 pixels, 5 inch, and 7 inch (Waveshare without “C”)",
           "25 minutes"],
@@ -1316,10 +1316,10 @@ DOC = [
           "http://wetterdisplay-800e.local/"],
          ["1024 × 600 pixels, 5 inch",
           "http://wetterdisplay-1024.local/"],
-         ["1024 × 600 pixels, 7 inch (Elecrow CrowPanel with ESP32-P4)",
+         ["1024 × 600 pixels, 7 and 9 inch (Elecrow CrowPanel with ESP32-P4)",
           "http://wetterdisplay-p4.local/"]],
         [307.6, 174.3]),
-    P("Some devices do not know such “.local” names. Then use the numeric address, such as "
+    P("Some devices do not know such “.local” names, and two displays from one row share theirs. Then use the numeric address, such as "
       "http://192.168.178.57/. The display shows it at start-up and in the window “System "
       "information”, there as a QR code too (chapter {info})."),
     FIG("p31_1", cap="The top of the status page: location, time, a current weather warning and the most important"
@@ -1869,7 +1869,8 @@ DOC = [
           "the rain radar: 20 instead of 25 minutes on this display (5.1). Nothing changes on the other displays. Coming from 3.10 or "
           "later, only the firmware is needed. An empty board can now be installed from the browser (7.2). New is "
           "the description of how to connect the sensor for the indoor climate (2.8). For Home Assistant there is a ready-made dashboard (6.3). "
-          "Since 30 December the file littlefs.bin brings seven more guests (4.8)."]],
+          "Since 30 December the file littlefs.bin brings seven more guests (4.8). The Elecrow CrowPanel Advanced of 9 "
+          "inches with ESP32-P4 runs with the same firmware as the one of 7 inches (6.1, 7.1)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

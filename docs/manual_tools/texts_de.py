@@ -309,7 +309,7 @@ DOC = [
          ["Waveshare ESP32-S3-Touch-LCD-5, -5B und -7", "I2C", "GPIO 8", "GPIO 9"],
          ["Waveshare ESP32-S3-Touch-LCD-7C", "I2C", "GPIO 47", "GPIO 48"],
          ["Elecrow CrowPanel Advance 7\" mit ESP32-S3", "I2C-OUT", "GPIO 15", "GPIO 16"],
-         ["Elecrow CrowPanel Advanced 7\" mit ESP32-P4", "I2C-OUT", "GPIO 45", "GPIO 46"],
+         ["Elecrow CrowPanel Advanced 7\", 9\" mit ESP32-P4", "I2C-OUT", "GPIO 45", "GPIO 46"],
          ["Eigenbau mit ILI9488 (480 × 320)", "frei verdrahtet", "GPIO 41", "GPIO 42"]],
         [232, 89.9, 80, 80]),
     WARN("3,3 Volt, nicht 5 Volt",
@@ -1088,7 +1088,7 @@ DOC = [
           "2 Stunden"],
          ["800 × 480 Bildpunkte, 7 Zoll (Waveshare 7C)",
           "2 Stunden"],
-         ["1024 × 600 Bildpunkte, 7 Zoll (Elecrow CrowPanel mit ESP32-P4)",
+         ["1024 × 600 Bildpunkte, 7 und 9 Zoll (Elecrow CrowPanel mit ESP32-P4)",
           "60 Minuten"],
          ["800 × 480 Bildpunkte, 5 Zoll, und 7 Zoll (Waveshare ohne „C“)",
           "25 Minuten"],
@@ -1367,16 +1367,16 @@ DOC = [
           "http://wetterdisplay-800e.local/"],
          ["1024 × 600 Bildpunkte, 5 Zoll",
           "http://wetterdisplay-1024.local/"],
-         ["1024 × 600 Bildpunkte, 7 Zoll (Elecrow CrowPanel mit ESP32-P4)",
+         ["1024 × 600 Bildpunkte, 7 und 9 Zoll (Elecrow CrowPanel mit ESP32-P4)",
           "http://wetterdisplay-p4.local/"]],
         [307.6, 174.3]),
-    P("Manche Geräte kennen solche „.local“-Namen nicht. Dann hilft die Zahlenadresse, etwa "
+    P("Manche Geräte kennen solche „.local“-Namen nicht, und zwei Displays aus einer Zeile haben denselben. Dann hilft die Zahlenadresse, etwa "
       "http://192.168.178.57/. Das Display zeigt sie beim Start und im Fenster „Systeminfo“, dort "
       "auch als QR-Code (Kapitel {info})."),
     FIG("p31_1", cap="Der Kopf der Statusseite: Standort, Uhrzeit, eine laufende Wetterwarnung und die wichtigsten"
         " Werte. Der grüne Punkt oben rechts zeigt, dass die Verbindung steht."),
     P("Die Seite aktualisiert sich von selbst. Sie zeigt dieselben Werte wie das Display, dazu weiter"
-      " unten das aktuelle Radarbild, den Wasserstand, Luftqualität und Pollenflug, einige Angaben "
+      " unten das aktuelle Radarbild, den Wasserstand, Luftqualität und Pollenflug, Angaben "
       "zum Gerät und den Verlauf des Raumklimas."),
     FIG("p31_2", cap="Der Verlauf von Temperatur, Luftfeuchte und Luftdruck – innen gelb, außen blau – wahlweise "
         "über 24 Stunden, 7 Tage oder 1 Jahr"),
@@ -1971,7 +1971,8 @@ DOC = [
           "vom Regenradar: 20 statt 25 Minuten auf diesem Display (5.1). Auf den anderen Displays ändert sich nichts. Wer 3.10 oder "
           "neuer hat, braucht nur die Firmware. Ein leeres Board lässt sich jetzt im Browser bespielen (7.2). Neu "
           "beschrieben ist, wie der Sensor für das Raumklima angeschlossen wird (2.8). Für Home Assistant gibt es ein fertiges Dashboard (6.3). "
-          "Seit dem 30. Dezember bringt die Datei littlefs.bin sieben weitere Gäste mit (4.8)."]],
+          "Seit dem 30. Dezember bringt die Datei littlefs.bin sieben weitere Gäste mit (4.8). Das Elecrow CrowPanel Advanced mit 9 "
+          "Zoll und ESP32-P4 läuft mit derselben Firmware wie das mit 7 Zoll (6.1, 7.1)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

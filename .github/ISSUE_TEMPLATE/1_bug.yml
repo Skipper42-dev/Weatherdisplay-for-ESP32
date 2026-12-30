@@ -23,6 +23,8 @@ body:
         - Elecrow CrowPanel Advance 7" ESP32-S3 (rgb800e)
         - Elecrow CrowPanel Advanced 7" ESP32-P4 V1.x (dsi1024p4_v1)
         - Elecrow CrowPanel Advanced 7" ESP32-P4 V2.0 (dsi1024p4)
+        - Elecrow CrowPanel Advanced 9" ESP32-P4 V1.x (dsi1024p4_v1)
+        - Elecrow CrowPanel Advanced 9" ESP32-P4 V2.0 (dsi1024p4)
         - Eigenbau / own build, ILI9488 480 x 320 (ili9488)
         - Anderes Board / another board
     validations:

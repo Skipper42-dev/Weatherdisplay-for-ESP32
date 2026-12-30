@@ -20,14 +20,14 @@ If you like, you can [buy me a coffee](https://buymeacoffee.com/skipper42) ☕ I
 I would also be happy to hear about your projects or to add your new guests to the repository. I am looking forward to
 it!
 
-**A weather display for touch panels with ESP32-S3 and ESP32-P4**, one firmware for six boards: five with an ESP32-S3, one
-with an ESP32-P4.
+**A weather display for touch panels with ESP32-S3 and ESP32-P4**, one firmware for eight displays: six with an ESP32-S3,
+two with an ESP32-P4.
 
 | Displays | Resolution |
 |---|---|
 | Waveshare ESP32-S3-Touch-LCD-5, -7 and -7C | 800 × 480 |
 | Elecrow CrowPanel Advance 7" with ESP32-S3 (`rgb800e`) | 800 × 480 |
-| Elecrow CrowPanel Advanced 7" with ESP32-P4 | 1024 × 600 |
+| Elecrow CrowPanel Advanced 7" and 9" with ESP32-P4 | 1024 × 600 |
 | Waveshare ESP32-S3-Touch-LCD-5B | 1024 × 600 |
 | Own build: ESP32-S3 with an ILI9488 panel | 480 × 320 |
 
@@ -200,11 +200,12 @@ yourself: the page says how to send it.
 | `rgb800c` (default) | Waveshare ESP32-S3-Touch-LCD-7C(-BOX) | 800 × 480 RGB | N32R16V, 120 MHz | 25 frames, 2 h |
 | `rgb800e_120M` | Elecrow CrowPanel Advance 7.0" HMI, ESP32-S3, V1.3–V1.5 | 800 × 480 RGB | N16R8, 120 MHz | 5 frames, 20 min |
 | `rgb1024` | Waveshare ESP32-S3-Touch-LCD-5B | 1024 × 600 RGB | N16R8 | 2 frames, 5 min |
-| `dsi1024p4_v1` | Elecrow CrowPanel Advanced 7", ESP32-P4, V1.1–V1.3 | 1024 × 600 MIPI DSI | 16 MB flash, 32 MB PSRAM | 13 frames, 1 h |
+| `dsi1024p4_v1` | Elecrow CrowPanel Advanced 7" and 9", ESP32-P4, V1.1–V1.3 | 1024 × 600 MIPI DSI | 16 MB flash, 32 MB PSRAM | 13 frames, 1 h |
 | `dsi1024p4` | the same, V2.0 – not yet tried on a board | 1024 × 600 MIPI DSI | as above | 13 frames, 1 h |
 
 The two ESP32-P4 builds are for different chip revisions; the firmware of one does not start on the
-other ([docs/P4_PORT_PLAN.md](docs/P4_PORT_PLAN.md)). What the 120 MHz in the table mean is described under
+other ([docs/P4_PORT_PLAN.md](docs/P4_PORT_PLAN.md)). The 7" with board V1.3 and the 9" with board V1.2
+have been tried. What the 120 MHz in the table mean is described under
 [PSRAM at 80 or 120 MHz](#psram-at-80-or-120-mhz).
 
 On the status page, in the log and in the zip of a release `rgb800e_120M` is called `rgb800e` for short.
@@ -250,7 +251,7 @@ Cases for the 3D printer are in [3D/](3D):
 
 - `Waveshare-7-zoll.3mf` for the ESP32-S3-Touch-LCD-7 (not the -7C, which comes in a case)
 - `displaygehäuse-crowpanel-advance-7-0-s3-complete.3mf` for the CrowPanel Advance 7" with ESP32-S3, with a compartment for the sensor in the foot
-- `crowpanel-7-zoll-komplett.3mf` for the CrowPanel Advanced 7" with ESP32-P4
+- `crowpanel-7-zoll-komplett.3mf` for the CrowPanel Advanced 7" with ESP32-P4 (not for the 9")
 
 ## First install
 
@@ -283,8 +284,10 @@ Cases for the 3D printer are in [3D/](3D):
    "Settings".
 
 The status page is at `http://<name>.local/`: `wetterdisplay-480`, `-800`, `-800c`, `-800e`,
-`-1024` or `-p4`. The Waveshare 5" and 7" share `wetterdisplay-800`; with both on one network use
-the IP address. The page starts in German; the names here are those of its English version.
+`-1024` or `-p4`. The Waveshare 5" and 7" share `wetterdisplay-800`, the two
+CrowPanels with ESP32-P4 `wetterdisplay-p4`. With two displays of the same name on one network use the IP address, and for
+MQTT give one of them another "Topic" on the status page. The page starts in German; the names here are those of its
+English version.
 
 ## Compile it yourself
 
@@ -484,7 +487,7 @@ because its entities have other names.
   operating does. The browser then asks for it; it may not do so inside a dashboard.
 - **https:** a dashboard that is opened by https cannot show the display, which only speaks http. Browsers forbid the mixture.
 - **Night mode:** the picture is there even while the panel is dark, and operating it from the browser leaves it dark.
-- Tried on the Waveshare 5" and the CrowPanel with ESP32-P4.
+- Tried on the Waveshare 5" and the CrowPanel Advanced 7" with ESP32-P4.
 
 <p align="center">
   <img src="docs/images/info.png" width="620" alt="Info window: firmware, network, memory and chip on the left, the time of the last update of each source on the right, with a QR code under it"><br>
@@ -543,7 +546,7 @@ The flash has to go to 120 MHz as well, because both hang on the same clock, and
 | Waveshare 7C | yes, the default; no error between 20 and 51 °C | `rgb800c` | `rgb800c_80` |
 | CrowPanel Advance 7" with ESP32-S3 | yes, the default; no error between 32 and 43 °C | `rgb800e_120M` | `rgb800e` |
 | Waveshare 5" and 5B, own build with ILI9488 (module N16R8) | no, the 5" does not start with it | – | `rgb800`, `rgb1024`, `ili9488` |
-| CrowPanel Advanced 7" with ESP32-P4 | does not concern it, its PSRAM runs at 200 MHz | `dsi1024p4_v1`, `dsi1024p4` | – |
+| CrowPanel Advanced 7" and 9" with ESP32-P4 | does not concern them, their PSRAM runs at 200 MHz | `dsi1024p4_v1`, `dsi1024p4` | – |
 
 ### How to test your board
 

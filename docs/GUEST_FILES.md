@@ -15,7 +15,7 @@ reach anything but the picture of the sky.
   messages. Four of the examples are files of the collection in [guests/](../guests/README.en.md): toy balloon, paper plane, sky
   lanterns, present on a parachute. The other two, duck family and stork, come with the display (`data/guests`).
 
-Boards: CrowPanel Advanced 7" with ESP32-P4 (1024×600), and with 800×480 Waveshare's 5", 7" and 7C and the
+Boards: CrowPanel Advanced 7" and 9" with ESP32-P4 (1024×600), and with 800×480 Waveshare's 5", 7" and 7C and the
 CrowPanel Advance 7" with ESP32-S3 (environments `dsi1024p4`, `dsi1024p4_v1`, `rgb800`, `rgb800c`,
 `rgb800e_120M`). The others have no animated sky.
 
