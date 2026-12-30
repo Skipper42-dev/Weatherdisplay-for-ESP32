@@ -3,7 +3,7 @@
 [Deutsch](README.md)
 
 Small animations that pass the sky behind the clock now and then. This folder collects those that do **not** come with the
-display: pick the ones you like, and add your own. The [44 guests it brings with it](../README.en.md#guests-in-the-sky) are not here.
+display: pick the ones you like, and add your own. The [51 guests it brings with it](../README.en.md#guests-in-the-sky) are not here.
 
 A guest is one JSON file without program code. It says when it comes, how it moves and what it looks like. It can reach
 nothing on the display but the picture of the sky.
@@ -43,15 +43,8 @@ The guests that come with the display as files are in it already. How smoothly a
 
 | | |
 |---|---|
-| <img src="pictures/counting-sheep.webp" width="332" alt="Counting sheep"> | **Counting sheep**<br>clear or cloudy or overcast · by night · 23 to 4 h<br>*For those who are still awake&#58; three sheep jump over the fence on a cloud. The fourth looks at it, walks round, lies down and falls asleep first.*<br>[counting-sheep.json](counting-sheep.json), 7.2 kB |
-| <img src="pictures/cow.webp" width="332" alt="Cow in the storm"> | **Cow in the storm**<br>clear or cloudy or overcast or rain · wind force from 9<br>*A storm carries her along behind her bucket. She looks back, chews and does not mind. The hen behind her does.*<br>[cow.json](cow.json), 8.9 kB |
-| <img src="pictures/dolphin.webp" width="332" alt="Dolphin and calf"> | **Dolphin and calf**<br>rain · wind force up to 7 · rain from 2 mm/h<br>*A fin circles the rubber duck, but it is no shark. The dolphin leaps over the clock. Its calf wants to do that too, and it is the duck that flies.*<br>[dolphin.json](dolphin.json), 11.9 kB |
-| <img src="pictures/fish-roll.webp" width="332" alt="Gull and fish roll"> | **Gull and fish roll**<br>clear or cloudy or overcast · by day · from 5 °C · wind force up to 7<br>*Someone sits on the quay with a fish roll, and a gull is faster. There is a second roll in the bag, and there is a second gull.*<br>[fish-roll.json](fish-roll.json), 10.1 kB |
-| <img src="pictures/ark.webp" width="332" alt="Noah&&#35;x27;s Ark"> | **Noah&&#35;x27;s Ark**<br>rain · wind force up to 8 · rain from 8 mm/h<br>*Only in a real downpour. The elephant bails out, two giraffes look through the roof, and two penguins who are late paddle after them in a tub.*<br>[ark.json](ark.json), 11.3 kB |
 | <img src="pictures/papierflieger.webp" width="332" alt="Paper plane"> | **Paper plane**<br>dry · by day · wind force up to 4<br>[papierflieger.json](papierflieger.json), 0.9 kB |
-| <img src="pictures/ice-fishing.webp" width="332" alt="Polar bear ice fishing"> | **Polar bear ice fishing**<br>clear or cloudy or overcast · by night · up to -5 °C · wind force up to 6<br>*He nods off over his rod, something bites, and it is a boot. It fits. The fish has a look at that as well.*<br>[ice-fishing.json](ice-fishing.json), 10.6 kB |
 | <img src="pictures/geschenk.webp" width="332" alt="Present on a parachute"> | **Present on a parachute**<br>dry · wind force up to 5 · 1 December to 26 December<br>[geschenk.json](geschenk.json), 1.6 kB |
-| <img src="pictures/woolly-jumpers.webp" width="332" alt="Sheep in woolly jumpers"> | **Sheep in woolly jumpers**<br>clear or cloudy or overcast or rain · by day · up to 12 °C · 4 June to 20 June<br>*Cold days in June, when the sheep have just been shorn, are called Schafskälte in Germany. Two have dressed for it, the third one shivers until it is thrown a hat.*<br>[woolly-jumpers.json](woolly-jumpers.json), 9.4 kB |
 | <img src="pictures/himmelslaternen.webp" width="332" alt="Sky lanterns"> | **Sky lanterns**<br>clear or cloudy · by night · wind force up to 3<br>[himmelslaternen.json](himmelslaternen.json), 0.9 kB |
 | <img src="pictures/luftballon.webp" width="332" alt="Toy balloon"> | **Toy balloon**<br>dry · by day · from 5 °C · wind force up to 4<br>[luftballon.json](luftballon.json), 0.6 kB |
 

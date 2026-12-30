@@ -34,7 +34,7 @@
   },
 
   "draw": [
-    { "at": ["d > 0 ? way : W - way", "y"], "scale": ["1.06 * d", 1.06], "turn": "d * 1.5", "group": [
+    { "at": ["d > 0 ? way : W - way", "y"], "scale": ["1.06 * d", 1.06], "turn": 1.5, "group": [
       { "note": "far wing, engine and tailplane", "fill": [9, 6, -4, 7, -17, 15.6, -13, 15.8, 6, 9], "color": ["#aab4c1", "#8d98a7"] },
       { "use": "engine", "with": { "x": 7, "y": 12.6, "k": 0.8 } },
       { "fill": [-40, -1, -50, 3.6, -46.6, 3.8, -36, 0], "color": "#94a0b0" },

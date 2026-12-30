@@ -957,13 +957,13 @@ DOC = [
     P("Durch den Himmel hinter dem Tagesbogen zieht ab und zu ein Gast: Möwen, ein Heißluftballon, ein Schiff "
       "auf der Elbe, nachts eine Eule oder ein Drache. Wer kommt, hängt vom Wetter, von der Uhrzeit und von der "
       "Jahreszeit ab. Es kommt immer nur einer, und nach einer Pause von einigen Minuten ein anderer."),
-    FIG("guests", width=481.9, cap="Neun der 44 Gäste (erfundene Werte)"),
+    FIG("guests", width=481.9, cap="Neun der 51 Gäste (erfundene Werte)"),
     P("Gäste gibt es auf allen Displays mit Wetterhimmel (Kapitel {wx}), solange die Wetterseite zu sehen ist "
       "und der Himmel sich bewegt. Diese bringt das Display mit:"),
     TAB(["Wann", "Wer"], [
          ["Am Tag, das ganze Jahr",
           "Möwen, Hund am Baum, Katze und Maus; bis Windstärke 6 Eichhörnchen und Dachs mit Propellermütze, bis "
-          "Windstärke 8 der Airbus Beluga"],
+          "Windstärke 8 der Airbus Beluga. Ab 5 °C bis Windstärke 7 stiehlt eine Möwe ein Fischbrötchen."],
          ["Tag und Nacht",
           "Schiff auf der Elbe; bis Windstärke 7 ein Hubschrauber; bei klarem oder wolkigem Himmel ein "
           "Verkehrsflugzeug. Nachts sehen Sie vor allem ihre Lichter."],
@@ -977,7 +977,7 @@ DOC = [
          ["In der Nacht",
           "Eule, feuerspeiender Drache, Fledermäuse (April bis Oktober, ab 7 °C), Sternschnuppen (bei klarem Himmel, "
           "besonders viele um den 12. August und den 14. Dezember), bei bedecktem Himmel ein Waschbär an der Mülltonne, ganz "
-          "selten ein UFO"],
+          "selten ein UFO. Von 23 bis 4 Uhr springen Schäfchen zum Zählen über einen Zaun, wenn es trocken ist."],
          ["In klarer Nacht, wie am echten Himmel",
           "Die Planeten stehen dort, wo sie wirklich sind; ab und zu erscheinen ihre Namen. Die Raumstation ISS zieht "
           "vorbei, wenn sie es draußen gerade sichtbar tut (Kapitel {stars}). Polarlicht erscheint, wenn die Vorhersage "
@@ -985,17 +985,18 @@ DOC = [
          ["Bei Regen",
           "Am Tag bis Windstärke 6 ein Kind im Friesennerz (ab 4 °C) und ein Frosch mit Blattschirm (März bis Oktober, ab "
           "8 °C), nachts ein Igel mit Laterne (April bis November, bis Windstärke 6), ab Windstärke 6 ein Regenschirm. "
-          "Ab 2 mm pro Stunde taucht bis Windstärke 7 ein U-Boot auf, bei Tag und Nacht. "
+          "Ab 2 mm pro Stunde kommen bis Windstärke 7 ein U-Boot und ein Delfin mit Nachwuchs, ab 8 mm bis Windstärke 8 die Arche Noah, alle bei Tag und Nacht. "
           "Möwen, Enten, Schiff und Hubschrauber kommen auch bei Regen."],
          ["Bei Schnee und Frost",
           "Räumfahrzeug und Schneemann, der seinem Hut nachläuft, wenn es schneit; eine Schlittschuhläuferin am Tag, wenn "
-          "es trocken ist, bei -2 °C und darunter, bis Windstärke 6"],
+          "es trocken ist, bei -2 °C und darunter, bis Windstärke 6; in trockener Nacht bei "
+          "-5 °C und darunter ein Eisbär beim Eisangeln, bis Windstärke 6"],
          ["Im Nebel",
           "Ein Geisterschiff, am Tag auch ein Hirsch. Je dichter der Nebel, desto blasser sind sie."],
-         ["Bei trockenem Sturm",
-          "Wäsche an der Leine, am Tag ab Windstärke 7"],
+         ["Bei Sturm",
+          "Wäsche an der Leine, am Tag ab Windstärke 7, wenn es trocken ist; ab Windstärke 9 eine Kuh, auch bei Regen und in der Nacht"],
          ["An besonderen Tagen",
-          "Osterhase (Ostersamstag bis Ostermontag), Hexe (31. Oktober ab 17 Uhr), Weihnachtsschlitten (24. Dezember "
+          "Osterhase (Ostersamstag bis Ostermontag), Schafe im Strickpulli (Schafskälte, 4. bis 20. Juni, am Tag bis 12 °C), Hexe (31. Oktober ab 17 Uhr), Weihnachtsschlitten (24. Dezember "
           "ab 17 Uhr), Feuerwerk (Silvester von 18 bis 2 Uhr, um Mitternacht ohne Pause)"]],
         [144.3, 337.6]),
     P("Bei Gewitter bleibt der Himmel leer; nur das Feuerwerk kommt bei jedem Wetter."),
@@ -1969,7 +1970,8 @@ DOC = [
           "Das Elecrow CrowPanel mit ESP32-S3 zeigt jetzt auch den Wetterhimmel (4.1) und seine Gäste (4.8). Der Speicher dafür kommt "
           "vom Regenradar: 20 statt 25 Minuten auf diesem Display (5.1). Auf den anderen Displays ändert sich nichts. Wer 3.10 oder "
           "neuer hat, braucht nur die Firmware. Ein leeres Board lässt sich jetzt im Browser bespielen (7.2). Neu "
-          "beschrieben ist, wie der Sensor für das Raumklima angeschlossen wird (2.8). Für Home Assistant gibt es ein fertiges Dashboard (6.3)."]],
+          "beschrieben ist, wie der Sensor für das Raumklima angeschlossen wird (2.8). Für Home Assistant gibt es ein fertiges Dashboard (6.3). "
+          "Seit dem 30. Dezember bringt die Datei littlefs.bin sieben weitere Gäste mit (4.8)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

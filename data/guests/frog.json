@@ -120,7 +120,7 @@
         { "if": "!blink", "oval": ["x + 0.3 * d", "y - 0.4", 2, 2], "color": "#f6e46a" },
         { "if": "!blink", "oval": ["x + 0.7 * d", "y - 0.4", 1.2, 0.8], "color": "#1c1a10" } ] },
       { "if": "peep > 0", "oval": ["to_x(pond - 16.4)", "wet + 2.6", 9, 1.8], "color": ["#86a0b2", "#4d6577"], "alpha": "peep" },
-      { "if": "t < td", "at": ["to_x(way)", "soil(to_x(way)) + 1 - up"], "scale": ["1.45 * d", "-1.45 * (1 - 0.14 * squat)"], "turn": "-20 * rise * d", "group": [ { "use": "frog" } ] },
+      { "if": "t < td", "at": ["to_x(way)", "soil(to_x(way)) + 1 - up"], "scale": ["1.45 * d", "-1.45 * (1 - 0.14 * squat)"], "turn": "20 * rise", "group": [ { "use": "frog" } ] },
       { "if": "t >= td", "at": ["to_x(pond + 4 + 9 * sin(200 * sail) * (1 - sail)) + 1.5 * side * sin(40 * t) * sail", "wet + 0.6 - 44 * (1 - sail) * (1 - 0.15 * sin(400 * sail))"], "turn": "20 * cos(200 * sail) * (1 - sail) + 1.5 * sin(110 * t)", "scale": [1.45, -1.45], "group": [ { "use": "leaf", "with": { "cup": "1.2 * sail - 2 * sail * smooth(0.85, 1, sail)" } } ] },
       { "use": "splash", "with": { "a": "td", "x": "to_x(pond)", "f": 1 } }
     ] }

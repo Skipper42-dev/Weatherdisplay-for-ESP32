@@ -33,7 +33,7 @@
       "with": ["n"],
       "set": { "p": "540 * t - 63 * n", "at_x": "x - d * (8 + 19 * n)" },
       "draw": [
-        { "at": ["at_x", "hy(at_x)"], "turn": "tilt(at_x)", "scale": ["d", 1], "group": [
+        { "at": ["at_x", "hy(at_x)"], "turn": "d * tilt(at_x)", "scale": ["d", 1], "group": [
           { "at": [0, "0.9 * sin(p)"], "turn": "-5.7 * cos(p)", "group": [
             { "use": "leg", "with": { "lx": -5, "ph": "p" } },
             { "use": "leg", "with": { "lx": -4.2, "ph": "p + 40" } },
@@ -76,7 +76,7 @@
     ] },
     { "times": 4, "as": "q", "repeat": [{ "use": "deer", "with": { "n": "q" } }] },
 
-    { "at": ["x - d * 97", "hy(x - d * 97)"], "turn": "tilt(x - d * 97)", "scale": ["d", 1], "group": [
+    { "at": ["x - d * 97", "hy(x - d * 97)"], "turn": "d * tilt(x - d * 97)", "scale": ["d", 1], "group": [
       { "line": [-12, 7.6, 9, 7.6, 10.91, 7.2, 12.15, 6.4, 12.71, 5.2, 12.6, 3.6], "width": 1, "color": "#e2b85a", "light": "shade" },
       { "line": [-7, 7.4, -7, 3], "width": 1, "color": "#e2b85a", "light": "shade" },
       { "line": [4, 7.4, 4, 3], "width": 1, "color": "#e2b85a", "light": "shade" },

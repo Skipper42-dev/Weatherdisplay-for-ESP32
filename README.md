@@ -50,7 +50,7 @@ Alles andere läuft auch ohne Sensor, nur die Innenwerte bleiben dann leer. Pins
   Sternkarte mit den nächsten sichtbaren ISS-Überflügen, amtliche Bevölkerungsschutz-Warnungen (NINA) als
   rotes Band
 - **Ein lebendiger Himmel** hinter der Uhr auf den Displays von Waveshare mit 800 × 480 und auf beiden CrowPanels: das
-  Wetter des Augenblicks, und ab und zu kommt einer von 44 Gästen vorbei, von Möwen und Segelflugzeug bis zum Schneemann,
+  Wetter des Augenblicks, und ab und zu kommt einer von 51 Gästen vorbei, von Möwen und Segelflugzeug bis zum Schneemann,
   der seinem Hut nachläuft
 - **Statusseite im Browser**: aktuelle Werte, alle Einstellungen, Updates, Protokoll; deutsch und englisch
   wie das Display
@@ -121,7 +121,7 @@ Board.
 
 <p align="center">
   <img src="docs/images/de/guests.webp" width="820" alt="Neun Bilder des Himmels hinter der Uhr, bei Tag, bei Nacht, bei Regen, Schnee und Nebel, jedes mit einem anderen Gast"><br>
-  <em>Neun der 44 Gäste: Heißluftballon, Airbus Beluga, Dachs mit Propellermütze · Feuerspeiender Drache, Kamelkarawane,
+  <em>Neun der 51 Gäste: Heißluftballon, Airbus Beluga, Dachs mit Propellermütze · Feuerspeiender Drache, Kamelkarawane,
   Katze und Maus · Kind im Friesennerz, Schneemann mit Hut, Geisterschiff</em>
 </p>
 
@@ -169,19 +169,24 @@ Temperatur, Wind, Uhrzeit und Jahreszeit ab, und manche halten sich an ihre Tage
 
 | Wann | Zum Beispiel |
 |---|---|
-| am Tag | Möwen, Bussard, Segelflugzeug, Airbus Beluga, Hund, Eichhörnchen, von März bis August ein Storch |
-| in der Nacht | Eule, Fledermäuse, Sternschnuppe, Planeten mit ihren Namen, feuerspeiender Drache, bei bedecktem Himmel ein Waschbär an der Mülltonne |
-| bei Regen, Schnee und Nebel | Kind im Friesennerz, Frosch, Igel, bei kräftigem Regen ein U-Boot · Schneemann, Räumfahrzeug · Hirsch, Geisterschiff |
-| bei Sturm, Frost und Hitze | fliegender Regenschirm, Wäsche · Schlittschuhläuferin · Kamelkarawane, Flamingo-Schwimmreifen |
-| an manchen Tagen | Osterhase, Hexe an Halloween, Schlitten an Heiligabend, Feuerwerk zu Silvester |
+| am Tag | Möwen (eine stiehlt ein Fischbrötchen), Bussard, Segelflugzeug, Airbus Beluga, Hund, Eichhörnchen, von März bis August ein Storch |
+| in der Nacht | Eule, Fledermäuse, Sternschnuppe, Planeten mit ihren Namen, feuerspeiender Drache, bei bedecktem Himmel ein Waschbär an der Mülltonne, ab 23 Uhr Schäfchen zum Zählen |
+| bei Regen, Schnee und Nebel | Kind im Friesennerz, Frosch, Igel, bei kräftigem Regen ein U-Boot und ein Delfin mit Nachwuchs, bei Starkregen die Arche Noah · Schneemann, Räumfahrzeug · Hirsch, Geisterschiff |
+| bei Sturm, Frost und Hitze | fliegender Regenschirm, Wäsche, ab Windstärke 9 eine Kuh · Schlittschuhläuferin, Eisbär beim Angeln · Kamelkarawane, Flamingo-Schwimmreifen |
+| an manchen Tagen | Osterhase, Schafe im Strickpulli zur Schafskälte im Juni, Hexe an Halloween, Schlitten an Heiligabend, Feuerwerk zu Silvester |
 
 Im Bereich „Gäste am Himmel“ der Statusseite stellen Sie ein, wie oft einer kommt (aus, selten, normal, oft). Dort
 stehen alle in einer Liste, mit dem Grund, warum einer gerade nicht kommt; jeder lässt sich sofort zeigen und einzeln
 ausschalten.
 
-Vier Gäste gehören zur Firmware, die anderen 40 sind kleine JSON-Dateien ohne Programmcode. Neue lassen sich ohne
+Vier Gäste gehören zur Firmware, die anderen 47 sind kleine JSON-Dateien ohne Programmcode. Neue lassen sich ohne
 neue Firmware und ohne Neustart schreiben und laden: [docs/GUEST_FILES.md](docs/GUEST_FILES.md) (englisch) oder
 Anhang A der Bedienungsanleitungen mit Bildern und Beispielen.
+
+Sieben Gäste sind am 30. Dezember 2026 dazugekommen: Arche Noah, Delfin, Eisbär, Kuh, Fischbrötchen, Schäfchen zählen und Schafe im
+Strickpulli. Im Zip von Version 3.12 fehlen sie noch. Läuft auf Ihrem Display 3.12, genügt das neue Dateisystem
+[littlefs.bin](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/download/v3.12/littlefs.bin),
+aufgespielt wie unter [Updates](#updates) beschrieben.
 
 **Weitere Gäste** zum Herunterladen gibt es mit Bildern in [guests/](guests/README.md), dazu eine Seite, mit der Sie Gäste
 [am PC ansehen](guests/README.md#am-pc-ansehen) und schreiben können. Dort ist auch Platz für einen eigenen: Wie Sie ihn

@@ -122,7 +122,7 @@
 
   "draw": [
     { "alpha": "show", "group": [
-      { "at": ["to_x(boat)", "sea(to_x(boat)) + 1 - deep - rock"], "scale": ["d", -1], "turn": "-d * pitch", "group": [ { "use": "ship" } ] },
+      { "at": ["to_x(boat)", "sea(to_x(boat)) + 1 - deep - rock"], "scale": ["d", -1], "turn": "-pitch", "group": [ { "use": "ship" } ] },
       { "fill": [ { "v": [0, 540, 37], "x": "v", "y": "sea(v)" }, "W + 10", "H + 2", 0, "H + 2" ], "color": ["#6d9fb8", "#234a63"], "alpha": 0.86 },
       { "line": [ { "v": [0, 540, 37], "x": "v", "y": "sea(v) + 0.4" } ], "width": 1.2, "color": "#cfe3ee" },
       { "times": 10, "as": "i", "set": { "v": "0.8 * t + 0.29 * i", "k": "part(v)", "x": "hash(17 * floor(v) + i) * W", "g": "1 + 6 * k" }, "repeat": [

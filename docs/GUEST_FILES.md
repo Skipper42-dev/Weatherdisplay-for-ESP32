@@ -168,7 +168,9 @@ Each entry of `draw` is an object with exactly one of these:
 - `round`: 2 to 4 makes a curve through the corners of a `fill` or `line`.
 - A curve in place of points: `{ "v": [0, 1, 20], "x": "300 * v", "y": "9 * sin(360 * v)" }`, 20 points for v from
   0 to 1. It may stand between other points.
-- `scale: ["d", 1]` with `d` = −1 turns a drawing round, so one is enough for both directions.
+- `scale: ["d", 1]` with `d` = −1 turns a drawing round, so one is enough for both directions. `turn` in the same group is turned
+  round with it: leave `d` out of it, or the guest leans the wrong way in one of the two directions. A slope taken from the
+  sky (`atan2` of the path) is the exception, it needs `d *`.
 - `warp` in a group bends all in it: `["x + 3 * sin(9 * y + 200 * t)", "y"]` moves each point.
 
 ## Birds

@@ -23,7 +23,7 @@
   "end": "d * (x - W / 2) > W / 2 + 46",
 
   "draw": [
-    { "at": ["x", "hy(x)"], "turn": "atan2(hy(x + 1) - hy(x - 1), 2) - 5.7 * d", "scale": ["1.25 * d", 1.25], "group": [
+    { "at": ["x", "hy(x)"], "turn": "d * atan2(hy(x + 1) - hy(x - 1), 2) - 5.7", "scale": ["1.25 * d", 1.25], "group": [
       { "note": "the broom", "line": [-17, 3.2, 21, 1.4], "width": 1.5, "color": "#f1ad67", "light": "shade" },
       { "times": 9, "as": "i", "set": { "k": "i - 4" }, "repeat": [
         { "line": [-15, 3.1, "0.22 * f(i) - 21.5", "3.28 + 0.69 * k", "0.9 * f(i) - 29", "3.6 + 1.35 * k"], "round": 2, "width": 0.9, "color": "#ffe184", "light": "shade" }

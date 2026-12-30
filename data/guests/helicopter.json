@@ -34,7 +34,7 @@
   "end": "way > W + 60",
 
   "draw": [
-    { "at": ["d > 0 ? way : W - way", "y"], "scale": ["0.95 * d", 0.95], "turn": "d * pitch", "group": [
+    { "at": ["d > 0 ? way : W - way", "y"], "scale": ["0.95 * d", 0.95], "turn": "pitch", "group": [
       { "if": "beam > 0", "fill": [15, 9, 17.4, 9, "40 + sweep", 130, "4 + sweep", 130], "color": "#eaf2ff", "light": "own", "alpha": ["0.5 * beam", 0] },
       { "note": "skids", "line": [-6, 8, -8, 14], "width": 1, "color": "paint(#6a7078)" },
       { "line": [9, 8, 11, 14], "width": 1, "color": "paint(#6a7078)" },

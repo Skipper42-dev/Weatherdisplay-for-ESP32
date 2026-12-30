@@ -44,7 +44,7 @@
   },
 
   "draw": [
-    { "at": ["d > 0 ? way : W - way", "y"], "scale": ["1.05 * d", 1.05], "turn": "d * lean", "group": [
+    { "at": ["d > 0 ? way : W - way", "y"], "scale": ["1.05 * d", 1.05], "turn": "lean", "group": [
       { "note": "tail", "fill": [-7, 9, -13, 8, "-19", "11 + 1.5 * sin(210 * t)", -14, 14, -7, 15], "round": 3, "color": ["#b9bdc1", "#7f858c"] },
       { "use": "leg", "with": { "x": -1, "a": "8 - legs", "c": "#1b1e22" } },
       { "note": "the far arm with the suitcase", "at": [4, 0], "turn": "-26 + 0.7 * lean + 4 * sin(90 * t) - 70 * fail", "group": [

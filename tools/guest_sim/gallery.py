@@ -29,16 +29,9 @@ import check
 
 FOLDER = check.COLLECTION
 PICTURES = os.path.join(FOLDER, "pictures")
-# id: (visit 1 to 3, seconds after it came[, the middle of the picture in the sky of 520 x 236])
-MOMENT = {
-    "ark": (3, 9, (108, 176)),
-    "counting-sheep": (2, 9.9, (60, 176)),
-    "cow": (2, 12.3, (72, 62)),
-    "dolphin": (1, 14.8),
-    "fish-roll": (3, 17.4, (96, 176)),
-    "ice-fishing": (1, 12.7, (92, 176)),
-    "woolly-jumpers": (2, 10.8, (100, 176)),
-}
+# id: (visit 1 to 3, seconds after it came[, the middle of the picture in the sky of 520 x 236]),
+# for example "cow": (2, 12.3, (72, 62))
+MOMENT = {}
 MARKS = "<!-- gallery: made by tools/guest_sim/gallery.py -->", "<!-- end of the gallery -->"
 
 # In the page of the simulation: for every file the sky, the moment, the picture and where the guest is in it.

@@ -260,7 +260,7 @@ def store_tests(tmp, run):
             may.setdefault((sky, light), []).extend([n] if s("draw nobody")["ok"] else [])
     for n in names:
         s("on " + n)
-    want = {(8, 1): "ducks frog gulls helicopter raincoat ship submarine", (8, -1): "hedgehog helicopter ship submarine", (16, 1): "snowman snowplough",
+    want = {(8, 1): "dolphin ducks frog gulls helicopter raincoat ship submarine", (8, -1): "dolphin hedgehog helicopter ship submarine", (16, 1): "snowman snowplough",
             (16, -1): "snowman snowplough", (32, 1): "deer ghost-ship", (32, -1): "ghost-ship", (0, 1): ""}
     ok("the raccoon: below a grey night sky, not below a cloudy one", "raccoon" in may[4, -1] and "raccoon" not in may[2, -1], may)
     ok("rain, snow, fog, thunderstorm: only those that belong there", all(may[k] == v.split() for k, v in want.items()), may)
@@ -269,6 +269,8 @@ def store_tests(tmp, run):
     ok("only in rain of some strength, and that counts only while it rains",
        rain[:4] == ["Regen 0,4 mm/h, nötig ab 2 mm/h", "", "", "Regen 14,5 mm/h, erlaubt bis 10 mm/h"] and not rain[4] and rain[5], rain)
     s("del wet")
+    ark = [(s("sky 12 13.5 3 8 1 2026 5 21 %s" % mm), s.list()["ark"]["when"])[1] for mm in (7.5, 8, 20)]
+    ok("the ark: only in a downpour", ark[0] and ark[1:] == ["", ""], ark)
     s("sky 33 13.5 2 1 1 2026 7 21")
     days = [(int(s("easter %d %d %d" % (d.year, d.month, d.day))["error"]), n) for y, e in EASTER.items() for n in (-60, -48, -2, 0, 1, 50)
             for d in [datetime.date(y, *e) + datetime.timedelta(n)]]

@@ -49,7 +49,7 @@ Everything else works without a sensor too, only the indoor values then stay emp
 - **More on the weather page**: umbrella and frost advice, airing advice, aurora outlook, a star map
   with the next visible ISS passes, official civil protection warnings (NINA) as a red band
 - **A living sky** behind the clock on the Waveshare displays with 800 × 480 and on both CrowPanels: the weather of the
-  moment, and now and then one of 44 guests, from gulls and a glider to a snowman after his hat
+  moment, and now and then one of 51 guests, from gulls and a glider to a snowman after his hat
 - **Status page in the browser**: live values, all settings, updates, log; German and English like
   the display
 - **Interfaces**: MQTT with Home Assistant discovery, the display in the browser to look at and to operate, e.g. in a
@@ -120,7 +120,7 @@ over USB.
 
 <p align="center">
   <img src="docs/images/guests.webp" width="820" alt="Nine pictures of the sky behind the clock, by day, by night, in rain, snow and fog, each with another guest"><br>
-  <em>Nine of the 44 guests: hot-air balloon, Airbus Beluga, badger with a propeller hat · fire-breathing dragon, camel caravan,
+  <em>Nine of the 51 guests: hot-air balloon, Airbus Beluga, badger with a propeller hat · fire-breathing dragon, camel caravan,
   cat and mouse · child in a yellow raincoat, snowman after his hat, ghost ship</em>
 </p>
 
@@ -169,18 +169,23 @@ temperature, wind, hour and season, and some keep to their days:
 
 | When | For example |
 |---|---|
-| by day | gulls, buzzard, glider, Airbus Beluga, dog, squirrel, a stork from March to August |
-| by night | owl, bats, meteor, planets with their names, fire-breathing dragon, a raccoon at the dustbin when it is overcast |
-| in rain, snow and fog | child in a yellow raincoat, frog, hedgehog, a submarine when it pours · snowman, snow plough · stag, ghost ship |
-| in a gale, in frost, in the heat | flying umbrella, laundry · ice skater · camel caravan, flamingo swim ring |
-| on some days | Easter bunny, witch at Halloween, sleigh on Christmas Eve, fireworks at New Year |
+| by day | gulls (one steals a fish roll), buzzard, glider, Airbus Beluga, dog, squirrel, a stork from March to August |
+| by night | owl, bats, meteor, planets with their names, fire-breathing dragon, a raccoon at the dustbin when it is overcast, sheep to count from 11 pm |
+| in rain, snow and fog | child in a yellow raincoat, frog, hedgehog, a submarine and a dolphin with her calf when it pours, Noah's Ark in a downpour · snowman, snow plough · stag, ghost ship |
+| in a gale, in frost, in the heat | flying umbrella, laundry, a cow from wind force 9 · ice skater, polar bear fishing · camel caravan, flamingo swim ring |
+| on some days | Easter bunny, sheep in woolly jumpers in the cold spell of June, witch at Halloween, sleigh on Christmas Eve, fireworks at New Year |
 
 The section "Guests in the sky" of the status page sets how often one comes (off, rarely, normal, often), lists all of them with
 the reason why one does not come now, shows any of them at once and switches them off one by one.
 
-Four guests are part of the firmware; the other 40 are small JSON files without program code. New ones can be
+Four guests are part of the firmware; the other 47 are small JSON files without program code. New ones can be
 written and loaded without a new firmware and without a restart: [docs/GUEST_FILES.md](docs/GUEST_FILES.md), or appendix A of the
 manuals with pictures and examples.
+
+Seven guests were added on 30 December 2026: Noah's Ark, dolphin, polar bear, cow, fish roll, counting sheep and sheep in woolly
+jumpers. The zip of version 3.12 does not have them yet. If your display runs 3.12, the new filesystem is enough:
+[littlefs.bin](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/download/v3.12/littlefs.bin),
+installed as described under [Updates](#updates).
 
 **More guests** to download are in [guests/](guests/README.en.md), with pictures, and a page to
 [see guests on the PC](guests/README.en.md#seeing-one-on-the-pc) and write them. That is also the place for one you have written

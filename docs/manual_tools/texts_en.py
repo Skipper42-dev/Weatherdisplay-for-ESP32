@@ -921,13 +921,13 @@ DOC = [
     P("Now and then a guest crosses the sky behind the arc of the day: gulls, a hot-air balloon, a ship on the "
       "Elbe, at night an owl or a dragon. Who comes depends on the weather, the time of day and the season. "
       "There is only ever one at a time, and after a break of some minutes another."),
-    FIG("guests", width=481.9, cap="Nine of the 44 guests (made-up values)"),
+    FIG("guests", width=481.9, cap="Nine of the 51 guests (made-up values)"),
     P("There are guests on all displays with the weather sky (chapter {wx}), as long as the weather page is shown "
       "and the sky moves. These come with the display:"),
     TAB(["When", "Who"], [
          ["By day, all year",
           "Gulls, dog at the tree, cat and mouse; up to wind force 6 squirrel and badger with a propeller hat, up to "
-          "wind force 8 the Airbus Beluga"],
+          "wind force 8 the Airbus Beluga. From 5 °C and up to wind force 7 a gull steals a fish roll."],
          ["Day and night",
           "Ship on the Elbe; up to wind force 7 a helicopter; with a clear or partly cloudy sky an airliner. At night "
           "you mostly see their lights."],
@@ -940,7 +940,8 @@ DOC = [
           "Camel caravan, flamingo swim ring and ice cream on a parachute, by day up to wind force 5"],
          ["At night",
           "Owl, fire-breathing dragon, bats (April to October, from 7 °C), shooting stars (with a clear sky, especially "
-          "many around 12 August and 14 December), with an overcast sky a raccoon at the dustbin, very rarely a UFO"],
+          "many around 12 August and 14 December), with an overcast sky a raccoon at the dustbin, very rarely a UFO. "
+          "From 23:00 to 4:00 sheep to count jump over a fence in dry weather."],
          ["On a clear night, as in the real sky",
           "The planets stand where they really are; now and then their names appear. The space station ISS passes when it "
           "can be seen doing so outside (chapter {stars}). Northern lights appear when the forecast considers them possible "
@@ -948,17 +949,18 @@ DOC = [
          ["In rain",
           "By day up to wind force 6 a child in a yellow raincoat (from 4 °C) and a frog under a leaf (March to October, from "
           "8 °C), at night a hedgehog with a lantern (April to November, up to wind force 6), from wind force 6 an umbrella. "
-          "From 2 mm per hour a submarine surfaces, up to wind force 7, by day and night. "
+          "From 2 mm per hour a submarine and a dolphin with her calf come, up to wind force 7, from 8 mm Noah's Ark, up to wind "
+          "force 8, all by day and night. "
           "Gulls, ducks, ship and helicopter come in rain too."],
          ["In snow and frost",
           "Snow plough and a snowman who runs after his hat, when it snows; an ice skater by day in dry weather at -2 °C or "
-          "less, up to wind force 6"],
+          "less, up to wind force 6; a polar bear ice fishing on a dry night at -5 °C or less, up to wind force 6"],
          ["In fog",
           "A ghost ship, by day also a stag. The thicker the fog, the paler they are."],
-         ["In a dry gale",
-          "Laundry on the line, by day from wind force 7"],
+         ["In a gale",
+          "Laundry on the line, by day from wind force 7 in dry weather; from wind force 9 a cow, in rain and at night too"],
          ["On special days",
-          "Easter bunny (Easter Saturday to Easter Monday), witch (31 October from 17:00), Santa's sleigh (24 December "
+          "Easter bunny (Easter Saturday to Easter Monday), sheep in woolly jumpers (4 to 20 June, by day up to 12 °C), witch (31 October from 17:00), Santa's sleigh (24 December "
           "from 17:00), fireworks (New Year's Eve from 18:00 to 2:00, without a break at midnight)"]],
         [144.3, 337.6]),
     P("In a thunderstorm the sky stays empty; only the fireworks come in any weather."),
@@ -1866,7 +1868,8 @@ DOC = [
           "The Elecrow CrowPanel with ESP32-S3 now shows the weather sky (4.1) and its guests (4.8) too. The memory for it comes from "
           "the rain radar: 20 instead of 25 minutes on this display (5.1). Nothing changes on the other displays. Coming from 3.10 or "
           "later, only the firmware is needed. An empty board can now be installed from the browser (7.2). New is "
-          "the description of how to connect the sensor for the indoor climate (2.8). For Home Assistant there is a ready-made dashboard (6.3)."]],
+          "the description of how to connect the sensor for the indoor climate (2.8). For Home Assistant there is a ready-made dashboard (6.3). "
+          "Since 30 December the file littlefs.bin brings seven more guests (4.8)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================
