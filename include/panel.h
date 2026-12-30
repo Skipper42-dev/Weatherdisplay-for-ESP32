@@ -1,5 +1,5 @@
 /*======================================================================================
- *  panel - the display and its touch controller, one firmware, six boards
+ *  panel - the display and its touch controller, one firmware, seven boards
  *
  *  Implemented in src/panel.cpp, the only file that includes a board's driver header:
  *  they keep driver state in file-scope statics. Exactly one PANEL_* macro is defined on

@@ -1,14 +1,14 @@
 /*======================================================================================
  *  Weatherdisplay for ESP32 — a weather display on the ESP32-S3 and the ESP32-P4
  *
- *  Panel : one of six boards, chosen by the PlatformIO environment through the PANEL_*
+ *  Panel : one of seven boards, chosen by the PlatformIO environment through the PANEL_*
  *          macro (include/panel.h, include/panel_geom.h), drawn by LVGL:
  *            480 x 320  ILI9488, 8-bit i80 through LCD_CAM + GDMA, FT6236 touch
  *            800 x 480  ST7262 RGB (Waveshare ESP32-S3-Touch-LCD-5),  GT911 touch
  *            800 x 480  RGB (Waveshare ESP32-S3-Touch-LCD-7C), GT911 touch; BOARD_LCD_7C
  *            800 x 480  SC7277 RGB (Elecrow CrowPanel Advance 7"), GT911; BOARD_CROWPANEL7
  *           1024 x 600  ST7262 RGB (Waveshare ESP32-S3-Touch-LCD-5B), GT911 touch
- *           1024 x 600  EK79007 MIPI DSI (Elecrow CrowPanel Advanced 7", ESP32-P4), GT911
+ *           1024 x 600  EK79007 MIPI DSI (Elecrow CrowPanel Advanced 7"/9", ESP32-P4), GT911
  *          Every size follows SCREEN_W / SCREEN_H; only the panel drivers (panel*.*) and a
  *          log line or a self-test here and in ui.cpp ask which panel it is.
  *

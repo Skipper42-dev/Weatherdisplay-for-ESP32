@@ -182,11 +182,6 @@ Four guests are part of the firmware; the other 47 are small JSON files without 
 written and loaded without a new firmware and without a restart: [docs/GUEST_FILES.md](docs/GUEST_FILES.md), or appendix A of the
 manuals with pictures and examples.
 
-Seven guests were added on 30 December 2026: Noah's Ark, dolphin, polar bear, cow, fish roll, counting sheep and sheep in woolly
-jumpers. The zip of version 3.12 does not have them yet. If your display runs 3.12, the new filesystem is enough:
-[littlefs.bin](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/download/v3.12/littlefs.bin),
-installed as described under [Updates](#updates).
-
 **More guests** to download are in [guests/](guests/README.en.md), with pictures, and a page to
 [see guests on the PC](guests/README.en.md#seeing-one-on-the-pc) and write them. That is also the place for one you have written
 yourself: the page says how to send it.

@@ -314,7 +314,7 @@ static void mirror_picture(void)
     st.t0       = millis();
     st.dram_min = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
   }
-  seen_ms = millis() | 1;
+  seen_ms = stamp_ms();
   if (srv->hasArg("q")) quality = constrain((int)srv->arg("q").toInt(), 20, 95);
 
   /*  ?since=EPOCH.LOOK; one of another start, or a look that has not been yet, counts as none. */

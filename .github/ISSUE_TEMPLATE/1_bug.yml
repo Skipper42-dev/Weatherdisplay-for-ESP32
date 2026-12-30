@@ -34,7 +34,7 @@ body:
     attributes:
       label: Version
       description: Statusseite, Bereich „System“, Zeile „Firmware“ / status page, section "System", line "Firmware"
-      placeholder: "3.12"
+      placeholder: "3.13"
     validations:
       required: true
   - type: textarea

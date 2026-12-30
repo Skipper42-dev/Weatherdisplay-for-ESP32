@@ -21,7 +21,6 @@
 
 #define NVS_NAMESPACE  "wificfg"
 #define DNS_PORT       53
-#define MAX_SCAN       24
 #define RETRY_MS       60000UL        /* the stored network, while the portal is open */
 
 static Preferences  prefs;
@@ -70,33 +69,26 @@ static String esc(const String &s)
     return o;
 }
 
-/*  Scan and build the <option> list: strongest first, one entry per SSID. The
- *  same network usually appears several times (2.4 and 5 GHz, mesh nodes). */
+/*  Scan and build the <option> list: one entry per SSID, at its strongest. The driver
+ *  returns the access points strongest first; a mesh or a repeater shows the same SSID
+ *  several times, so it is the names that are counted, not the access points. */
 static String scan_options(void)
 {
     int n = WiFi.scanNetworks();           /* < 0 if it failed: no entry, like none found */
 
-    int m = (n > MAX_SCAN) ? MAX_SCAN : n;
-    int idx[MAX_SCAN];
-    for (int i = 0; i < m; i++) idx[i] = i;
-    for (int i = 0; i < m; i++)
-        for (int j = i + 1; j < m; j++)
-            if (WiFi.RSSI(idx[j]) > WiFi.RSSI(idx[i])) {
-                int t = idx[i]; idx[i] = idx[j]; idx[j] = t;
-            }
-
     String out, seen;
-    for (int k = 0; k < m; k++) {
-        String s = WiFi.SSID(idx[k]);
+    for (int i = 0, shown = 0; i < n && shown < WIFI_LIST_MAX; i++) {
+        String s = WiFi.SSID(i);
         if (!s.length()) continue;                 /* hidden */
         String tag = "\n" + s + "\n";
         if (seen.indexOf(tag) >= 0) continue;      /* already listed */
         seen += tag;
 
-        bool open = (WiFi.encryptionType(idx[k]) == WIFI_AUTH_OPEN);
+        bool open = (WiFi.encryptionType(i) == WIFI_AUTH_OPEN);
         out += "<option value=\"" + esc(s) + "\">" + esc(s) +
-               "  (" + String(WiFi.RSSI(idx[k])) + " dBm" +
+               "  (" + String(WiFi.RSSI(i)) + " dBm" +
                (open ? L(", offen", ", open") : "") + ")</option>";
+        shown++;
     }
     WiFi.scanDelete();
     return out.length() ? out

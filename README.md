@@ -183,11 +183,6 @@ Vier Gäste gehören zur Firmware, die anderen 47 sind kleine JSON-Dateien ohne 
 neue Firmware und ohne Neustart schreiben und laden: [docs/GUEST_FILES.md](docs/GUEST_FILES.md) (englisch) oder
 Anhang A der Bedienungsanleitungen mit Bildern und Beispielen.
 
-Sieben Gäste sind am 30. Dezember 2026 dazugekommen: Arche Noah, Delfin, Eisbär, Kuh, Fischbrötchen, Schäfchen zählen und Schafe im
-Strickpulli. Im Zip von Version 3.12 fehlen sie noch. Läuft auf Ihrem Display 3.12, genügt das neue Dateisystem
-[littlefs.bin](https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases/download/v3.12/littlefs.bin),
-aufgespielt wie unter [Updates](#updates) beschrieben.
-
 **Weitere Gäste** zum Herunterladen gibt es mit Bildern in [guests/](guests/README.md), dazu eine Seite, mit der Sie Gäste
 [am PC ansehen](guests/README.md#am-pc-ansehen) und schreiben können. Dort ist auch Platz für einen eigenen: Wie Sie ihn
 schicken, steht auf der Seite.

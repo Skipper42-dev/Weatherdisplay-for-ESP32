@@ -4,8 +4,8 @@ from book import *
 META = {
     "title": "Weather display",
     "subtitle": "User manual",
-    "version": "3.12",
-    "issued": "issued 29 December 2026",
+    "version": "3.13",
+    "issued": "issued 30 December 2026",
     "author": "Weather display",
     "footer": "Weather display · User manual · Version %s",
     "page": "Page %d",
@@ -1465,7 +1465,7 @@ DOC = [
       "password, for instance. You do not need the setup WiFi from chapter {wifi} for this."),
     FIG("wifi", width=481.9),
     STEPS([
-        "Under “Network” choose the WiFi from the list; the bars show the signal strength. If it is "
+        "Under “Network” choose the WiFi from the list of up to 32 names; the bars show the signal strength. If it is "
         "missing, click “Search again”. Enter a hidden WiFi by hand under “Network name (SSID)”.",
         "Enter the WiFi password. If the field stays empty, the stored password remains valid for the"
         " same WiFi; for a different WiFi, empty means an open WiFi without a password.",
@@ -1868,9 +1868,14 @@ DOC = [
           "The Elecrow CrowPanel with ESP32-S3 now shows the weather sky (4.1) and its guests (4.8) too. The memory for it comes from "
           "the rain radar: 20 instead of 25 minutes on this display (5.1). Nothing changes on the other displays. Coming from 3.10 or "
           "later, only the firmware is needed. An empty board can now be installed from the browser (7.2). New is "
-          "the description of how to connect the sensor for the indoor climate (2.8). For Home Assistant there is a ready-made dashboard (6.3). "
-          "Since 30 December the file littlefs.bin brings seven more guests (4.8). The Elecrow CrowPanel Advanced of 9 "
-          "inches with ESP32-P4 runs with the same firmware as the one of 7 inches (6.1, 7.1)."]],
+          "the description of how to connect the sensor for the indoor climate (2.8). For Home Assistant there is a ready-made dashboard (6.3)."],
+         ["3.13",
+          "30 December 2026",
+          "Seven more guests: Noah’s Ark, dolphin, polar bear, cow, fish roll, counting sheep and sheep in woolly jumpers (4.8). "
+          "Eight others now lean the right way in both directions. The search for networks on the status page takes "
+          "about three seconds, until now often much longer (6.4). There and in the setup up to 32 WiFi networks can be chosen "
+          "from, not 24. The Elecrow CrowPanel Advanced of 9 inches with ESP32-P4 runs with the same firmware as the one of 7 "
+          "inches (6.1, 7.1). The guests need the file littlefs.bin as well (7.1)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

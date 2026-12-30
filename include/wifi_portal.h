@@ -9,6 +9,10 @@
 
 #include <Arduino.h>
 
+/*  Networks in a list to choose from, in the portal and on the status page: names, each
+ *  counted once however many access points have it, the strongest first. */
+#define WIFI_LIST_MAX  32
+
 /*  Progress reporting, so the caller can put it on whatever display it has.
  *  `title` names the phase; the three lines are details and may be empty. */
 typedef void (*wifi_ui_cb)(const char *title, const char *l1,

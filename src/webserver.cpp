@@ -2211,7 +2211,7 @@ static void wifi_list_poll(void)
 {
   if (wifi_scanning && WiFi.scanComplete() != WIFI_SCAN_RUNNING) {
     wifi_scanning = false;
-    wifi_list_ms  = millis() | 1;
+    wifi_list_ms  = stamp_ms();
   }
   if (wifi_list_ms && millis() - wifi_list_ms > WIFI_LIST_MS) {
     wifi_list_ms = 0;
@@ -2246,7 +2246,7 @@ static void web_wifi_get(void)
   if (n > 0) {
     /*  Each name once, at its strongest: a mesh or a repeater shows the same
      *  SSID several times. The driver returns them strongest first. */
-    for (int i = 0, shown = 0; i < n && shown < 24; i++) {
+    for (int i = 0, shown = 0; i < n && shown < WIFI_LIST_MAX; i++) {
       String s = WiFi.SSID(i);
       if (!s.length()) continue;
       bool dup = false;

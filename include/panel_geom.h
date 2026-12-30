@@ -59,8 +59,8 @@
 #error "BOARD_CROWPANEL7 and BOARD_LCD_7C are two different boards: set one of them"
 #endif
 
-/*  PANEL_DSI1024: 1024 x 600 over MIPI DSI, so far Elecrow's CrowPanel Advanced 7" with an
- *  ESP32-P4 (docs/P4_PORT_PLAN.md). Its boards V1.x and V2.0 have different revisions of the
+/*  PANEL_DSI1024: 1024 x 600 over MIPI DSI, so far Elecrow's CrowPanel Advanced 7" and 9"
+ *  with an ESP32-P4 (docs/P4_PORT_PLAN.md). Their boards V1.x and V2.0 have different revisions of the
  *  chip, and a firmware for one does not start on the other: BOARD_P4_V1 stands for the
  *  first, and the check before an update tells them apart (PANEL_BOARD). */
 #if defined(BOARD_P4_V1) && !defined(PANEL_DSI1024)

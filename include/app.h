@@ -46,7 +46,7 @@ extern const char BUILD_TIME[];
 /*  The version, "3.3 (98f00db+)": the number is raised by hand for each delivery and goes
  *  with that of the manuals; behind it the commit the build was made from, "+" if the
  *  source had changed since (tools/gzip_webui.py). FW_TEXT is in src/build_time.cpp. */
-#define FW_VERSION  "3.12"
+#define FW_VERSION  "3.13"
 extern const char FW_TEXT[];
 
 /*--------------------------------------------------------------------------------------
@@ -297,6 +297,10 @@ void web_loop(void);
  *  web handlers, and for anything else that wants the display restarted cleanly
  *  from the task that is allowed to do it. */
 void web_restart_in(uint32_t ms, const char *why);
+
+/*  millis() for a time stamp whose 0 means "none": now or 1 ms ago, never 0 and never ahead.
+ *  A stamp that is 1 ms ahead makes `millis() - stamp` four billion, long over any limit. */
+static inline uint32_t stamp_ms(void) { return (millis() - 1) | 1; }
 
 /*  Every restart the firmware wants goes through here: the next start's log then says why,
  *  also when the RTC watchdog had to finish it (main.cpp). `why` is a word or two, at most

@@ -4,8 +4,8 @@ from book import *
 META = {
     "title": "Wetterdisplay",
     "subtitle": "Bedienungsanleitung",
-    "version": "3.12",
-    "issued": "Ausgabe vom 29. Dezember 2026",
+    "version": "3.13",
+    "issued": "Ausgabe vom 30. Dezember 2026",
     "author": "Wetterdisplay",
     "footer": "Wetterdisplay · Bedienungsanleitung · Version %s",
     "page": "Seite %d",
@@ -1521,7 +1521,7 @@ DOC = [
       "brauchen Sie dafür nicht."),
     FIG("wifi", width=481.9),
     STEPS([
-        "Wählen Sie unter „Netzwerk“ das WLAN aus der Liste; die Balken zeigen die Empfangsstärke. "
+        "Wählen Sie unter „Netzwerk“ das WLAN aus der Liste mit bis zu 32 Namen; die Balken zeigen die Empfangsstärke. "
         "Fehlt es, tippen Sie auf „Neu suchen“. Ein verstecktes WLAN tragen Sie unter „Netzwerkname "
         "(SSID)“ von Hand ein.",
         "Geben Sie das WLAN-Passwort ein. Bleibt das Feld leer, gilt beim selben WLAN das "
@@ -1970,9 +1970,14 @@ DOC = [
           "Das Elecrow CrowPanel mit ESP32-S3 zeigt jetzt auch den Wetterhimmel (4.1) und seine Gäste (4.8). Der Speicher dafür kommt "
           "vom Regenradar: 20 statt 25 Minuten auf diesem Display (5.1). Auf den anderen Displays ändert sich nichts. Wer 3.10 oder "
           "neuer hat, braucht nur die Firmware. Ein leeres Board lässt sich jetzt im Browser bespielen (7.2). Neu "
-          "beschrieben ist, wie der Sensor für das Raumklima angeschlossen wird (2.8). Für Home Assistant gibt es ein fertiges Dashboard (6.3). "
-          "Seit dem 30. Dezember bringt die Datei littlefs.bin sieben weitere Gäste mit (4.8). Das Elecrow CrowPanel Advanced mit 9 "
-          "Zoll und ESP32-P4 läuft mit derselben Firmware wie das mit 7 Zoll (6.1, 7.1)."]],
+          "beschrieben ist, wie der Sensor für das Raumklima angeschlossen wird (2.8). Für Home Assistant gibt es ein fertiges Dashboard (6.3)."],
+         ["3.13",
+          "30. Dezember 2026",
+          "Sieben weitere Gäste: Arche Noah, Delfin, Eisbär, Kuh, Fischbrötchen, Schäfchen zählen und Schafe im Strickpulli "
+          "(4.8). Acht andere neigen sich jetzt in beiden Richtungen richtig. Die Netzsuche auf der Statusseite "
+          "dauert nur noch etwa drei Sekunden, bisher oft viel länger (6.4). Zur Auswahl stehen dort und bei der Einrichtung "
+          "bis zu 32 statt 24 WLANs. Das Elecrow CrowPanel Advanced mit 9 Zoll und ESP32-P4 läuft mit derselben Firmware wie "
+          "das mit 7 Zoll (6.1, 7.1). Für die Gäste braucht es auch die Datei littlefs.bin (7.1)."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================

@@ -1,9 +1,10 @@
 /*======================================================================================
- *  The MIPI DSI board - Elecrow CrowPanel Advanced 7", ESP32-P4, 1024 x 600
+ *  The MIPI DSI boards - Elecrow CrowPanel Advanced 7" and 9", ESP32-P4, 1024 x 600
  *
  *  Included by panel.cpp, and only there, when PANEL_DSI1024 is defined.
  *
- *  On the glass since 23 Dec 2026, on a board V1.3. Pins are read from Elecrow's examples and
+ *  On the glass since 23 Dec 2026 on the 7", board V1.3, and since 30 Dec, unchanged, on the
+ *  9", board V1.2. Pins are read from Elecrow's examples and
  *  the hardware guide of board V1.2 (docs/P4_PORT_PLAN.md has the sources and what was
  *  measured); the display part is the same for V1.0, V1.2 and V2.0 there. The timing is the
  *  panel's datasheet's.
