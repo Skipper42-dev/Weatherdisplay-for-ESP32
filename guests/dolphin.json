@@ -1,0 +1,139 @@
+{
+  "format": 1,
+  "id": "dolphin",
+  "name": { "de": "Delfin mit Nachwuchs", "en": "Dolphin and calf" },
+  "note": {
+    "de": "Eine Flosse umkreist die Quietscheente, aber es ist gar kein Hai. Der Delfin springt über die Uhr. Sein Junges will das auch, und die Ente fliegt trotzdem.",
+    "en": "A fin circles the rubber duck, but it is no shark. The dolphin leaps over the clock. Its calf wants to do that too, and it is the duck that flies."
+  },
+
+  "when": { "sky": ["rain"], "rain": [2, null], "wind": [0, 7] },
+  "weight": 3,
+  "peak": { "dates": ["03-01..05-31"], "weight": 5 },
+
+  "start": {
+    "d": "rnd(0, 1) < 0.5 ? 1 : -1",
+    "pond": "rnd(104, 110)", "big": 1.22, "small": 0.8,
+    "tj": 13.2, "tw": 3.2, "tc": 20.2, "tf": "tc + 1.15", "tl": "tf + 1.62", "leave": "tl + 5",
+    "ink": "#1c2430"
+  },
+  "functions": {
+    "to_x(u)": "d > 0 ? u : W - u",
+    "part(u)": "u - floor(u)",
+    "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)",
+    "ring(u, s, a)": "s > 0 && s < 2.6 ? a * (1 - s / 2.6) * max(0, 1 - ((abs(u) - 60 * s) / 24) * ((abs(u) - 60 * s) / 24)) : 0",
+    "sea(u)": "H + 46 - 63 * (smooth(0, 1.8, t) - smooth(leave, leave + 2, t)) + 1.3 * sin(6 * u + 80 * t) + 0.9 * sin(11 * u - 55 * t) - (t < tj ? 0 : t < tj + tw ? ring(u - 62, t - tj, 4) : t < tf ? ring(u - W + 62, t - tj - tw, 6) : ring(u - 70, t - tf, 11))",
+    "leap_x(s)": "62 + (W - 124) * (s - tj) / tw",
+    "leap_y(s)": "760 * (s - tj) / tw * (1 - (s - tj) / tw)"
+  },
+  "each": {
+    "a": "360 * (t - 1.7) / 3.3 + 180",
+    "fin": "from(2, 2.9, 7.9, 8.6)",
+    "hello": "from(9, 9.7, 11.5, 12.2)",
+    "p": "(t - tj) / tw",
+    "proud": "from(18.2, 19, leave + 3, leave + 4)",
+    "gaze": "from(14, 14.7, 18.7, 19.4)",
+    "q": "(t - tc) / 1.15",
+    "fly": "clamp(t - tf - 0.12, 0, 1.5)",
+    "rise": "smooth(tf + 0.7, tl - 0.05, t)",
+    "nose": "80 + 5 * sin(140 * (t - tl)) * linear(tl, tl + 1, t)",
+    "calf_y": "-46 + 41 * rise - 6 * from(tl - 0.05, tl + 0.1, tl + 0.1, tl + 0.6)",
+    "left": "from(9.1, 9.3, 13.5, 13.8) + from(tc - 0.6, tc - 0.4, tf + 0.3, tf + 0.5)",
+    "turned": "t < 8.6 ? clamp(3 * cos(a), -1, 1) : 1 - 2 * left",
+    "fright": "from(9.2, 9.35, 9.35, 9.6)"
+  },
+  "end": "t > leave + 2.1",
+
+  "parts": {
+    "dolphin": {
+      "note": "Beak at 34, tail at -31. c bends it, belly inwards. shut 1 squeezes the eye, gape opens the beak, k 1 is the calf.",
+      "with": ["c", "beat", "flap", "shut", "gape", "k"],
+      "draw": [
+        { "at": [-30.5, "-9.4 * c"], "turn": "34 * c + beat", "group": [
+          { "fill": [3, 1.4, -3, 2.2, -7, 6.4, -11, 7.4, -9, 1.4, -10.4, -4.6, -6.8, -4.2, -3, -1.8, 3, -1.4], "round": 2, "color": ["k ? #b4d6f0 : #8db2d6", "k ? #86b2d4 : #5c82a8"] } ] },
+        { "fill": [4, 9, 0.4, 13.8, -7, 17.6, -5.2, 12, -6.8, 7.4], "round": 2, "color": ["k ? #b4d6f0 : #8db2d6", "k ? #92bbdb : #6a92b8"] },
+        { "at": [11, "-5 - c"], "turn": "20 - 0.6 * flap", "group": [ { "fill": [2.4, 0, -1, -6, -6.6, -9.6, -6.4, -5, -3, 0.6], "round": 2, "color": "k ? #86b2d4 : #54789c" } ] },
+        { "fill": [34, "0.9 - 11.6 * c", 29.4, "2 - 8.6 * c", 26.6, "2.7 - 7.1 * c", 24.6, "6.2 - 6 * c", 18.5, "8.6 - 3.4 * c", 8, "9.6 - 0.6 * c", -5, "8.2 - 0.2 * c", -17, "4.8 - 2.9 * c", -26, "2 - 6.8 * c", -31.5, "1.1 - 9.9 * c", -31.5, "-1.1 - 9.9 * c", -24, "-2.6 - 5.8 * c", -12, "-5.6 - 1.4 * c", 2, -8, 14, "-7.4 - 2 * c", 22, "-4.8 - 4.8 * c", 27.4, "-1.8 - 7.5 * c", 33.8, "-0.8 - 11.4 * c"], "round": 2, "color": ["k ? #c8e6fa : #a8cbec", "k ? #9cc6e4 : #769fc8"] },
+        { "fill": [33, "-0.4 - 11 * c", 27, "-0.7 - 7.3 * c", 19, "-1.6 - 3.6 * c", 6, "-2.8 - 0.4 * c", -10, "-3.8 - c", -22, "-2.3 - 4.8 * c", -12, "-5.6 - 1.4 * c", 2, -8, 14, "-7.4 - 2 * c", 22, "-4.8 - 4.8 * c", 27.4, "-1.8 - 7.5 * c"], "round": 3, "color": ["#f4f8fc", "#c9d6e4"] },
+        { "if": "gape > 0.03", "at": [25, "-0.8 - 6.2 * c"], "turn": "-26 * c", "group": [
+          { "fill": [-0.6, 0.6, 8.6, 0.8, "8 * cos(26 * gape)", "-8 * sin(26 * gape)"], "color": "#d8707c" },
+          { "at": [0, 0], "turn": "-26 * gape", "group": [ { "fill": [-1, 0.2, 8.2, 0.4, 8, -1, 3, -2.2, -2, -2.4], "round": 2, "color": ["#f4f8fc", "#c9d6e4"] } ] } ] },
+        { "line": [33.4, "-0.1 - 11.2 * c", 28, "-0.4 - 7.8 * c", 24.6, "-0.2 - 6 * c", 22.4, "1.1 - 5 * c"], "round": 3, "width": 0.8, "color": "#32485f" },
+        { "if": "shut < 0.5", "group": [
+          { "oval": [20.8, "3.8 - 4.3 * c", "1.9 + 0.5 * k", "2.2 + 0.6 * k"], "color": "#ffffff" },
+          { "oval": [21.4, "3.8 - 4.3 * c", "1.2 + 0.3 * k", "part(t / 3.1 + 0.4 * k) > 0.95 ? 0.3 : 1.5 + 0.4 * k"], "color": "ink" },
+          { "oval": [21.9, "4.6 - 4.3 * c", 0.5, 0.5], "color": "#ffffff" } ] },
+        { "if": "shut >= 0.5", "line": [19.4, "5.4 - 4.3 * c", 22.4, "3.9 - 4.3 * c", 19.4, "2.6 - 4.3 * c"], "width": 1, "color": "ink" },
+        { "line": [12, "-4.6 - 1.4 * c", "9 - 0.05 * flap", "-9 - 0.06 * flap", "3 - 0.03 * flap", "-13 + 0.14 * flap"], "round": 3, "width": 3.4, "color": ["k ? #9cc6e4 : #769fc8", "k ? #86b2d4 : #5c82a8"] }
+      ]
+    },
+    "duck": {
+      "draw": [
+        { "fill": [-7, 5, -11.6, 8.4, -10, 1.6, -7.4, -2.4, -2, -4, 5, -3.6, 8.8, 0.4, 7.4, 4.4, 2, 4, -3, 4], "round": 2, "color": ["#ffd83c", "#e0a018"] },
+        { "fill": [-5.6, 3, -7.6, 0.4, -3, -1.4, 2.4, 0.2, 0.6, 2.8], "round": 2, "color": ["#ffe678", "#eab42a"] },
+        { "at": [3.4, 8.6], "scale": ["turned < 0 ? min(-0.3, turned) : max(0.3, turned)", 1], "group": [
+          { "fill": [3.6, 1.6, 9.2, 0.8, 9.6, -0.8, 3.6, -2.2], "round": 2, "color": ["#ff8a2c", "#d8601a"] },
+          { "oval": [0.6, 0, 5.2, 4.9], "color": ["#ffe04e", "#eaae20"] },
+          { "oval": [2.6, 1.5, "1.5 + 0.7 * fright + (fly > 0 && fly < 1.5 ? 0.6 : 0)", "1.7 + 0.7 * fright + (fly > 0 && fly < 1.5 ? 0.6 : 0)"], "color": "#ffffff" },
+          { "oval": [3.1, 1.4, 0.9, 1.1], "color": "ink" } ] }
+      ]
+    },
+    "shark": {
+      "note": "The fin on its way round, at the back or in front of the duck.",
+      "draw": [
+        { "at": ["to_x(pond + 46 * cos(a))", "sea(pond + 46 * cos(a)) + 1 + 7 * max(0, sin(a))"], "scale": ["-d * (1.6 + 0.25 * sin(a)) * (sin(a) < 0 ? min(-0.25, sin(a)) : max(0.25, sin(a)))", "-fin * (1.6 + 0.25 * sin(a))"], "group": [
+          { "fill": [10, -1, 4, 7, -5.4, 15.6, -3.4, 8, -5.8, -1], "round": 2, "color": ["#a8c8e6", "#5c82a8"] } ] },
+        { "times": 7, "as": "i", "set": { "b": "a - 9 * i" }, "repeat": [
+          { "oval": ["to_x(pond + 46 * cos(b))", "sea(pond + 46 * cos(b)) + 1.6 + 7 * max(0, sin(b))", "5.4 - 0.4 * i", 1.4], "color": "#f2f8fc", "alpha": "fin * (0.75 - 0.1 * i)" } ] }
+      ]
+    },
+    "spray": {
+      "with": ["u", "s", "v", "k"],
+      "set": { "level": "s > 0 && s < 2 ? sea(u) : 0" },
+      "draw": [
+        { "if": "s > 0 && s < 2", "times": 18, "as": "i", "set": { "h": "v * (0.45 + 0.6 * hash(i + k)) * s - 74 * s * s" }, "repeat": [
+          { "if": "h > -3", "oval": ["to_x(u + (hash(i + k + 20) - 0.5) * v * 0.8 * s)", "level - h", "0.9 + 1.5 * hash(i + k + 40)", "1.1 + 1.6 * hash(i + k + 40)"], "color": "#eaf4fa", "alpha": 0.88 } ] }
+      ]
+    },
+    "crown": {
+      "with": ["u", "s", "h"],
+      "draw": [
+        { "if": "s > 0 && s < 0.85", "at": ["to_x(u)", "sea(u) + 1"], "scale": [1, "-h * sin(212 * s)"], "group": [
+          { "fill": ["-17 - 8 * s", 0, "-26 - 24 * s", 1, "-15 - 6 * s", 0.5, "-9 - 8 * s", 0.86, -2, 0.42, "6 + 6 * s", 0.95, "13 + 5 * s", 0.5, "25 + 24 * s", 0.9, "17 + 8 * s", 0, 10, 0.03, 0, 0.03, -10, 0.03], "round": 3, "color": ["#ffffff", "#b4d2e4"], "alpha": "0.85 - 0.9 * s" } ] }
+      ]
+    }
+  },
+
+  "draw": [
+    { "note": "u runs with the leap, drawn to the right, y up. The leap starts at tj and takes tw, the calf hops at tc and is flat at tf, the duck is on its beak at tl.",
+      "if": "fin > 0.01 && sin(a) < 0", "use": "shark" },
+
+    { "if": "hello > 0", "at": ["to_x(pond - 45)", "sea(pond - 45) + 44 - 42 * hello"], "scale": ["d * big", "-big"], "turn": "(60 + 5 * sin(400 * t) * from(10, 10.2, 11.2, 11.4))", "group": [
+      { "use": "dolphin", "with": { "c": 0.15, "beat": 0, "flap": "30 * sin(300 * t)", "shut": 0, "gape": "from(10, 10.2, 11.2, 11.4) * (0.6 + 0.4 * sin(800 * t))", "k": 0 } } ] },
+    { "if": "p > -0.13 && p < 1.13", "at": ["to_x(leap_x(t))", "H - 17 - leap_y(t)"], "scale": ["d * big", "-big"], "turn": "atan2(760 * (1 - 2 * p), W - 124)", "group": [
+      { "use": "dolphin", "with": { "c": 0.55, "beat": "16 * sin(420 * t)", "flap": 10, "shut": 0, "gape": "0.7 * from(tj + 0.9, tj + 1.2, tj + 2, tj + 2.3)", "k": 0 } } ] },
+    { "if": "proud > 0", "at": ["to_x(W - 76)", "sea(W - 76) + 44 - 41 * proud"], "scale": ["-d * big", "-big"], "turn": "(58 + 6 * sin(360 * t) * from(tl + 0.3, tl + 0.6, leave, leave + 1))", "group": [
+      { "use": "dolphin", "with": { "c": 0.15, "beat": 0, "flap": "46 * sin(620 * t) * from(tl + 0.3, tl + 0.6, leave, leave + 1)", "shut": 0, "gape": "0.8 * from(tl + 0.3, tl + 0.6, leave, leave + 1)", "k": 0 } } ] },
+
+    { "if": "gaze > 0", "at": ["to_x(72)", "sea(72) + 32 - 30 * gaze"], "scale": ["d * small", "-small"], "turn": "(48 + 26 * from(14.4, 15, 15.6, 16.6))", "group": [
+      { "use": "dolphin", "with": { "c": 0.1, "beat": 0, "flap": "14 * sin(200 * t)", "shut": 0, "gape": "from(14.6, 14.9, 16.8, 17.2)", "k": 1 } } ] },
+    { "if": "q > -0.25 && q < 1.5", "at": ["to_x(24 + 42 * min(q, 1))", "H - 16 - (q < 1 ? 132 * q * (1 - q) : -50 * (q - 1))"], "scale": ["d * small", "-small"], "turn": "mix(44, -3, smooth(0, 0.65, q))", "group": [
+      { "use": "dolphin", "with": { "c": "mix(0.3, -0.35, smooth(0.2, 0.8, q))", "beat": "30 * sin(1100 * t)", "flap": "60 * sin(1300 * t)", "shut": "q > 0.62 ? 1 : 0", "gape": "q > 0.3 && q < 0.62 ? 0.8 : 0", "k": 1 } } ] },
+    { "if": "rise > 0", "at": ["to_x(pond - 4.7)", "sea(pond) - calf_y"], "scale": ["d * small", "-small"], "turn": "nose", "group": [
+      { "use": "dolphin", "with": { "c": 0, "beat": 0, "flap": "26 * sin(260 * t)", "shut": 0, "gape": 0, "k": 1 } } ] },
+
+    { "at": ["to_x(t < tl ? pond : pond - 4.7 + 34 * small * cos(nose))", "sea(pond) - (t < tl ? 0.6 + 124 * fly - 74 * fly * fly + 7 * fright : calf_y + 34 * small * sin(nose) + 3)"], "scale": ["1.12 * d", -1.12], "turn": "(240 * fly + (fly > 0 ? 7 * sin(210 * t) : 5 * sin(130 * t) + 3 * fin * sin(1500 * t)))", "group": [ { "use": "duck" } ] },
+
+    { "fill": [ { "v": [0, 540, 33], "x": "to_x(v)", "y": "sea(v)" }, "to_x(550)", "H + 2", "to_x(0)", "H + 2" ], "color": ["#6d9fb8", "#234a63"], "alpha": 0.86 },
+    { "line": [ { "v": [0, 540, 33], "x": "to_x(v)", "y": "sea(v) + 0.4" } ], "width": 1.2, "color": "#cfe3ee" },
+    { "times": 6, "as": "i", "set": { "s": "0.93 * t + 0.31 * i", "k": "part(s)", "u": "hash(17 * floor(s) + i) * W" }, "repeat": [
+      { "line": [ { "v": [0, 360, 8], "x": "to_x(u) + (1 + 7 * k) * cos(v)", "y": "sea(u) + 7 + 0.22 * (1 + 7 * k) * sin(v)" } ], "width": 0.6, "color": "#eef5fa", "alpha": "0.8 * (1 - k)" } ] },
+    { "if": "fin > 0.01 && sin(a) >= 0", "use": "shark" },
+
+    { "times": 9, "as": "i", "set": { "e": "tj + 0.25 + 0.27 * i", "s": "t - e" }, "repeat": [
+      { "if": "s > 0 && s < 1.5 && leap_y(e) > 74 * s * s", "oval": ["to_x(leap_x(e) - 14 + 60 * s)", "H - 17 - leap_y(e) + 74 * s * s", 1.1, 1.5], "color": "#eaf4fa", "alpha": 0.85 } ] },
+    { "use": "crown", "with": { "u": 62, "s": "t - tj", "h": 20 } }, { "use": "spray", "with": { "u": 62, "s": "t - tj", "v": 80, "k": 0 } },
+    { "use": "crown", "with": { "u": "W - 62", "s": "t - tj - tw", "h": 24 } }, { "use": "spray", "with": { "u": "W - 62", "s": "t - tj - tw", "v": 95, "k": 60 } },
+    { "use": "crown", "with": { "u": 70, "s": "t - tf", "h": 40 } }, { "use": "spray", "with": { "u": 70, "s": "t - tf", "v": 130, "k": 120 } }, { "use": "spray", "with": { "u": 70, "s": "t - tf - 0.06", "v": 90, "k": 180 } }
+  ]
+}

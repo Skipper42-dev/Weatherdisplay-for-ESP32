@@ -45,6 +45,7 @@ Die mitgelieferten Gäste aus Dateien sind schon darin. Wie flüssig ein Gast l�
 | | |
 |---|---|
 | <img src="pictures/ark.webp" width="332" alt="Arche Noah"> | **Arche Noah**<br>Regen · Wind bis 8 Bft · Regen ab 8 mm/h<br>*Nur bei richtigem Starkregen. Der Elefant pumpt das Wasser hinaus, zwei Giraffen schauen aus dem Dach, und zwei Pinguine, die zu spät kamen, paddeln im Zuber hinterher.*<br>[ark.json](ark.json), 11,3 kB |
+| <img src="pictures/dolphin.webp" width="332" alt="Delfin mit Nachwuchs"> | **Delfin mit Nachwuchs**<br>Regen · Wind bis 7 Bft · Regen ab 2 mm/h<br>*Eine Flosse umkreist die Quietscheente, aber es ist gar kein Hai. Der Delfin springt über die Uhr. Sein Junges will das auch, und die Ente fliegt trotzdem.*<br>[dolphin.json](dolphin.json), 11,9 kB |
 | <img src="pictures/ice-fishing.webp" width="332" alt="Eisbär beim Eisangeln"> | **Eisbär beim Eisangeln**<br>klar oder wolkig oder bedeckt · in der Nacht · bis -5 °C · Wind bis 6 Bft<br>*Er nickt über der Angel ein, etwas beißt an, und es ist ein Stiefel. Er passt. Das sieht sich auch der Fisch an.*<br>[ice-fishing.json](ice-fishing.json), 10,6 kB |
 | <img src="pictures/geschenk.webp" width="332" alt="Geschenk am Fallschirm"> | **Geschenk am Fallschirm**<br>trocken · Wind bis 5 Bft · 1. Dezember bis 26. Dezember<br>[geschenk.json](geschenk.json), 1,6 kB |
 | <img src="pictures/himmelslaternen.webp" width="332" alt="Himmelslaternen"> | **Himmelslaternen**<br>klar oder wolkig · in der Nacht · Wind bis 3 Bft<br>[himmelslaternen.json](himmelslaternen.json), 0,9 kB |
