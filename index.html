@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weatherdisplay for ESP32 – Installation</title>
+<meta name="description" content="Install the weather display on an ESP32-S3 or ESP32-P4 touch panel from the browser, over USB.">
+<!-- made by tools/web_install/build.py: do not edit the result, edit tools/web_install/page.html -->
+<script type="importmap">{"integrity": {"https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/cdc-acm-CgpHa-zp.js": "sha256-rQ8geARWexn/oLxn/o6zLYxa2zGfmM6q8vLDKsHzeTY=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/ch34x-O7hnS6Rn.js": "sha256-W8CikgeIMFEUHWR8Dp0xpyD/HRQPpKMFsM4Q2ckURZk=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/cp210x-CD3hAcBr.js": "sha256-ISZHcS+y+/m18rIN12wZmvGed/eaAPHIf2MDEQjRpr8=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32-BlyKoTgy.js": "sha256-s5gsiWMJLumiTwfU5l62C02/x5kT8mAd7PQ9PXRmy+o=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32c2-Bmu-jpVE.js": "sha256-ofJPws51fPgXFd61fZ7s5HQJNIFvclPt2BLjfPlU23U=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32c3-81Rr-aQE.js": "sha256-b6uBmXeZcrL1u8IspvH+u5LxZRP9lv6hRntJqQ8rIrM=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32c5-Bq6mXcb5.js": "sha256-qYgep403QrcDrt/c5i9cY/OR+3LD6MSS86DvkyU7OOs=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32c6-yQoBKrxY.js": "sha256-mkfpjcPg4emiEZDWp/+8Mgsc6G0qqnEu1qotaMVWGpQ=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32c61-DmDn041x.js": "sha256-7+PNsbGBSvdArwbJgJy1P9SMoZ/JGvBNdUaV/Jfv4Iw=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32h2-B8bZhHv5.js": "sha256-MJmsx7oDJBnYmwDAbBg1W1BD3WztW8ZquyE1aY0B5r0=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32h4-KyNsS-mo.js": "sha256-mzr/bEGSvHpDVpnfFAIh62M27IimR+Y6Cp8vy2aFwEk=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32p4-o74i42i3.js": "sha256-GcBdiKRGZsnCbfrNEhH/QCpQ5KA6GMTPy5NU+O4jzvA=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32p4-rev1-DEdUM_9Q.js": "sha256-BWATqzS4nkuKovp/dMDv955oU2CJfoAnhM0PIqR/2XU=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32s2-O1Tyu6IT.js": "sha256-l2cHYpcHRh0LojpiN7JBMZSikMx+tszMkenNzsqrBsE=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32s3-WXxMoV8x.js": "sha256-KY8xtad6m99C/AnOlam2eoRkeaYSkBWtWy45qSvN0bg=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp32s31-Ef8NLP2_.js": "sha256-YrD8gcfU+qhsey2og9sLas33BiOYRBss4H2c0qmw+PQ=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/esp8266-DsDItw_h.js": "sha256-NBVN8pTut3AZWKckQpiBO8GcuXlxPjGivQBKQ7ACzOc=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/ftdi-E6n0R6W9.js": "sha256-7pw+oEmdtg5Mzid66PB/2e3WlfSCfsvlRGIehKC76YE=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/index-rScOpSrP.js": "sha256-tgOpIRqOd7/EPJMHgdnTL1xReKbBkIEFfDMVlMpOZ6Y=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/install-button.js": "sha256-aDiHXPCNowImNQ5KCcR2E/CNw1FztTRyMauSsLQG8OM=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/install-dialog-ChRWE6GU.js": "sha256-6vpjI08Jd5OAyiQhwckeLNTb8+w3WgfRRUH3XzF6wlo=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/no-port-picked-DPUnbpty.js": "sha256-p/bcymxYd6EIntzcYpXkeQBmFEpYbi1VoWMtDEXeOs0=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/port-3AmrEwYL.js": "sha256-ok+81EVc3fiBPbVJgwfibwIS4EyhPazvevwdsdFCuSE=", "https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/styles-BiOOVrm2.js": "sha256-B3JsevUupkrhpYRy9lAFCdK2ushFbaoE5OyO3Wx+2BQ="}}</script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/install-button.js" integrity="sha256-aDiHXPCNowImNQ5KCcR2E/CNw1FztTRyMauSsLQG8OM=" crossorigin="anonymous" onerror="document.documentElement.dataset.tool='failed'"></script>
+<style>
+:root{color-scheme:dark;--bg:#14171c;--card:#1d2229;--line:#2d343d;--text:#e8ebef;--soft:#aab3bd;--blue:#3aa0d8;--sky:#9fd0ee;--warn:#f0b64a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+main{max-width:940px;margin:0 auto;padding:20px 18px 40px}
+a{color:var(--sky)}a:hover{color:#fff}
+h1{font-size:28px;line-height:1.2;margin:0 0 10px}h2{font-size:19px;margin:0 0 12px;display:flex;gap:12px;align-items:center}
+h3{font-size:13px;margin:16px 0 8px;color:var(--soft);font-weight:600}
+p{margin:0 0 10px}p:last-child,.note p,.bad p,[data-for] p,footer p{margin-bottom:0}
+html[lang=de] .en,html[lang=en] .de{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px;color:var(--soft);font-size:14px}
+.lang{display:flex;gap:6px}.lang button{font:inherit;color:inherit;background:none;border:1px solid #3a434e;border-radius:5px;padding:4px 10px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#24506b;border-color:var(--blue);color:#fff}
+.hero{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:center;margin-bottom:22px}
+.hero img{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}.hero p{color:#cfd6dd}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-top:16px}
+.no{flex:none;width:30px;height:30px;border-radius:50%;background:#24506b;color:#fff;font-size:16px;display:grid;place-items:center}
+.note{border-left:4px solid var(--warn);background:#2a2519;border-radius:6px;padding:12px 16px;margin-top:16px}
+.boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.b{position:relative;display:block;border:1px solid #3a434e;border-radius:8px;padding:11px 14px 11px 42px;cursor:pointer;background:#171b21}
+.b:hover{border-color:#6b7887}.b input{position:absolute;left:14px;top:16px;margin:0;width:16px;height:16px;accent-color:var(--blue)}
+.b b{display:block;line-height:1.35}.b span{display:block;color:var(--soft);font-size:14px}
+.b:has(input:checked){border-color:var(--blue);background:#1b2d3a}
+.b:has(input:focus-visible),button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #8fd3ff;outline-offset:2px}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin:4px 0 14px}
+.go button.main{font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;color:#fff;background:#1f7fb5;border:0;border-radius:8px;padding:14px 26px;cursor:pointer}
+.go button.main:hover{background:#2a93cd}.go button.main:disabled{background:#2f3740;color:#8d97a2;cursor:not-allowed}
+#chosen{color:var(--soft);font-size:15px}
+.bad{border:1px solid #8a3c3c;background:#331f20;border-radius:6px;padding:10px 14px}
+ol,ul{margin:0;padding-left:22px}li{margin:0 0 7px}li:last-child{margin:0}
+code{background:#0f1317;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:14px}
+q.ui{quotes:none;font-weight:600;color:#fff}
+details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{border-top:0;padding-top:0}details:last-of-type{padding-bottom:0}
+summary{cursor:pointer;font-weight:600}details p{margin:8px 0 2px;color:#cfd6dd}
+footer{margin-top:24px;color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero img{max-width:460px}h1{font-size:24px}section{padding:16px 14px}}
+</style></head><body><main>
+
+<div class="top"><a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32">Weatherdisplay for ESP32 · GitHub</a>
+<div class="lang" role="group" aria-label="Sprache / Language"><button data-l="de">Deutsch</button><button data-l="en">English</button></div></div>
+
+<div class="hero"><div>
+<h1><span class="de">Das Wetterdisplay im Browser installieren</span><span class="en">Install the weather display from the browser</span></h1>
+<p class="de">Board per USB anschließen, hier auswählen, installieren. Visual Studio Code und PlatformIO brauchen Sie dafür nicht.</p>
+<p class="en">Connect the board over USB, choose it here, install. You need neither Visual Studio Code nor PlatformIO.</p>
+<p><span class="de">Version</span><span class="en">Version</span> <b>3.13.1 (ca9e1f3)</b> · <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/releases"><span class="de">Was ist neu?</span><span class="en">What is new?</span></a></p>
+</div><img class="de" src="img/weather_de.png" width="826" height="506" alt="Wetterseite des Displays"><img class="en" src="img/weather_en.png" width="826" height="506" alt="The display's weather page"></div>
+
+<div class="note">
+<p class="de"><b>Nur für die erste Installation.</b> Dabei wird der ganze Speicher des Boards gelöscht. Läuft das Wetterdisplay schon, spielen Sie neue Versionen <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/README.md#updates">als Zip über seine Statusseite</a> auf: Dann bleiben WLAN, Schlüssel, Einstellungen, Klimaverlauf und eigene Gäste erhalten.</p>
+<p class="en"><b>For the first installation only.</b> It erases all of the board's memory. If the weather display is running already, install new versions <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/README.en.md#updates">as a zip through its status page</a>: that keeps the WiFi, keys, settings, climate history and your own guests.</p>
+</div>
+
+<section><h2><span class="no">1</span><span class="de">Welches Board haben Sie?</span><span class="en">Which board do you have?</span></h2>
+<p class="de">Bitte genau hinsehen: Der Browser erkennt nur den Chip, nicht das Board.</p>
+<p class="en">Please look closely: the browser recognises the chip only, not the board.</p>
+<div id="boards"><h3>Waveshare</h3><div class="boards"><label class="b"><input type="radio" name="board" value="rgb800" data-usb="native"><b>ESP32-S3-Touch-LCD-5 / -7</b><span class="de">5″ oder 7″, 800 × 480. Nicht für die 5B und die 7C</span><span class="en">5″ or 7″, 800 × 480. Not for the 5B and the 7C</span></label><label class="b"><input type="radio" name="board" value="rgb800c" data-usb="native"><b>ESP32-S3-Touch-LCD-7C</b><span class="de">7″, 800 × 480, auch als 7C-BOX</span><span class="en">7″, 800 × 480, also as 7C-BOX</span></label><label class="b"><input type="radio" name="board" value="rgb1024" data-usb="native"><b>ESP32-S3-Touch-LCD-5B</b><span class="de">5″, 1024 × 600</span><span class="en">5″, 1024 × 600</span></label></div><h3>Elecrow</h3><div class="boards"><label class="b"><input type="radio" name="board" value="rgb800e" data-usb="ch340"><b>CrowPanel Advance 7″ (ESP32-S3)</b><span class="de">800 × 480, Platine V1.3 bis V1.5</span><span class="en">800 × 480, board V1.3 to V1.5</span></label><label class="b"><input type="radio" name="board" value="dsi1024p4_v1" data-usb="p4"><b>CrowPanel Advanced 7″ / 9″ (ESP32-P4), V1.x</b><span class="de">1024 × 600, Aufschrift V1.x auf der Platine</span><span class="en">1024 × 600, V1.x printed on the board</span></label><label class="b"><input type="radio" name="board" value="dsi1024p4" data-usb="p4"><b>CrowPanel Advanced 7″ / 9″ (ESP32-P4), V2.0</b><span class="de">1024 × 600, Aufschrift V2.0. Noch auf keinem Board erprobt</span><span class="en">1024 × 600, V2.0 printed on the board. Not tried on a board yet</span></label></div><h3><span class="de">Eigenbau</span><span class="en">Self-made</span></h3><div class="boards"><label class="b"><input type="radio" name="board" value="ili9488" data-usb="native"><b>ESP32-S3 + ILI9488</b><span class="de">480 × 320, 8 Bit parallel, Touch FT6236, Modul N16R8</span><span class="en">480 × 320, 8 bit parallel, touch FT6236, module N16R8</span></label></div></div></section>
+
+<section><h2><span class="no">2</span><span class="de">Per USB anschließen</span><span class="en">Connect it over USB</span></h2>
+<div data-for="none"><p class="de">Wählen Sie zuerst Ihr Board aus.</p><p class="en">Choose your board first.</p></div>
+<div data-for="native" hidden>
+<p class="de">Verbinden Sie das Board mit einem USB-Kabel, das auch Daten überträgt; manche Ladekabel tun das nicht. Hat das Board zwei USB-Buchsen und erscheint an der einen kein Anschluss, nehmen Sie die andere.</p>
+<p class="en">Connect the board with a USB cable that carries data; some charging cables do not. If the board has two USB sockets and no port appears with one of them, use the other.</p></div>
+<div data-for="ch340" hidden>
+<p class="de">Verbinden Sie das CrowPanel mit einem USB-Kabel, das auch Daten überträgt; manche Ladekabel tun das nicht. Windows braucht den <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">Treiber für den CH340</a>, falls kein Anschluss erscheint.</p>
+<p class="en">Connect the CrowPanel with a USB cable that carries data; some charging cables do not. Windows needs the <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">driver for the CH340</a> if no port appears.</p></div>
+<div data-for="p4" hidden>
+<p class="de">Verbinden Sie <b>beide</b> USB-Buchsen, denn der Bildschirm braucht viel Strom. Installiert wird über die Buchse mit dem CH340, die andere liefert nur Strom. Windows braucht den <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">Treiber für den CH340</a>, falls kein Anschluss erscheint.</p>
+<p class="en">Connect <b>both</b> USB sockets, for the screen needs a lot of power. The installation goes through the socket with the CH340, the other one is for power only. Windows needs the <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">driver for the CH340</a> if no port appears.</p></div>
+</section>
+
+<section><h2><span class="no">3</span><span class="de">Installieren</span><span class="en">Install</span></h2>
+<div class="go"><button class="main" id="wait" disabled><span class="de">Installieren …</span><span class="en">Install …</span></button>
+<esp-web-install-button id="tool" hidden><button class="main" slot="activate"><span class="de">Installieren …</span><span class="en">Install …</span></button><span slot="unsupported"></span><span slot="not-allowed"></span></esp-web-install-button>
+<span id="chosen"></span></div>
+<div class="bad" id="nobrowser" hidden>
+<p class="de">Dieser Browser kann nicht auf USB-Geräte zugreifen. Nehmen Sie Chrome, Edge oder Firefox ab Version 151 auf einem PC.</p>
+<p class="en">This browser cannot reach USB devices. Use Chrome, Edge or Firefox 151 or later on a PC.</p></div>
+<div class="bad" id="notool" hidden>
+<p class="de">Das Installationswerkzeug ließ sich nicht laden. Prüfen Sie die Internetverbindung und ob ein Werbeblocker cdn.jsdelivr.net sperrt, und laden Sie die Seite neu.</p>
+<p class="en">The installation tool could not be loaded. Check the internet connection and whether an ad blocker stops cdn.jsdelivr.net, then reload the page.</p></div>
+<ol class="de"><li>Der Browser fragt nach dem Anschluss. Wählen Sie <span data-port="native">den Eintrag, der meist „USB JTAG/serial debug unit“ heißt,</span><span data-port="ch340" hidden>„USB-SERIAL CH340“</span> und klicken Sie auf „Verbinden“.</li>
+<li>Es öffnet sich ein Fenster auf Englisch. Klicken Sie auf <q class="ui">Install Weatherdisplay for ESP32</q> und im nächsten Schritt auf <q class="ui">Install</q>.</li>
+<li>Löschen und Schreiben dauern zusammen einige Minuten. Lassen Sie die Seite so lange im Vordergrund und das Kabel stecken.</li></ol>
+<ol class="en"><li>The browser asks for the port. Choose <span data-port="native">what is mostly called “USB JTAG/serial debug unit”</span><span data-port="ch340" hidden>“USB-SERIAL CH340”</span> and click “Connect”.</li>
+<li>A window opens. Click <q class="ui">Install Weatherdisplay for ESP32</q>, then <q class="ui">Install</q> in the next step.</li>
+<li>Erasing and writing take a few minutes together. Keep this page in the foreground and the cable connected until then.</li></ol>
+</section>
+
+<section><h2><span class="no">4</span><span class="de">Einrichten</span><span class="en">Set it up</span></h2>
+<ol class="de"><li>Das Display startet und öffnet das WLAN <code>Wetterdisplay-Setup</code>, Passwort <code>wetter1234</code>. Verbinden Sie sich damit, zum Beispiel mit dem Handy, und öffnen Sie <code>http://192.168.4.1</code>. Dort wählen Sie Ihr WLAN aus.</li>
+<li>Beim nächsten Start zeigt das Display die Adresse seiner Statusseite. Öffnen Sie sie und tragen Sie unter „Zugangsdaten“ Ihren OpenWeather-Key ein. Ohne ihn gibt es kein Wetter; wie Sie ihn bekommen, steht in der <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/docs/Wetterdisplay_Bedienungsanleitung.pdf">Bedienungsanleitung</a>.</li>
+<li>Steht das Display nicht in Mitteleuropa, wählen Sie dort unter „Einstellungen“ noch die Zeitzone.</li></ol>
+<ol class="en"><li>The display starts and opens the WiFi <code>Wetterdisplay-Setup</code>, password <code>wetter1234</code>. Connect to it, for example with your phone, and open <code>http://192.168.4.1</code>. Choose your own WiFi there.</li>
+<li>At the next start the display shows the address of its status page. Open it, choose English in the first field of “Einstellungen”, and enter your OpenWeather key under “Credentials”. There is no weather without it; the <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/docs/WeatherDisplay_UserManual.pdf">user manual</a> says how to get one.</li>
+<li>If the display is not in Central Europe, choose the time zone under “Settings” there.</li></ol>
+</section>
+
+<section><h2><span class="de">Wenn etwas nicht klappt</span><span class="en">If something goes wrong</span></h2>
+<details><summary><span class="de">Es erscheint kein Anschluss</span><span class="en">No port appears</span></summary>
+<p class="de">Probieren Sie ein anderes USB-Kabel und eine andere Buchse. Bei den CrowPanels fehlt unter Windows oft der <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">Treiber für den CH340</a>. Hilft das nicht, halten Sie die Taste BOOT auf dem Board gedrückt, während Sie das Kabel einstecken.</p>
+<p class="en">Try another USB cable and another socket. With the CrowPanels it is often the <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">driver for the CH340</a> that is missing on Windows. If that does not help, hold the board's BOOT button while you plug the cable in.</p></details>
+<details><summary><span class="de">„Failed to initialize“ oder der Anschluss lässt sich nicht öffnen</span><span class="en">“Failed to initialize”, or the port cannot be opened</span></summary>
+<p class="de">Schließen Sie andere Programme, die den Anschluss benutzen, zum Beispiel ein Terminal oder die Arduino IDE. Ziehen Sie dann das Kabel ab, halten Sie BOOT gedrückt, stecken Sie es wieder ein und beginnen Sie noch einmal.</p>
+<p class="en">Close other programs that use the port, a terminal or the Arduino IDE for example. Then unplug the cable, hold BOOT, plug it in again and start over.</p></details>
+<details><summary><span class="de">Die Installation bricht ab</span><span class="en">The installation stops halfway</span></summary>
+<p class="de">Beginnen Sie einfach noch einmal. Das Programm im Chip, das die Daten annimmt, lässt sich nicht überschreiben; ein neuer Versuch geht also immer.</p>
+<p class="en">Just start again. The program in the chip that takes the data cannot be overwritten, so another try is always possible.</p></details>
+<details><summary><span class="de">Der Bildschirm bleibt dunkel oder zeigt Streifen</span><span class="en">The screen stays dark or shows stripes</span></summary>
+<p class="de">Meist ist es die Firmware eines anderen Boards. Vergleichen Sie die Auswahl oben mit der Aufschrift Ihres Boards und installieren Sie noch einmal. Beim CrowPanel mit ESP32-S3 und beim 7C läuft der PSRAM mit 120 MHz; was Sie tun können, wenn Ihr Board das nicht mitmacht, steht <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/README.md#psram-mit-80-oder-120-mhz">im README</a>.</p>
+<p class="en">Mostly it is the firmware of another board. Compare the choice above with the print on your board and install again. On the CrowPanel with ESP32-S3 and on the 7C the PSRAM runs at 120 MHz; what to do if your board does not manage that is <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/README.en.md#psram-at-80-or-120-mhz">in the README</a>.</p></details>
+</section>
+
+<footer>
+<p class="de">Diese Seite sendet keine Daten über Sie oder Ihr Board. Das Installationswerkzeug <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools 10.5.2</a> (Apache-Lizenz 2.0) lädt Ihr Browser von jsDelivr und prüft es vorher auf Veränderungen. Wie bei jeder Webseite sehen GitHub und jsDelivr beim Abruf Ihre IP-Adresse. Für die private Nutzung frei, siehe <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/LICENSE.md">Lizenz</a>; darin steckt auch <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/THIRD_PARTY_LICENSES.md">Software anderer</a>.</p>
+<p class="en">This page sends no data about you or your board. Your browser loads the installation tool <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools 10.5.2</a> (Apache License 2.0) from jsDelivr and checks it for changes first. As with any web page, GitHub and jsDelivr see your IP address when it is fetched. Free for private use, see the <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/LICENSE.md">licence</a>; <a href="https://github.com/Skipper42-dev/Weatherdisplay-for-ESP32/blob/main/THIRD_PARTY_LICENSES.md">software by others</a> is part of it.</p>
+</footer>
+</main>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], tool = $("#tool");
+function lang(l) {
+  document.documentElement.lang = l;
+  $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));
+  try { localStorage.setItem("lang", l); } catch (e) {}
+  chosen();
+}
+function chosen() {
+  const r = $("#boards input:checked"), usb = r ? r.dataset.usb : "none";
+  $$("section > [data-for]").forEach(e => e.hidden = e.dataset.for !== usb);
+  $$("[data-port]").forEach(e => e.hidden = e.dataset.port !== (usb === "ch340" || usb === "p4" ? "ch340" : "native"));
+  const l = document.documentElement.lang, able = "serial" in navigator || "usb" in navigator, failed = document.documentElement.dataset.tool === "failed";
+  if (r) tool.setAttribute("manifest", "manifest_" + r.value + ".json");
+  tool.hidden = !(r && able && !failed && customElements.get("esp-web-install-button"));
+  $("#wait").hidden = !tool.hidden;
+  $("#nobrowser").hidden = able; $("#notool").hidden = !(able && failed);
+  $("#chosen").textContent = r ? r.closest("label").querySelector("b").innerText : l === "de" ? "Noch kein Board ausgewählt" : "No board chosen yet";
+}
+$$(".lang button").forEach(b => b.onclick = () => lang(b.dataset.l));
+$("#boards").onchange = chosen;
+let l = new URLSearchParams(location.search).get("lang");
+try { l = l || localStorage.getItem("lang"); } catch (e) {}
+lang(l === "de" || l === "en" ? l : (navigator.language || "de").startsWith("de") ? "de" : "en");
+customElements.whenDefined("esp-web-install-button").then(chosen);
+new MutationObserver(chosen).observe(document.documentElement, { attributeFilter: ["data-tool"] });
+</script>
+</body></html>

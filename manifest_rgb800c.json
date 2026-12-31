@@ -1,0 +1,20 @@
+{
+ "name": "Weatherdisplay for ESP32",
+ "version": "3.13.1 (ca9e1f3)",
+ "new_install_improv_wait_time": 0,
+ "builds": [
+  {
+   "chipFamily": "ESP32-S3",
+   "parts": [
+    {
+     "path": "fw/rgb800c_3.13.1_ca9e1f3.bin",
+     "offset": 0
+    },
+    {
+     "path": "fw/littlefs_3.13.1_ca9e1f3.bin",
+     "offset": 6356992
+    }
+   ]
+  }
+ ]
+}
