@@ -65,7 +65,7 @@ static constexpr float K = SCREEN_H / 480.0f, PW = W / K, PH = H / K;         /*
 
 /*  The pictures' size, as tools/sky/make_skies.py makes them. */
 static const int   IW = SKY_IMG_W, TREE_H = SKY_TREE_H;
-static const int   PAD = (int)(32 * K);    /* and so much wider than the page to each side */
+static const int   PAD = SKY_WIDE ? 33 : (int)(32 * K);     /* and so much wider than the page to each side */
 static_assert(SKY_IMG_H == H && (SKY_LEAN ? IW == W : IW >= W + 2 * PAD), "tools/sky/make_skies.py and the page disagree");
 #if !SKY_LEAN
 static const int   STRIDE = (W + 31) & ~31;                                /* rows on a cache line */
@@ -673,7 +673,7 @@ static void shape(int ry)
   for (int y = 0; y < H; y++)
     for (int x = 0; x < W; x++) {
       const float dx = x - ARC_CX, dy = ARC_HZ - y, u = dx / rx, v = dy / ry, q = sqrtf(u * u + v * v);
-      const float s = (1 - q) * ry, fade = 1 - smooth(W - 1 - 58 * K, W - 1, x);
+      const float s = (1 - q) * ry, fade = 1 - smooth(W - 1 - SKY_FADE, W - 1, x);
       float       e = 1;
       if (fabsf(s) < 3 * near) {
         const float a = u / rx, b = v / ry, d = fabsf(q - 1) * q / max(sqrtf(a * a + b * b), 1e-6f);
@@ -1386,7 +1386,7 @@ static void finish_row(const build_t &b, const uint16_t dark[3], int y, uint32_t
   uint16_t    *g = ground + y * W, *t = under + (y - TEXT.y0) * (TEXT.x1 - TEXT.x0) - TEXT.x0;
   for (int x = 0; x < W; x++) {
     const float u = (x - ARC_CX) / rx, q = sqrtf(u * u + vv), d = (1 - q) * ry;
-    float       e = x < W - 1 - 58 * K ? 1 : 1 - smooth(W - 1 - 58 * K, W - 1, x);
+    float       e = x < W - 1 - SKY_FADE ? 1 : 1 - smooth(W - 1 - SKY_FADE, W - 1, x);
     if (fabsf(d) < 3 * near) {
       const float i = u / rx, j = v / ry, far = fabsf(q - 1) * q / max(sqrtf(i * i + j * j), 1e-6f);
       e *= 1 - 0.35f * clampf(1 - far / near, 0, 1);
@@ -1552,7 +1552,7 @@ static bool lay_over(const wsky_arc_t &a, const rect_t &r, const rect_t &cast, i
         const int   i = (y - y0) * rw + x - r.x0, A = cover_of(black[i], white[i]);
         const int   lit = inside(cast, x, y) ? m.at(0, y - cast.y0)[x - cast.x0] : 255;
         const int   k = (lit + (lit >> 7)) * (256 - A - (A >> 7)) >> 8;                     /* what is left of the sky */
-        const float g = glow_at(a, x, y), right = x < W - 1 - 58 * K ? 1 : 1 - smooth(W - 1 - 58 * K, W - 1, x);
+        const float g = glow_at(a, x, y), right = x < W - 1 - SKY_FADE ? 1 : 1 - smooth(W - 1 - SKY_FADE, W - 1, x);
         uint16_t   &o = ground[y * W + x];
         if (inside(TEXT, x, y)) o = under[(y - TEXT.y0) * (TEXT.x1 - TEXT.x0) + x - TEXT.x0];
         if (k < 256) {

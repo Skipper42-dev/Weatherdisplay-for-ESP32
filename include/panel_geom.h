@@ -269,6 +269,7 @@
   #define SKY_IMG_W             755
   #define SKY_IMG_H             295
   #define SKY_TREE_H             95
+  #define SKY_WIDE                1        /* as far to the right of the arc as to the left    */
 #elif defined(PANEL_RGB800) && (!defined(BOARD_CROWPANEL7) || defined(CONFIG_SPIRAM_SPEED_120M))
   #define PANEL_SKY               1
   #define SKY_LEAN                1
@@ -277,6 +278,9 @@
   #define SKY_TREE_H             76
 #else
   #define PANEL_SKY               0
+#endif
+#if !defined(SKY_WIDE)
+  #define SKY_WIDE                0
 #endif
 #if !defined(SKY_LEAN)
   #define SKY_LEAN                0

@@ -19,7 +19,7 @@
     "spot": "tree + 21"
   },
   "functions": {
-    "soil(x)": "H - (4 + 3 * noise(x / 75 + q)) * (1 - smooth(440, 512, x))",
+    "soil(x)": "H - (4 + 3 * noise(x / 75 + q)) * (1 - smooth(W - 80, W - 8, x))",
     "to_x(v)": "d > 0 ? v : W - v",
     "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)"
   },
@@ -104,7 +104,7 @@
   "draw": [
     { "alpha": "show", "group": [
       { "at": ["to_x(tree)", "soil(to_x(tree))"], "group": [ { "use": "tree" } ] },
-      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#6d9a3b", "#3c6424"] },
+      { "fill": [ { "v": [0, "W", 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#6d9a3b", "#3c6424"] },
       { "times": 40, "as": "i", "repeat": [ { "use": "tuft", "with": { "x": "13 * i + 9 * hash(i)", "s": "3 + 4 * hash(i + 50)" } } ] },
       { "note": "the puddle stays where the dog stood, at spot", "at": ["to_x(spot)", "soil(to_x(spot)) + 1"], "scale": ["d", -1], "group": [
         { "if": "t > tc + 1.3", "oval": [-19, 0.6, "7 * smooth(tc + 1.3, tc + 4.4, t)", "1.2 * smooth(tc + 1.3, tc + 3, t)"], "color": "#e6d24a", "alpha": 0.6 }

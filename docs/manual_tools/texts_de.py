@@ -4,8 +4,8 @@ from book import *
 META = {
     "title": "Wetterdisplay",
     "subtitle": "Bedienungsanleitung",
-    "version": "3.13",
-    "issued": "Ausgabe vom 30. Dezember 2026",
+    "version": "3.13.1",
+    "issued": "Ausgabe vom 31. Dezember 2026",
     "author": "Wetterdisplay",
     "footer": "Wetterdisplay · Bedienungsanleitung · Version %s",
     "page": "Seite %d",
@@ -1977,7 +1977,12 @@ DOC = [
           "(4.8). Acht andere neigen sich jetzt in beiden Richtungen richtig. Die Netzsuche auf der Statusseite "
           "dauert nur noch etwa drei Sekunden, bisher oft viel länger (6.4). Zur Auswahl stehen dort und bei der Einrichtung "
           "bis zu 32 statt 24 WLANs. Das Elecrow CrowPanel Advanced mit 9 Zoll und ESP32-P4 läuft mit derselben Firmware wie "
-          "das mit 7 Zoll (6.1, 7.1). Für die Gäste braucht es auch die Datei littlefs.bin (7.1)."]],
+          "das mit 7 Zoll (6.1, 7.1). Für die Gäste braucht es auch die Datei littlefs.bin (7.1)."],
+         ["3.13.1",
+          "31. Dezember 2026",
+          "Auf den Displays mit ESP32-P4 reicht der Himmel der Wetterseite rechts vom Bogen jetzt so weit wie links (4.1), und "
+          "Wiese, Schnee und Wasser der Gäste gehen dort bis zum Rand (4.8). Dafür braucht es außer der Firmware auch die "
+          "Datei littlefs.bin (7.1). Auf den anderen Displays ändert sich nichts."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================
@@ -2027,7 +2032,7 @@ DOC = [
     H3("Koordinaten und Einheiten"),
     FIG("guest_axes", width=330, cap="Der Himmel in den Bildpunkten, mit denen eine Datei rechnet: x nach rechts, y nach unten"),
     P("Alle Längen sind Bildpunkte der Seite mit 800 × 480. Der Himmel ist `W` = 520 breit und `H` = 236 hoch. Das "
-      "CrowPanel mit ESP32-P4 zeichnet alles 1,25-mal so groß, sein Himmel ist ein wenig breiter (`W` = 532); rechnen "
+      "CrowPanel mit ESP32-P4 zeichnet alles 1,25-mal so groß, sein Himmel ist ein wenig breiter (`W` = 551); rechnen "
       "Sie deshalb mit `W` und `H` statt mit festen Zahlen. Winkel sind Grad, positive drehen im Uhrzeigersinn. Zeiten "
       "sind Sekunden."),
     H3("Ein vollständiges Beispiel"),

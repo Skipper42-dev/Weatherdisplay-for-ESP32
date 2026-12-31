@@ -14,8 +14,8 @@
     "leave": "(W + 170) / v0"
   },
   "functions": {
-    "bank(x)": "H - (12 + 3.4 * noise(x / 46 + q) + 1.2 * noise(x / 11 + q)) * (1 - smooth(452, 514, x))",
-    "road(x)": "H - 6.5 * (1 - smooth(452, 514, x))",
+    "bank(x)": "H - (12 + 3.4 * noise(x / 46 + q) + 1.2 * noise(x / 11 + q)) * (1 - smooth(W - 68, W - 6, x))",
+    "road(x)": "H - 6.5 * (1 - smooth(W - 68, W - 6, x))",
     "to_x(v)": "d > 0 ? v : W - v",
     "part(v)": "v - floor(v)"
   },
@@ -71,7 +71,7 @@
 
   "draw": [
     { "alpha": "show", "group": [
-      { "note": "the snow behind the road, then the road: white ahead of the plough, grey behind it", "fill": [ { "v": [0, 520, 40], "x": "v", "y": "bank(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#ffffff", "#c9d6e8"] },
+      { "note": "the snow behind the road, then the road: white ahead of the plough, grey behind it", "fill": [ { "v": [0, "W", 40], "x": "v", "y": "bank(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#ffffff", "#c9d6e8"] },
       { "if": "blade > 0", "group": [
         { "fill": [ { "v": [0, 1, 14], "x": "to_x(min(W, blade) * v)", "y": "road(to_x(min(W, blade) * v))" }, "to_x(min(W, blade))", "H + 2", "to_x(0)", "H + 2" ], "color": ["#7d858e", "#565d66"] },
         { "line": [ { "v": [0, 1, 14], "x": "to_x(min(W, blade) * v)", "y": "road(to_x(min(W, blade) * v)) + 0.4" } ], "width": 1.2, "color": "#dfe7f0" },

@@ -17,7 +17,7 @@
     "leave": "td + 7"
   },
   "functions": {
-    "soil(x)": "H - (5 + 3 * noise(x / 75 + q)) * (1 - smooth(446, 514, x))",
+    "soil(x)": "H - (5 + 3 * noise(x / 75 + q)) * (1 - smooth(W - 74, W - 6, x))",
     "to_x(v)": "d > 0 ? v : W - v",
     "part(v)": "v - floor(v)",
     "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)"
@@ -107,7 +107,7 @@
 
   "draw": [
     { "alpha": "show", "group": [
-      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#5f8a3a", "#2f5422"] },
+      { "fill": [ { "v": [0, "W", 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#5f8a3a", "#2f5422"] },
       { "times": 40, "as": "i", "set": { "x": "13 * i + 9 * hash(i)" }, "repeat": [ { "if": "abs(to_x(x) - pond) > 34", "use": "tuft", "with": { "x": "x", "s": "3 + 4 * hash(i + 50)" } } ] },
       { "times": 7, "as": "i", "set": { "x": "to_x(pond + 27 + 1.7 * i)", "g": "20 + 14 * hash(i + 5)", "b": "3 * sin(80 * t + 30 * i) + 7 * side * hash(i)" }, "repeat": [
         { "line": ["x", "wet + 2", "x + 0.3 * b", "wet - 0.6 * g", "x + b", "wet - g"], "round": 2, "width": 1.2, "color": "i % 2 ? #5d8c36 : #43702a" },

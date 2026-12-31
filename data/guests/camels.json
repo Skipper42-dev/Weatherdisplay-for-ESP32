@@ -15,7 +15,7 @@
     "big": 0.68
   },
   "functions": {
-    "sand(x)": "H - (2.4 + 2.6 * noise(x / 64 + q) + 0.8 * noise(x / 21 + 3 * q)) * (1 - smooth(440, 512, x))",
+    "sand(x)": "H - (2.4 + 2.6 * noise(x / 64 + q) + 0.8 * noise(x / 21 + 3 * q)) * (1 - smooth(W - 80, W - 8, x))",
     "to_x(u)": "d > 0 ? u : W - u",
     "bends(x, y)": "x < 11 ? 0 : (y > 17 ? 1 : 0.3) * min((x - 11) / 8, 1.25)",
     "wait(s)": "57.2 * (linear(halt, halt + 5.2, s) - linear(halt + 5.6, halt + 12, s))",
@@ -135,12 +135,12 @@
       "note": "The air above the sand flickers: each row a little to the side, the lower the more.",
       "warp": ["x + (0.012 * y - 1.95) * sin(35.5 * y - s1)", "y"],
       "group": [
-      { "fill": [ { "v": [0, 512, 24], "x": "v", "y": "H - (3.6 + 5 * noise(v / 90 + 2 * q)) * (1 - smooth(430, 512, v))" }, 512, "H + 2", 0, "H + 2" ], "color": ["#d6b88e", "#cea876"] },
+      { "fill": [ { "v": [0, "W - 8", 24], "x": "v", "y": "H - (3.6 + 5 * noise(v / 90 + 2 * q)) * (1 - smooth(W - 90, W - 8, v))" }, "W - 8", "H + 2", 0, "H + 2" ], "color": ["#d6b88e", "#cea876"] },
       { "times": 3, "as": "i", "repeat": [ { "use": "camel", "with": { "n": "2 - i" } } ] },
       { "use": "guide" },
       { "use": "rope", "with": { "ua": "lead", "ax": 4, "ay": 11.6, "ub": "lead - 17" } },
       { "use": "rope", "with": { "ua": "lead - 17", "ax": -6.4, "ay": 20, "ub": "lead - 50" } },
-      { "fill": [ { "v": [0, 512, 40], "x": "v", "y": "sand(v)" }, 512, "H + 2", 0, "H + 2" ], "color": ["#eecc92", "#cc9e62"] }
+      { "fill": [ { "v": [0, "W - 8", 40], "x": "v", "y": "sand(v)" }, "W - 8", "H + 2", 0, "H + 2" ], "color": ["#eecc92", "#cc9e62"] }
     ] }
   ]
 }

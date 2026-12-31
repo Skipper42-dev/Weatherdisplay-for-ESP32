@@ -123,8 +123,8 @@
   "draw": [
     { "alpha": "show", "group": [
       { "at": ["to_x(boat)", "sea(to_x(boat)) + 1 - deep - rock"], "scale": ["d", -1], "turn": "-pitch", "group": [ { "use": "ship" } ] },
-      { "fill": [ { "v": [0, 540, 37], "x": "v", "y": "sea(v)" }, "W + 10", "H + 2", 0, "H + 2" ], "color": ["#6d9fb8", "#234a63"], "alpha": 0.86 },
-      { "line": [ { "v": [0, 540, 37], "x": "v", "y": "sea(v) + 0.4" } ], "width": 1.2, "color": "#cfe3ee" },
+      { "fill": [ { "v": [0, "W + 20", 37], "x": "v", "y": "sea(v)" }, "W + 10", "H + 2", 0, "H + 2" ], "color": ["#6d9fb8", "#234a63"], "alpha": 0.86 },
+      { "line": [ { "v": [0, "W + 20", 37], "x": "v", "y": "sea(v) + 0.4" } ], "width": 1.2, "color": "#cfe3ee" },
       { "times": 10, "as": "i", "set": { "v": "0.8 * t + 0.29 * i", "k": "part(v)", "x": "hash(17 * floor(v) + i) * W", "g": "1 + 6 * k" }, "repeat": [
         { "line": [ { "v": [0, 360, 11], "x": "x + g * cos(v)", "y": "sea(x) + 6 + 0.22 * g * sin(v)" } ], "width": 0.6, "color": "#eef5fa", "alpha": "0.8 * (1 - k)" } ] },
       { "use": "foam", "with": { "w": 9, "a": "from(2, 2.6, up, up + 0.5) + from(down + 1.8, down + 2.4, gone - 0.3, gone)" } },

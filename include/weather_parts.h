@@ -74,7 +74,16 @@ void wx_layout_draw(LvPaint &s, int part);
 uint32_t wx_layout_changed(void);
 #if PANEL_WX_LAYOUT == WX_ARC
 /*  The arc, for weather_arc.cpp and the sky behind it (weather_sky.cpp). */
-#define ARC_W            AX(520)           /* the part of the page it has                 */
+/*  The part of the page it has. SKY_WIDE: the sky is seen as far to the right of the arc as to the
+ *  left, and only there goes over into the black of the figures' column, SKY_FADE wide. Else it
+ *  does so from the arc's right end on. */
+#if SKY_WIDE
+#define ARC_W            AX(539)
+#define SKY_FADE         (18 * SCREEN_H / 480.0f)
+#else
+#define ARC_W            AX(520)
+#define SKY_FADE         (58 * SCREEN_H / 480.0f)
+#endif
 #define ARC_CX           AX(265)
 #define ARC_HZ           AY(236)           /* the horizon                                 */
 #define ARC_RX           AX(220)

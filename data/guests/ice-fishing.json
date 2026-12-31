@@ -93,8 +93,8 @@
   "draw": [
     { "note": "Drawn to the right, x forward, y up, the ice at 0. He sleeps from ta on, at tb it bites, at tc the boot comes out, at td he takes it, at te it is on his foot.",
       "alpha": "show", "group": [
-      { "fill": [ { "v": [0, 540, 28], "x": "v", "y": "H - 16 - 2.4 * noise(v / 70 + q)" }, "W + 10", "H + 2", 0, "H + 2" ], "color": "ice", "light": "own" },
-      { "line": [ { "v": [0, 540, 28], "x": "v", "y": "H - 15.6 - 2.4 * noise(v / 70 + q)" } ], "width": 1.6, "color": "#dfe9ff", "light": "own" },
+      { "fill": [ { "v": [0, "W + 20", 28], "x": "v", "y": "H - 16 - 2.4 * noise(v / 70 + q)" }, "W + 10", "H + 2", 0, "H + 2" ], "color": "ice", "light": "own" },
+      { "line": [ { "v": [0, "W + 20", 28], "x": "v", "y": "H - 15.6 - 2.4 * noise(v / 70 + q)" } ], "width": 1.6, "color": "#dfe9ff", "light": "own" },
       { "times": 12, "as": "i", "set": { "x": "45 * i + 24 * hash(i)" }, "repeat": [ { "line": ["x", "H - 10 + 7 * hash(i + 20)", "x + 10 + 14 * hash(i + 40)", "H - 11 + 7 * hash(i + 20)"], "width": 0.8, "color": "#c6d5f4", "alpha": 0.7, "light": "own" } ] },
       { "at": ["to_x(spot)", "H - 8"], "scale": ["1.26 * d", -1.26], "group": [
         { "wash": [-28, 8, 38], "color": "#ffc070", "alpha": 0.42 },

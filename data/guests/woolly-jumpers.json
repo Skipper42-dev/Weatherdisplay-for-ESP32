@@ -18,7 +18,7 @@
     "leave": "go + (W + 24 + 2 * gap - stop) / v - 0.6"
   },
   "functions": {
-    "soil(x)": "H - (5 + 3 * noise(x / 75 + q)) * (1 - smooth(446, 514, x))",
+    "soil(x)": "H - (5 + 3 * noise(x / 75 + q)) * (1 - smooth(W - 74, W - 6, x))",
     "to_x(u)": "d > 0 ? u : W - u",
     "part(u)": "u - floor(u)",
     "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)",
@@ -125,7 +125,7 @@
   "draw": [
     { "note": "Drawn to the right, x forward, y up, the soles at 0. From t1 on they stand, at tt the hat flies, at th it has arrived, at go they walk on.",
       "alpha": "show", "group": [
-      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#74a43e", "#3f6a26"] },
+      { "fill": [ { "v": [0, "W", 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#74a43e", "#3f6a26"] },
       { "times": 40, "as": "i", "set": { "x": "13 * i + 9 * hash(i)", "g": "soil(x)" }, "repeat": [
         { "times": 2, "as": "k", "repeat": [ { "line": ["x + 1.6 * k", "g + 1", "x + 3 * k - 1.4 + 0.8 * sin(90 * t + x)", "g - 3 - 4 * hash(i + 50 * k + 50)"], "width": 0.9, "color": "k ? #7fae45 : #5a8a30" } ] },
         { "if": "i % 4 == 1", "oval": ["x + 4", "g - 0.6", 1.6, 1.3], "color": "i % 8 == 1 ? #ffffff : #f4d23c" } ] },

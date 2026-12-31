@@ -15,7 +15,7 @@
     "leave": "tb + (W + 24 - spot + 26) / 21"
   },
   "functions": {
-    "soil(x)": "H - (5 + 3 * noise(x / 75 + q)) * (1 - smooth(446, 514, x))",
+    "soil(x)": "H - (5 + 3 * noise(x / 75 + q)) * (1 - smooth(W - 74, W - 6, x))",
     "to_x(v)": "d > 0 ? v : W - v",
     "part(v)": "v - floor(v)",
     "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)"
@@ -100,7 +100,7 @@
 
   "draw": [
     { "alpha": "show", "group": [
-      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#5f8a3a", "#2f5422"] },
+      { "fill": [ { "v": [0, "W", 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#5f8a3a", "#2f5422"] },
       { "times": 40, "as": "i", "repeat": [ { "use": "tuft", "with": { "x": "13 * i + 9 * hash(i)", "s": "3 + 4 * hash(i + 50)" } } ] },
       { "use": "shroom", "with": { "x": "spot + 31", "s": 1.5 } },
       { "use": "shroom", "with": { "x": "spot + 41", "s": 1 } },

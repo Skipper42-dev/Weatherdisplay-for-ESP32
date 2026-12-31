@@ -4,8 +4,8 @@ from book import *
 META = {
     "title": "Weather display",
     "subtitle": "User manual",
-    "version": "3.13",
-    "issued": "issued 30 December 2026",
+    "version": "3.13.1",
+    "issued": "issued 31 December 2026",
     "author": "Weather display",
     "footer": "Weather display · User manual · Version %s",
     "page": "Page %d",
@@ -1875,7 +1875,12 @@ DOC = [
           "Eight others now lean the right way in both directions. The search for networks on the status page takes "
           "about three seconds, until now often much longer (6.4). There and in the setup up to 32 WiFi networks can be chosen "
           "from, not 24. The Elecrow CrowPanel Advanced of 9 inches with ESP32-P4 runs with the same firmware as the one of 7 "
-          "inches (6.1, 7.1). The guests need the file littlefs.bin as well (7.1)."]],
+          "inches (6.1, 7.1). The guests need the file littlefs.bin as well (7.1)."],
+         ["3.13.1",
+          "31 December 2026",
+          "On the displays with ESP32-P4 the sky of the weather page now reaches as far to the right of the arc as to the left "
+          "(4.1), and the guests’ meadow, snow and water go on to the edge there (4.8). That needs the file littlefs.bin "
+          "besides the firmware (7.1). Nothing changes on the other displays."]],
         [62.3, 121, 298.6]),
 
     # ============================================================================================
@@ -1926,7 +1931,7 @@ DOC = [
     H3("Coordinates and units"),
     FIG("guest_axes", width=330, cap="The sky in the pixels a file counts in: x to the right, y downwards"),
     P("All lengths are pixels of the page with 800 × 480. The sky is `W` = 520 wide and `H` = 236 high. The CrowPanel with "
-      "ESP32-P4 draws everything 1.25 times as large, and its sky is slightly wider (`W` = 532); so calculate with `W` and "
+      "ESP32-P4 draws everything 1.25 times as large, and its sky is slightly wider (`W` = 551); so calculate with `W` and "
       "`H` rather than with fixed numbers. Angles are degrees, positive ones turn clockwise. Times are seconds."),
     H3("A complete example"),
     P("This is a complete guest, a toy balloon that rises and drifts with the wind:"),

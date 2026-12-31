@@ -139,8 +139,8 @@
           { "oval": ["x + 7.4 - 7.8 * cos(a)", "-3.4 + 8 * sin(a)", 1.9, 3.6, "17 - 27 * cos(a)"], "color": "#e6c48e" },
           { "line": ["x", 16, "x + 2 + 2 * cos(a)", "13.6 + 2 * sin(a)"], "width": 2.8, "color": "night ? #515c82 : #20242f" } ] }
       ] },
-      { "fill": [ { "v": [0, 540, 25], "x": "v", "y": "sea(v)" }, "W + 10", "H + 2", 0, "H + 2" ], "color": ["#6d9fb8", "#234a63"], "alpha": 0.88 },
-      { "line": [ { "v": [0, 540, 25], "x": "v", "y": "sea(v) + 0.4" } ], "width": 1.2, "color": "#cfe3ee" },
+      { "fill": [ { "v": [0, "W + 20", 25], "x": "v", "y": "sea(v)" }, "W + 10", "H + 2", 0, "H + 2" ], "color": ["#6d9fb8", "#234a63"], "alpha": 0.88 },
+      { "line": [ { "v": [0, "W + 20", 25], "x": "v", "y": "sea(v) + 0.4" } ], "width": 1.2, "color": "#cfe3ee" },
       { "times": 10, "as": "i", "set": { "x": "u + 66 - 8 * i - 5 * part(3 * t + 0.37 * i)" }, "repeat": [
         { "oval": ["to_x(i < 3 ? x : u - 62 - 7 * (i - 3))", "sea(to_x(x)) + 1", "4.6 - 0.25 * i", 1.5], "color": "#f2f8fc", "alpha": "0.7 - 0.05 * i" } ] },
       { "times": 12, "as": "i", "set": { "a": "part(2.3 * t + hash(i))", "x": "tub - 4 + 16 * hash(i + 20) - 16 * a" }, "repeat": [

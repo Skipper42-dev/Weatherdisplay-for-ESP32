@@ -267,8 +267,9 @@ static void draw_clock(LvPaint &s, uint16_t date_col)
 static void draw_horizon(LvPaint &s, const arc_t &a, uint16_t col)
 {
   s.fillRect(0, ARC_HZ, SPLIT_X, SPLIT_Y - ARC_HZ, COL_BLACK);
-  const int left = PANEL_SKY ? 0 : ARC_CX - ARC_RX - AX(30);          /* a sky begins at the edge */
-  s.fillRect(left, ARC_HZ, ARC_CX + ARC_RX + AX(30) - left, 2, rgb565(110, 110, 110));
+  const int left  = PANEL_SKY ? 0 : ARC_CX - ARC_RX - AX(30);         /* a sky begins at the edge */
+  const int right = SKY_WIDE ? 2 * ARC_CX : ARC_CX + ARC_RX + AX(30);
+  s.fillRect(left, ARC_HZ, right - left, 2, rgb565(110, 110, 110));
   if (!a.from) return;
   wx_text(s, LVF_SMALL, strTime(a.from).c_str(), ARC_CX - ARC_RX, ARC_HZ + AF(24), col, DAT_TC);
   wx_text(s, LVF_SMALL, strTime(a.to).c_str(), ARC_CX + ARC_RX, ARC_HZ + AF(24), col, DAT_TC);

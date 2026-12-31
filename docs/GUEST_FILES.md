@@ -79,7 +79,7 @@ in `guests/` does not: that folder is for guests to choose from, with a gallery 
 
 Lengths are pixels of the page with 800×480. The sky is `W` = 520 wide and `H` = 236 high, x to the right,
 y **down**, 0, 0 at the top left. The CrowPanel P4 draws everything 1.25 times as large; its sky is a
-little wider (`W` = 532). Angles are degrees, positive ones clockwise on the screen. Times are seconds.
+little wider (`W` = 551). Angles are degrees, positive ones clockwise on the screen. Times are seconds.
 
 | Entry | Meaning |
 |---|---|

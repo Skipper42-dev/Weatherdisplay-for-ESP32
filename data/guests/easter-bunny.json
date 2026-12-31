@@ -16,7 +16,7 @@
     "leave": "38 * beat + 4 * rest"
   },
   "functions": {
-    "soil(x)": "H - (4 + 3 * noise(x / 75 + q)) * (1 - smooth(440, 512, x))",
+    "soil(x)": "H - (4 + 3 * noise(x / 75 + q)) * (1 - smooth(W - 80, W - 8, x))",
     "to_x(v)": "d > 0 ? v : W - v",
     "at(k)": "pick(k, 6, 9, 27, 30, 99)",
     "begin(k)": "at(k) * beat + k * rest",
@@ -102,7 +102,7 @@
 
   "draw": [
     { "alpha": "show", "group": [
-      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#76a840", "#3f6e26"] },
+      { "fill": [ { "v": [0, "W", 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#76a840", "#3f6e26"] },
       { "times": 4, "as": "i", "set": { "ex": "to_x(15 * at(i) - 0.6)" }, "repeat": [
         { "if": "t > begin(i) + 2", "group": [
           { "use": "egg", "with": { "x": "ex", "y": "soil(ex) - 2.8", "r": 3.5, "n": "i" } },

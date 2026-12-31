@@ -17,7 +17,7 @@
     "leave": "tb + (W - 40 - spot) / 30"
   },
   "functions": {
-    "soil(x)": "H - (6 + 3 * noise(x / 80 + q)) * (1 - smooth(446, 514, x))",
+    "soil(x)": "H - (6 + 3 * noise(x / 80 + q)) * (1 - smooth(W - 74, W - 6, x))",
     "to_x(v)": "d > 0 ? v : W - v",
     "part(v)": "v - floor(v)",
     "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)"
@@ -120,7 +120,7 @@
 
   "draw": [
     { "alpha": "show", "group": [
-      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#8c9668", "#5c6844"], "alpha": 0.85 },
+      { "fill": [ { "v": [0, "W", 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#8c9668", "#5c6844"], "alpha": 0.85 },
       { "times": 40, "as": "i", "set": { "x": "13 * i + 9 * hash(i)", "g": "soil(x)", "z": "4 + 7 * hash(i + 50)" }, "repeat": [ { "times": 3, "as": "k", "repeat": [
         { "line": ["x + 1.6 * k - 2", "g + 1", "x + 2.8 * k - 3.4 + 0.6 * sin(80 * t + 9 * x)", "g - z * (0.6 + 0.4 * hash(x + k))"], "width": 0.9, "color": "k % 2 ? #a8a878 : #7c8658" } ] } ] },
       { "at": ["to_x(way)", "soil(to_x(way)) + 2"], "scale": ["1.36 * d", -1.36], "group": [ { "use": "stag" } ] },

@@ -17,7 +17,7 @@
   },
   "functions": {
     "to_x(v)": "d > 0 ? v : W - v",
-    "path(x)": "H - 9 * (1 - smooth(446, 514, x))",
+    "path(x)": "H - 9 * (1 - smooth(W - 74, W - 6, x))",
     "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)",
     "part(v)": "v - floor(v)",
     "fall(v)": "v < 1.2 ? 38 + 60 * v - 75 * v * v : 2 + (v < 1.6 ? 30 * (v - 1.2) - 75 * (v - 1.2) * (v - 1.2) : 0)"
@@ -170,9 +170,9 @@
 
   "draw": [
     { "alpha": "show", "group": [
-      { "fill": [ { "v": [0, 520, 14], "x": "v", "y": "path(v)" }, "W", "path(W)", "W", "H + 2", 0, "H + 2" ], "color": ["#8a8d96", "#4c4f58"] },
+      { "fill": [ { "v": [0, "W", 14], "x": "v", "y": "path(v)" }, "W", "path(W)", "W", "H + 2", 0, "H + 2" ], "color": ["#8a8d96", "#4c4f58"] },
       { "times": 14, "as": "i", "repeat": [ { "line": ["40 * i + 6", "path(40 * i + 6) + 0.5", "40 * i - 1", "H + 1"], "width": 0.9, "color": "#3a3d46" } ] },
-      { "line": [ { "v": [0, 520, 14], "x": "v", "y": "path(v)" } ], "width": 1.1, "color": "#b4b7c0" },
+      { "line": [ { "v": [0, "W", 14], "x": "v", "y": "path(v)" } ], "width": 1.1, "color": "#b4b7c0" },
       { "at": ["to_x(spot)", "path(to_x(spot)) + 1.5"], "scale": ["1.6 * d", -1.6], "group": [
         { "use": "lamp" },
         { "if": "lid > 60", "use": "lid" },

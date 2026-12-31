@@ -124,8 +124,8 @@
 
     { "at": ["to_x(t < tl ? pond : pond - 4.7 + 34 * small * cos(nose))", "sea(pond) - (t < tl ? 0.6 + 124 * fly - 74 * fly * fly + 7 * fright : calf_y + 34 * small * sin(nose) + 3)"], "scale": ["1.12 * d", -1.12], "turn": "(240 * fly + (fly > 0 ? 7 * sin(210 * t) : 5 * sin(130 * t) + 3 * fin * sin(1500 * t)))", "group": [ { "use": "duck" } ] },
 
-    { "fill": [ { "v": [0, 540, 33], "x": "to_x(v)", "y": "sea(v)" }, "to_x(550)", "H + 2", "to_x(0)", "H + 2" ], "color": ["#6d9fb8", "#234a63"], "alpha": 0.86 },
-    { "line": [ { "v": [0, 540, 33], "x": "to_x(v)", "y": "sea(v) + 0.4" } ], "width": 1.2, "color": "#cfe3ee" },
+    { "fill": [ { "v": [0, "W + 20", 33], "x": "to_x(v)", "y": "sea(v)" }, "to_x(W + 30)", "H + 2", "to_x(0)", "H + 2" ], "color": ["#6d9fb8", "#234a63"], "alpha": 0.86 },
+    { "line": [ { "v": [0, "W + 20", 33], "x": "to_x(v)", "y": "sea(v) + 0.4" } ], "width": 1.2, "color": "#cfe3ee" },
     { "times": 6, "as": "i", "set": { "s": "0.93 * t + 0.31 * i", "k": "part(s)", "u": "hash(17 * floor(s) + i) * W" }, "repeat": [
       { "line": [ { "v": [0, 360, 8], "x": "to_x(u) + (1 + 7 * k) * cos(v)", "y": "sea(u) + 7 + 0.22 * (1 + 7 * k) * sin(v)" } ], "width": 0.6, "color": "#eef5fa", "alpha": "0.8 * (1 - k)" } ] },
     { "if": "fin > 0.01 && sin(a) >= 0", "use": "shark" },

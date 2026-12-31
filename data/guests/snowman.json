@@ -17,7 +17,7 @@
     "leave": "tp + 8.4"
   },
   "functions": {
-    "snow(x)": "H - (6 + 4 * noise(x / 80 + q)) * (1 - smooth(446, 514, x))",
+    "snow(x)": "H - (6 + 4 * noise(x / 80 + q)) * (1 - smooth(W - 74, W - 6, x))",
     "to_x(v)": "s > 0 ? v : W - v",
     "from(a, b, c, e)": "smooth(a, b, t) - smooth(c, e, t)"
   },
@@ -91,7 +91,7 @@
 
   "draw": [
     { "alpha": "show", "group": [
-      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "snow(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#ffffff", "#c3d2e6"] },
+      { "fill": [ { "v": [0, "W", 27], "x": "v", "y": "snow(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#ffffff", "#c3d2e6"] },
       { "times": 7, "as": "i", "set": { "v": "at0 + i * far / hops" }, "repeat": [ { "if": "h >= i && t > ts", "group": [
         { "oval": ["to_x(v)", "snow(to_x(v)) + 2", 11.6, 2.4], "color": ["#9fb2cc", "#c9d6e8"] },
         { "line": ["to_x(v) - 11", "snow(to_x(v)) + 1.2", "to_x(v)", "snow(to_x(v)) + 4.4", "to_x(v) + 11", "snow(to_x(v)) + 1.2"], "round": 2, "width": 1, "color": "#ffffff" } ] } ] },

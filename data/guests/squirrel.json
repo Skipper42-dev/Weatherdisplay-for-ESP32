@@ -17,7 +17,7 @@
     "leave": "t2 + 0.42 * (W + 20 - spot) / 13.5"
   },
   "functions": {
-    "soil(x)": "H - (4 + 3 * noise(x / 75 + q)) * (1 - smooth(440, 512, x))",
+    "soil(x)": "H - (4 + 3 * noise(x / 75 + q)) * (1 - smooth(W - 80, W - 8, x))",
     "to_x(v)": "d > 0 ? v : W - v",
     "from(a, b, c, e)": "smooth(a, b, t - t1) - smooth(c, e, t - t1)"
   },
@@ -98,7 +98,7 @@
         { "fill": [-7, 1.6, -4, "0.6 - 3.4 * heap", 0, "0.6 - 4.4 * heap", 3.6, "0.6 - 3.2 * heap", 7, 1.6], "round": 3, "color": ["#8a6238", "#5c3e22"] },
         { "if": "hole > 0.02", "oval": [0, "0.4 - 2.2 * heap", "4.4 * hole", "1.9 * hole"], "color": "#2c1c10" }
       ] },
-      { "fill": [ { "v": [0, 520, 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#6d9a3b", "#3c6424"] },
+      { "fill": [ { "v": [0, "W", 27], "x": "v", "y": "soil(v)" }, "W", "H + 2", 0, "H + 2" ], "color": ["#6d9a3b", "#3c6424"] },
       { "times": 40, "as": "i", "repeat": [ { "use": "tuft", "with": { "x": "13 * i + 9 * hash(i)", "s": "3 + 4 * hash(i + 50)" } } ] },
       { "at": ["to_x(way)", "soil(to_x(way)) + 0.8 - 5.4 * fly"], "scale": ["d", -1], "group": [ { "use": "squirrel" } ] },
       { "if": "dig > 0", "times": 14, "as": "i", "set": { "a": "(2.4 * t + i / 14) % 1", "v": "0.5 + 0.5 * hash(i + 90)" }, "repeat": [
